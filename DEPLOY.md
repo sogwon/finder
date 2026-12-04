@@ -1,0 +1,100 @@
+# finder 운영 배포
+
+사이트 주소가 `도메인/이름/` 형태라서 **호스트 이름 하나와 일반 HTTPS 인증서**만 있으면 됩니다.
+와일드카드 도메인·와일드카드 인증서·DNS API 토큰은 필요 없습니다.
+
+필요한 것은 세 가지입니다.
+
+| 항목 | 설명 |
+| --- | --- |
+| 항상 켜져 있는 서버 | Node.js 프로세스가 계속 떠 있어야 합니다(서버리스 불가) |
+| 지워지지 않는 디스크 | 업로드된 사이트와 세션 서명 키가 `DATA_DIR`에 저장됩니다 |
+| HTTPS 주소 하나 | Google 로그인은 `localhost`가 아니면 HTTPS 주소만 허용합니다 |
+
+아래 두 방법 중 하나를 고르세요.
+
+## 방법 A: 주소와 HTTPS를 제공하는 컨테이너 플랫폼
+
+Fly.io, Render, Railway처럼 앱마다 `https://앱이름.플랫폼도메인` 주소와 인증서를 자동으로 주는 플랫폼에
+이 저장소의 `Dockerfile`을 그대로 올리면, 도메인을 사지 않아도 됩니다. 플랫폼에서 다음을 설정하세요.
+
+- **영구 볼륨**을 `/data`에 연결합니다. 볼륨이 없으면 재배포할 때마다 사이트가 사라집니다.
+- **환경 변수**
+
+  | 변수 | 값 |
+  | --- | --- |
+  | `BASE_URL` | 플랫폼이 준 주소. 예: `https://my-finder.fly.dev` |
+  | `TRUST_PROXY` | `1` |
+  | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Google OAuth 클라이언트 |
+  | `GOOGLE_ALLOWED_DOMAINS` | 로그인(=배포)을 허용할 조직 도메인. 예: `example.com` |
+  | `SITE_ACCESS` | `domain` (올린 계정과 같은 도메인만 열람) 또는 `public` |
+
+- 컨테이너는 **3000번 포트**로 받습니다.
+- 인스턴스는 **1개**로 고정합니다(디스크를 공유하지 않으므로 여러 개로 늘리면 안 됩니다).
+- 플랫폼의 요청 본문 크기 제한이 `MAX_SITE_MB`(기본 30MB)보다 작지 않은지 확인합니다.
+
+그다음 [Google 콘솔](#google-콘솔)을 설정합니다.
+
+## 방법 B: 리눅스 서버 + Docker Compose
+
+```
+인터넷 ──HTTPS──> Caddy (인증서 자동 발급·갱신) ──> finder (Node.js) ──> 디스크 볼륨
+```
+
+준비물은 공인 IP가 있는 리눅스 서버(Ubuntu 22.04 이상, 메모리 1GB)와 도메인 하나입니다.
+
+1. 도메인의 DNS에 A 레코드 하나를 만들어 서버 IP를 가리키게 합니다(예: `finder.example.com`).
+2. 서버 방화벽에서 80, 443 포트(TCP)와 443(UDP)을 엽니다.
+3. 서버에서:
+
+   ```bash
+   # Docker 설치
+   curl -fsSL https://get.docker.com | sudo sh
+
+   # 프로젝트 복사 (data 폴더와 .env는 올리지 않습니다)
+   #   내 PC에서: scp -r finder 사용자@서버:~/finder   또는 git clone
+   cd ~/finder
+
+   # 설정
+   cp deploy/env.example .env
+   nano .env            # FINDER_DOMAIN, GOOGLE_* 입력
+   chmod 600 .env
+
+   # 실행
+   sudo docker compose up -d --build
+   sudo docker compose logs -f     # 인증서 발급과 "finder 실행 중" 확인
+   ```
+
+처음 실행하면 인증서 발급에 잠깐 시간이 걸립니다. `https://도메인`이 열리고 로그인되면 끝입니다.
+
+## Google 콘솔
+
+- OAuth 클라이언트의 **승인된 리디렉션 URI**에 `https://도메인/auth/google/callback`을 추가합니다.
+- 회사 계정만 쓸 거라면 OAuth 동의 화면의 사용자 유형을 **내부**로 둡니다.
+
+## 어떤 주소를 쓸지
+
+업로드된 사이트는 서비스와 같은 호스트에서 열립니다. 업로드된 HTML은 그 호스트(와 상위 도메인)에 쿠키를 심을 수 있으므로,
+**다른 서비스와 쿠키를 공유하는 도메인에는 올리지 마세요.**
+
+- 플랫폼이 주는 주소(`*.fly.dev`, `*.onrender.com` 등)는 앱마다 쿠키가 분리되어 있어 괜찮습니다.
+- 회사 주 도메인의 하위 주소(`finder.example.com`)에 올리면 `example.com`의 다른 서비스에 영향을 줄 수 있습니다. 전용 도메인을 쓰는 편이 안전합니다.
+
+같은 주소를 쓰는 데 따른 그 밖의 한계와 권장 설정은 `README.md`의 "보안" 절을 참고하세요.
+
+## 운영 (방법 B 기준)
+
+```bash
+sudo docker compose logs -f finder          # 로그
+sudo docker compose up -d --build           # 코드 변경 후 다시 배포
+sudo docker compose down                    # 중지 (데이터는 볼륨에 남음)
+
+# 백업: 업로드된 사이트와 세션 서명 키
+sudo docker run --rm -v finder_finder-data:/data -v "$PWD":/backup alpine \
+  tar czf /backup/finder-data-$(date +%F).tar.gz -C /data .
+```
+
+- **디스크**: 사이트 하나가 최대 30MB(`MAX_SITE_MB`)이고 계정별 총량 제한은 없습니다. 디스크 사용량을 가끔 확인하세요.
+- **볼륨 이름**은 프로젝트 폴더 이름을 따릅니다(`finder_finder-data`). 폴더 이름이 다르면 `docker volume ls`로 확인하세요.
+- **세션 서명 키**(`session-secret`)는 데이터 볼륨에 있습니다. 볼륨을 지우면 모든 사용자가 로그아웃됩니다.
+- **번역 문구**를 고친 뒤에는 다시 빌드해야 반영됩니다.

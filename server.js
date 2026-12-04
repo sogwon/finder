@@ -1,0 +1,594 @@
+'use strict';
+
+const fs = require('node:fs');
+const fsp = require('node:fs/promises');
+const http = require('node:http');
+const path = require('node:path');
+const { Auth, LoginError } = require('./lib/auth');
+const { loadConfig } = require('./lib/config');
+const { HttpError } = require('./lib/errors');
+const { LANGUAGES, pickLanguage, translate, messagesFor, direction } = require('./lib/i18n');
+const { toSegments, isIgnored } = require('./lib/paths');
+const { resolveFile, sendFile } = require('./lib/static');
+const { Store } = require('./lib/store');
+
+const PUBLIC_DIR = path.join(__dirname, 'public');
+const HOME_FILE = path.join(PUBLIC_DIR, 'index.html');
+
+// 업로드된 사이트는 업로드 화면과 같은 출처(도메인/이름/)에서 열린다. 사이트의 스크립트가
+// 업로드 화면이나 API 응답을 프레임·팝업으로 띄워 그 안에서 요청을 보내지 못하도록,
+// 사이트 콘텐츠가 아닌 모든 응답에 이 헤더를 붙인다.
+const GUARD_HEADERS = {
+  'X-Frame-Options': 'DENY',
+  'Cross-Origin-Opener-Policy': 'same-origin',
+};
+const APP_HEADERS = {
+  ...GUARD_HEADERS,
+  'Cache-Control': 'no-cache',
+  'Content-Security-Policy': "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
+  'Referrer-Policy': 'no-referrer',
+};
+const SITE_HEADERS = { 'Cache-Control': 'public, max-age=0, must-revalidate' };
+// 로그인한 사람만 볼 수 있는 사이트는 공유 캐시에 남기지 않는다.
+const PRIVATE_SITE_HEADERS = { 'Cache-Control': 'private, max-age=0, must-revalidate' };
+// 사이트 이름으로 쓸 수 없는 첫 경로 조각(업로드 화면이 쓰는 경로).
+const RESERVED = new Set(['api', 'auth', 'locales']);
+// 파일/폴더 이름이 서로 충돌하는 등 업로드 경로 자체가 잘못됐을 때 나는 오류.
+const BAD_PATH_CODES = new Set(['EEXIST', 'ENOTDIR', 'EISDIR', 'ENAMETOOLONG', 'EINVAL', 'ERR_FS_EISDIR']);
+const ABORT_CODES = new Set(['ERR_STREAM_PREMATURE_CLOSE', 'ECONNRESET', 'EPIPE']);
+
+const escapeHtml = (text) => String(text).replace(/[&<>"']/g, (ch) => `&#${ch.charCodeAt(0)};`);
+
+/** 로그인 후 돌아갈 내부 경로. 다른 호스트나 API로 보내는 값은 버린다. */
+function safeNext(next) {
+  if (typeof next !== 'string' || next.length > 2000) return '/';
+  if (!next.startsWith('/') || next.startsWith('//') || next.includes('\\')) return '/';
+  if (next.startsWith('/api/') || next.startsWith('/auth/')) return '/';
+  return next;
+}
+
+function sendJson(res, status, data) {
+  const body = JSON.stringify(data);
+  res.writeHead(status, {
+    ...GUARD_HEADERS,
+    'Content-Type': 'application/json; charset=utf-8',
+    'Content-Length': Buffer.byteLength(body),
+    'Content-Security-Policy': "default-src 'none'; frame-ancestors 'none'",
+    'Cache-Control': 'no-store',
+  });
+  res.end(body);
+}
+
+function redirect(res, location, cookies = []) {
+  res.writeHead(302, { Location: location, 'Set-Cookie': cookies, 'Cache-Control': 'no-store' });
+  res.end();
+}
+
+/** 간단한 안내 페이지. link를 주면 { href, label } 버튼을 함께 보여 준다. */
+function sendPage(req, res, status, lang, title, message, link = null) {
+  const button = link ? `\n  <a class="button" href="${escapeHtml(link.href)}">${escapeHtml(link.label)}</a>` : '';
+  const body = `<!doctype html>
+<html lang="${lang}" dir="${direction(lang)}">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${escapeHtml(title)}</title>
+<style>
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #f4f6fa; color: #12151b;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Malgun Gothic", sans-serif; }
+  main { padding: 24px; max-width: 34em; text-align: center; }
+  :lang(ko) main { word-break: keep-all; }
+  .code { font: 600 13px ui-monospace, Consolas, monospace; letter-spacing: .12em; color: #1277ff; }
+  h1 { margin: 12px 0 8px; font-size: 24px; }
+  p { margin: 0; color: #626a78; line-height: 1.6; }
+  .button { display: inline-block; margin-top: 24px; padding: 10px 18px; border-radius: 12px; background: #1277ff;
+    color: #fff; font-weight: 600; text-decoration: none; }
+  @media (prefers-color-scheme: dark) { body { background: #0f1216; color: #e9edf3; } p { color: #939baa; } .code { color: #5aa0ff; }
+    .button { background: #5aa0ff; color: #06172f; } }
+</style>
+<main>
+  <div class="code">${status}</div>
+  <h1>${escapeHtml(title)}</h1>
+  <p>${escapeHtml(message)}</p>${button}
+</main>
+</html>
+`;
+  res.writeHead(status, {
+    ...GUARD_HEADERS,
+    'Content-Type': 'text/html; charset=utf-8',
+    'Content-Length': Buffer.byteLength(body),
+    'Content-Language': lang,
+    'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'",
+    'Cache-Control': 'no-store',
+    Vary: 'Accept-Language, Cookie',
+  });
+  res.end(req.method === 'HEAD' ? undefined : body);
+}
+
+async function readJson(req) {
+  const chunks = [];
+  let size = 0;
+  for await (const chunk of req) {
+    size += chunk.length;
+    if (size > 64 * 1024) throw new HttpError(413, 'err.bodyTooLarge');
+    chunks.push(chunk);
+  }
+  if (size === 0) return {};
+  try {
+    const value = JSON.parse(Buffer.concat(chunks).toString('utf8'));
+    if (value && typeof value === 'object' && !Array.isArray(value)) return value;
+  } catch { /* 아래에서 처리 */ }
+  throw new HttpError(400, 'err.badJson');
+}
+
+function bearerToken(req) {
+  return /^Bearer\s+(\S+)$/i.exec(req.headers.authorization || '')?.[1] ?? null;
+}
+
+function createApp(config) {
+  const store = new Store(config);
+  const auth = new Auth(config);
+  const recentDeploys = new Map(); // IP → 최근 배포 시각들
+
+  const siteUrl = (name) => `${config.baseUrl.origin}/${name}/`;
+
+  const publicSite = (site) => ({
+    name: site.name,
+    url: siteUrl(site.name),
+    createdAt: site.createdAt,
+    updatedAt: site.updatedAt,
+    expiresAt: site.expiresAt,
+    files: site.files,
+    bytes: site.bytes,
+    hasIndex: site.hasIndex,
+    home: site.home ?? null, // index.html 대신 첫 화면으로 쓰는 파일
+    claimed: Boolean(site.owner), // 계정에 연결된 사이트인지
+  });
+
+  function checkRateLimit(req) {
+    if (!config.deploysPerHour) return;
+    const forwarded = config.trustProxy && req.headers['x-forwarded-for'];
+    const ip = forwarded ? forwarded.split(',')[0].trim() : req.socket.remoteAddress;
+    const cutoff = Date.now() - 3600 * 1000;
+    const recent = (recentDeploys.get(ip) || []).filter((time) => time > cutoff);
+    if (recent.length >= config.deploysPerHour) throw new HttpError(429, 'err.rateLimit');
+    recent.push(Date.now());
+    recentDeploys.set(ip, recent);
+  }
+
+  /** 관리 권한(사이트 토큰 또는 소유 계정 로그인)이 확인된 사이트를 돌려준다. */
+  function ownedSite(req, name) {
+    const site = store.getSite(name);
+    if (!site) throw new HttpError(404, 'err.siteGone');
+    const token = bearerToken(req);
+    const user = auth.apiUser(req);
+    if (token && store.verifyToken(site, token)) return site;
+    if (user && site.owner === user.sub) return site;
+    if (!token && !user) throw new HttpError(401, 'err.needAuth');
+    throw new HttpError(403, token ? 'err.badToken' : 'err.forbidden');
+  }
+
+  const restricted = () => config.siteAccess === 'domain';
+  // 접근 제한 모드에서는 사이트마다 소유 계정이 있어야 하므로 배포에도 로그인이 필요하다.
+  const loginRequired = () => Boolean(config.requireLogin) || restricted();
+
+  /** 새 사이트를 만들 수 있는지 확인하고, 로그인한 사용자가 있으면 돌려준다. */
+  function creator(req) {
+    const user = auth.apiUser(req);
+    if (loginRequired() && !user) throw new HttpError(401, 'err.loginToDeploy');
+    return user;
+  }
+
+  /** 사이트를 올린 계정의 도메인. 이 기능 이전에 등록된 사이트는 이메일 주소에서 구한다. */
+  function ownerDomain(site) {
+    if (site.ownerDomain !== undefined) return site.ownerDomain;
+    return site.ownerEmail ? site.ownerEmail.split('@').pop().toLowerCase() : null;
+  }
+
+  /** 접근 제한 모드에서 who({ sub, domain })가 사이트를 볼 수 있는지. */
+  function canView(site, who) {
+    if (!site.owner) return false;
+    if (who.sub === site.owner) return true;
+    const domain = ownerDomain(site);
+    return Boolean(domain) && who.domain === domain;
+  }
+
+  /** 브라우저가 다른 출처에서 보낸 변경 요청을 거부한다. */
+  function assertSameOrigin(req) {
+    if (req.method === 'GET' || req.method === 'HEAD') return;
+    const fetchSite = req.headers['sec-fetch-site'];
+    let allowed = fetchSite === undefined || fetchSite === 'same-origin' || fetchSite === 'none';
+    if (allowed && req.headers.origin !== undefined) {
+      try {
+        allowed = new URL(req.headers.origin).host === req.headers.host;
+      } catch {
+        allowed = false; // "null" 등
+      }
+    }
+    if (!allowed) throw new HttpError(403, 'err.crossOrigin');
+  }
+
+  function openDeploy(id) {
+    const deploy = store.getDeploy(id);
+    if (!deploy) throw new HttpError(404, 'err.deployGone');
+    return deploy;
+  }
+
+  async function publishResponse(res, deploy) {
+    const { site, token } = await store.publish(deploy);
+    sendJson(res, deploy.siteName ? 200 : 201, { ...publicSite(site), ...(token ? { token } : {}) });
+  }
+
+  /** ZIP 하나로 생성/업데이트를 한 번에 끝낸다(curl용). */
+  async function deployZip(req, res, siteName) {
+    const owner = siteName ? null : creator(req);
+    checkRateLimit(req);
+    const deploy = await store.createDeploy({ siteName, owner });
+    try {
+      await store.putZip(deploy, req);
+      await publishResponse(res, deploy);
+    } catch (err) {
+      await store.discardDeploy(deploy);
+      throw err;
+    }
+  }
+
+  async function handleApi(req, res, pathname, query) {
+    const { method } = req;
+    assertSameOrigin(req);
+
+    if (pathname === '/api/config' && method === 'GET') {
+      return sendJson(res, 200, {
+        maxBytes: config.maxBytes,
+        maxFiles: config.maxFiles,
+        ttlHours: config.ttlMs / 3600 / 1000,
+        googleLogin: auth.enabled,
+        loginRequired: loginRequired(),
+        siteAccess: restricted() ? 'domain' : 'public',
+      });
+    }
+
+    if (pathname === '/api/me' && method === 'GET') {
+      const user = auth.apiUser(req);
+      return sendJson(res, 200, { user: user ? { email: user.email, name: user.name } : null });
+    }
+
+    if (pathname === '/api/deploys' && method === 'POST') {
+      const body = await readJson(req);
+      const site = body.site ? ownedSite(req, body.site) : null;
+      const owner = site ? null : creator(req);
+      checkRateLimit(req);
+      const deploy = await store.createDeploy({ siteName: site?.name ?? null, owner });
+      return sendJson(res, 201, { id: deploy.id });
+    }
+
+    let match = /^\/api\/deploys\/([a-f0-9]{32})(\/files|\/zip|\/publish)?$/.exec(pathname);
+    if (match) {
+      const [, id, action] = match;
+      if (action === '/files' && method === 'PUT') {
+        const deploy = openDeploy(id);
+        const segments = toSegments(query.get('path') ?? '', { backslashIsSeparator: true });
+        if (!segments || segments.length === 0) {
+          throw new HttpError(400, 'err.badPath', { path: query.get('path') ?? '' });
+        }
+        if (isIgnored(segments)) {
+          req.resume();
+          return sendJson(res, 200, { skipped: true });
+        }
+        const length = req.headers['content-length'];
+        await store.putFile(deploy, segments, req, length === undefined ? NaN : Number(length));
+        return sendJson(res, 200, { path: segments.join('/') });
+      }
+      if (action === '/zip' && method === 'PUT') {
+        const deploy = openDeploy(id);
+        await store.putZip(deploy, req);
+        return sendJson(res, 200, { files: deploy.files.size, bytes: deploy.bytes });
+      }
+      if (action === '/publish' && method === 'POST') {
+        return publishResponse(res, openDeploy(id));
+      }
+      if (!action && method === 'DELETE') {
+        const deploy = store.getDeploy(id);
+        if (deploy) await store.discardDeploy(deploy);
+        res.writeHead(204);
+        return res.end();
+      }
+    }
+
+    if (pathname === '/api/sites' && method === 'POST') {
+      return deployZip(req, res, null);
+    }
+
+    if (pathname === '/api/sites' && method === 'GET') {
+      const user = auth.apiUser(req);
+      if (!user) throw new HttpError(401, 'err.loginRequired');
+      return sendJson(res, 200, { sites: store.sitesOwnedBy(user.sub).map(publicSite) });
+    }
+
+    // 로그인 없이 만든 사이트를 계정에 연결한다. 사이트 토큰과 로그인이 모두 필요하다.
+    match = /^\/api\/sites\/([^/]+)\/claim$/.exec(pathname);
+    if (match && method === 'POST') {
+      const user = auth.apiUser(req);
+      if (!user) throw new HttpError(401, 'err.loginRequired');
+      if (!bearerToken(req)) throw new HttpError(401, 'err.tokenRequired');
+      const site = ownedSite(req, match[1]);
+      return sendJson(res, 200, publicSite(await store.claimSite(site.name, user)));
+    }
+
+    match = /^\/api\/sites\/([^/]+)$/.exec(pathname);
+    if (match) {
+      if (method === 'GET') return sendJson(res, 200, publicSite(ownedSite(req, match[1])));
+      if (method === 'PUT') return deployZip(req, res, ownedSite(req, match[1]).name);
+      if (method === 'DELETE') {
+        await store.deleteSite(ownedSite(req, match[1]).name);
+        res.writeHead(204);
+        return res.end();
+      }
+    }
+
+    throw new HttpError(404, 'err.noApi');
+  }
+
+  /** 사이트 파일을 서빙한다. rest는 사이트 이름 뒤의 경로("/css/a.css"), 없으면 undefined. */
+  async function serveSite(req, res, site, rest, search, lang, t) {
+    if (req.method !== 'GET' && req.method !== 'HEAD') {
+      res.writeHead(405, { Allow: 'GET, HEAD' });
+      return res.end();
+    }
+    const base = `/${site.name}`;
+    if (rest === undefined) {
+      // 상대 경로 리소스가 사이트 폴더 기준으로 풀리도록 슬래시를 붙인다.
+      res.writeHead(301, { Location: `${base}/${search}` });
+      return res.end();
+    }
+
+    let headers = SITE_HEADERS;
+    if (restricted()) {
+      headers = PRIVATE_SITE_HEADERS;
+      const user = auth.user(req);
+      if (!user || !canView(site, user)) {
+        // 이미지·스크립트 같은 하위 요청은 로그인 화면으로 보내 봐야 의미가 없다.
+        const dest = req.headers['sec-fetch-dest'];
+        if (dest && dest !== 'document') {
+          res.writeHead(401, { 'Cache-Control': 'no-store' });
+          return res.end();
+        }
+        const here = safeNext(base + rest + search);
+        if (!user) {
+          const { location, cookie } = auth.begin(here, lang);
+          return redirect(res, location, [cookie]);
+        }
+        const domain = ownerDomain(site);
+        const reason = !site.owner
+          ? t('page.denied.unowned')
+          : domain
+            ? t('page.denied.domain', { domain, email: user.email })
+            : t('page.denied.ownerOnly', { email: user.email });
+        return sendPage(req, res, 403, lang, t('page.denied.title'), reason, {
+          href: `/auth/google?return=${encodeURIComponent(here)}`,
+          label: t('page.denied.switch'),
+        });
+      }
+    }
+
+    const root = store.siteRoot(site);
+    const found = await resolveFile(root, rest);
+    if (found?.redirect) {
+      res.writeHead(301, { Location: base + found.redirect + search });
+      return res.end();
+    }
+    if (found) return sendFile(req, res, found.file, found.stat, { headers });
+
+    // index.html이 없는 사이트: 하나뿐인 HTML 파일을 첫 화면으로 보여 준다.
+    if (site.home && /^\/+$/.test(rest)) {
+      const home = await resolveFile(root, `/${encodeURIComponent(site.home)}`);
+      if (home?.file) return sendFile(req, res, home.file, home.stat, { headers });
+    }
+
+    const custom = await resolveFile(root, '/404.html');
+    if (custom?.file) return sendFile(req, res, custom.file, custom.stat, { status: 404, headers });
+    return sendPage(req, res, 404, lang, t('page.notFound.title'), t('page.notFound.site'));
+  }
+
+  async function handleAuth(req, res, pathname, query, lang, t) {
+    if (!auth.enabled) {
+      return sendPage(req, res, 404, lang, t('page.loginOff.title'), t('page.loginOff.body'));
+    }
+    if (pathname === '/auth/google' && req.method === 'GET') {
+      const wanted = safeNext(query.get('return'));
+      const { location, cookie } = auth.begin(wanted === '/' ? null : wanted, lang);
+      return redirect(res, location, [cookie]);
+    }
+    if (pathname === '/auth/google/callback' && req.method === 'GET') {
+      try {
+        const { cookies, returnTo } = await auth.finish(req, query);
+        return redirect(res, safeNext(returnTo), cookies);
+      } catch (err) {
+        if (!(err instanceof LoginError)) throw err;
+        if (err.code === 'exchange') console.error(`Google 로그인 실패: ${err.message}`);
+        return redirect(res, `/?login_error=${err.code}`, [auth.clearLoginCookie()]);
+      }
+    }
+    if (pathname === '/auth/logout' && req.method === 'POST') {
+      assertSameOrigin(req);
+      // 사이트의 스크립트가 방문자를 로그아웃시키지 못하도록 페이지 토큰을 확인한다.
+      if (auth.user(req) && !auth.apiUser(req)) throw new HttpError(403, 'err.crossOrigin');
+      res.writeHead(204, { 'Set-Cookie': [auth.clearSessionCookie()], 'Cache-Control': 'no-store' });
+      return res.end();
+    }
+    return sendPage(req, res, 404, lang, t('page.notFound.title'), t('page.notFound.app'));
+  }
+
+  /**
+   * 업로드 화면. 고른 언어의 문구를 채워서 내려보낸다.
+   *
+   * 이 응답에는 로그인한 사람의 페이지 토큰이 들어 있으므로, 주소창으로 직접 여는
+   * 경우(Sec-Fetch-Dest: document)에만 토큰을 싣고 스크립트의 fetch에는 응답하지 않는다.
+   * 같은 출처에서 도는 업로드된 사이트의 스크립트가 토큰을 읽어 가지 못하게 하기 위해서다.
+   */
+  async function renderHome(req, res, lang) {
+    const dest = req.headers['sec-fetch-dest'];
+    if (dest !== undefined && dest !== 'document') throw new HttpError(403, 'err.crossOrigin');
+
+    const messages = messagesFor(lang);
+    const boot = {
+      lang,
+      // 안내 페이지 문구(page.*)는 서버에서만 쓴다.
+      messages: Object.fromEntries(Object.entries(messages).filter(([key]) => !key.startsWith('page.'))),
+      pageToken: dest === 'document' ? auth.pageToken(req) : '',
+    };
+    const languageOptions = LANGUAGES
+      .map(({ code, name }) => `<option value="${code}"${code === lang ? ' selected' : ''}>${escapeHtml(name)}</option>`)
+      .join('');
+
+    const template = await fsp.readFile(HOME_FILE, 'utf8');
+    const body = template.replace(/\{\{(@?[A-Za-z0-9.]+)\}\}/g, (placeholder, key) => {
+      if (key === '@lang') return lang;
+      if (key === '@dir') return direction(lang);
+      if (key === '@languages') return languageOptions;
+      if (key === '@boot') return JSON.stringify(boot).replace(/</g, '\\u003c');
+      return key in messages ? escapeHtml(messages[key]) : placeholder;
+    });
+
+    res.writeHead(200, {
+      ...APP_HEADERS,
+      'Content-Type': 'text/html; charset=utf-8',
+      'Content-Length': Buffer.byteLength(body),
+      'Content-Language': lang,
+      'Cache-Control': 'no-store',
+      Vary: 'Accept-Language, Cookie, Sec-Fetch-Dest',
+    });
+    res.end(req.method === 'HEAD' ? undefined : body);
+  }
+
+  async function serveApp(req, res, pathname, lang, t, looksLikeSite) {
+    if (req.method !== 'GET' && req.method !== 'HEAD') {
+      res.writeHead(405, { Allow: 'GET, HEAD' });
+      return res.end();
+    }
+    const found = await resolveFile(PUBLIC_DIR, pathname);
+    if (found?.file === HOME_FILE) return renderHome(req, res, lang);
+    if (found?.file) return sendFile(req, res, found.file, found.stat, { headers: APP_HEADERS });
+    if (looksLikeSite) return sendPage(req, res, 404, lang, t('page.siteNotFound.title'), t('page.siteNotFound.body'));
+    return sendPage(req, res, 404, lang, t('page.notFound.title'), t('page.notFound.app'));
+  }
+
+  async function route(req, res) {
+    if (!req.url.startsWith('/')) throw new HttpError(400, 'err.badRequest');
+    // new URL()로 파싱하면 "//evil.com/x"가 호스트로 해석되므로 직접 나눈다.
+    const queryStart = req.url.indexOf('?');
+    const pathname = queryStart === -1 ? req.url : req.url.slice(0, queryStart);
+    const search = queryStart === -1 ? '' : req.url.slice(queryStart);
+    const query = new URLSearchParams(search);
+    const lang = pickLanguage(req, query);
+    const t = (key, params) => translate(lang, key, params);
+
+    if (pathname.startsWith('/api/')) return handleApi(req, res, pathname, query);
+    if (pathname.startsWith('/auth/')) return handleAuth(req, res, pathname, query, lang, t);
+
+    // 첫 경로 조각이 사이트 이름이면 그 사이트로 보낸다: /sunny-otter-42/css/style.css
+    const match = /^\/([a-z0-9][a-z0-9-]*)(\/.*)?$/.exec(pathname);
+    const name = match && !RESERVED.has(match[1]) ? match[1] : null;
+    const site = name ? store.getSite(name) : null;
+    if (site) return serveSite(req, res, site, match[2], search, lang, t);
+    return serveApp(req, res, pathname, lang, t, Boolean(name));
+  }
+
+  function fail(req, res, err) {
+    if (ABORT_CODES.has(err.code)) {
+      res.destroy();
+      return;
+    }
+    let status = 500;
+    let key = 'err.server';
+    let params = {};
+    if (err instanceof HttpError) {
+      ({ status, key, params } = err);
+    } else if (BAD_PATH_CODES.has(err.code)) {
+      status = 400;
+      key = 'err.pathConflict';
+    } else if (err.code === 'ENOSPC') {
+      status = 507;
+      key = 'err.noSpace';
+    } else {
+      console.error(err);
+    }
+    if (res.headersSent) {
+      res.destroy();
+      return;
+    }
+    if (!req.complete) {
+      // 업로드 도중 거절하는 경우: 연결을 바로 닫으면 클라이언트가 응답 대신 연결 끊김(RST)을
+      // 보게 되므로, 연결은 유지한 채 남은 본문을 흘려보낸다. 끝없이 보내는 경우만 끊는다.
+      req.resume();
+      res.on('finish', () => setTimeout(() => {
+        if (!req.complete) req.destroy();
+      }, 30 * 1000).unref());
+    }
+    // error는 요청한 사람의 언어로 쓴 안내문, code는 언어와 무관한 식별자.
+    sendJson(res, status, { error: translate(pickLanguage(req), key, params), code: key });
+  }
+
+  const handler = (req, res) => {
+    route(req, res).catch((err) => fail(req, res, err));
+  };
+
+  return { store, auth, handler };
+}
+
+function listen(handler, port, host) {
+  return new Promise((resolve, reject) => {
+    const server = http.createServer(handler);
+    // 느린 회선에서 큰 사이트를 올릴 수 있도록 기본 5분 제한을 늘린다.
+    server.requestTimeout = 30 * 60 * 1000;
+    server.once('error', reject);
+    server.listen(port, host, () => resolve(server));
+  });
+}
+
+async function main() {
+  // 프로젝트 폴더에 .env가 있으면 읽는다(이미 설정된 환경 변수가 우선).
+  const envFile = path.join(__dirname, '.env');
+  if (fs.existsSync(envFile)) process.loadEnvFile(envFile);
+
+  const config = loadConfig();
+  const { store, auth, handler } = createApp(config);
+  await store.init();
+  setInterval(() => store.sweep().catch((err) => console.error(err)), 60 * 1000).unref();
+
+  if (config.host) {
+    await listen(handler, config.port, config.host);
+  } else {
+    await listen(handler, config.port, '127.0.0.1');
+    // 브라우저가 localhost를 ::1로 먼저 시도하는 경우를 위해. IPv6가 없으면 건너뛴다.
+    await listen(handler, config.port, '::1').catch(() => {});
+  }
+
+  const ttlHours = config.ttlMs / 3600 / 1000;
+  const ttlText = ttlHours % (365 * 24) === 0 ? `${ttlHours / 365 / 24}년` : `${ttlHours}시간`;
+  console.log(`finder 실행 중`);
+  console.log(`  업로드 화면   ${config.baseUrl.origin}`);
+  console.log(`  사이트 주소   ${config.baseUrl.origin}/<이름>/`);
+  console.log(`  저장 위치     ${config.dataDir}`);
+  console.log(`  보관 기간     ${config.ttlMs > 0 ? ttlText : '무제한'}`);
+  console.log(`  사이트 한도   ${Math.floor(config.maxBytes / 1024 / 1024)}MB · 파일 ${config.maxFiles}개`);
+  console.log(`  접속 범위     ${config.host ? config.host : '이 컴퓨터에서만 (다른 기기에 공개하려면 HOST=0.0.0.0)'}`);
+  if (auth.enabled) {
+    const domains = config.google.allowedDomains;
+    const mode = config.requireLogin || config.siteAccess === 'domain' ? '배포하려면 필수' : '선택';
+    console.log(`  로그인        Google (${mode})${domains.length ? ` · 허용 도메인: ${domains.join(', ')}` : ''}`);
+    console.log(`  리디렉션 URI  ${auth.redirectUri}  (Google Cloud 콘솔에 등록)`);
+    console.log(`  사이트 열람   ${config.siteAccess === 'domain' ? '로그인 필요 · 올린 계정과 같은 도메인만' : '누구나 (SITE_ACCESS=domain으로 제한 가능)'}`);
+  } else {
+    console.log('  로그인        사용 안 함 (.env에 GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET을 넣으면 켜짐)');
+  }
+  console.log(`  지원 언어     ${LANGUAGES.length}개`);
+}
+
+if (require.main === module) {
+  main().catch((err) => {
+    console.error(err.code === 'EADDRINUSE' ? `포트가 이미 사용 중입니다: ${err.port}` : err);
+    process.exit(1);
+  });
+}
+
+module.exports = { createApp };

@@ -1,0 +1,3 @@
+# 리눅스 서버에 그대로 올려 쓰는 파일이 많아서 줄바꿈을 LF로 통일한다.
+* text=auto eol=lf
+*.png binary

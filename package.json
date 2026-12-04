@@ -1,0 +1,15 @@
+{
+  "name": "finder",
+  "version": "1.0.0",
+  "description": "폴더나 ZIP을 끌어다 놓으면 바로 배포되는 정적 사이트 호스팅 서버",
+  "private": true,
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20.15"
+  },
+  "license": "MIT"
+}

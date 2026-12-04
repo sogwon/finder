@@ -1,0 +1,126 @@
+<!doctype html>
+<!--
+  서버가 내려보낼 때 {{키}}를 고른 언어의 문구로 바꾼다(server.js의 renderHome).
+  문구는 public/locales/<언어>.json에 있다.
+-->
+<html lang="{{@lang}}" dir="{{@dir}}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>finder — {{meta.tagline}}</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="/">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+        <rect x="2" y="2" width="20" height="20" rx="6" fill="currentColor"/>
+        <path d="M12 6.5v8m0 0-3.2-3.2M12 14.5l3.2-3.2M7.5 17.5h9" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      finder
+    </a>
+    <div class="top-tools">
+      <select class="lang-select" id="lang-select" aria-label="{{lang.label}}" autocomplete="off">{{@languages}}</select>
+      <div class="account" id="account" hidden>
+        <a class="btn btn-small" id="account-login" href="/auth/google">{{auth.signIn}}</a>
+        <span class="account-user" id="account-user" hidden>
+          <span class="account-email" id="account-email" dir="ltr"></span>
+          <button type="button" class="link" id="logout">{{auth.signOut}}</button>
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <h1>{{hero.line1}}<br>{{hero.line2}}</h1>
+      <p class="lede">{{hero.lede}}</p>
+    </section>
+
+    <section class="dropzone" id="dropzone" data-state="idle" aria-live="polite">
+      <div class="view view-idle">
+        <p class="target" id="target" hidden>
+          <span id="target-label"></span>
+          <button type="button" class="link" id="target-cancel">{{common.cancel}}</button>
+        </p>
+        <svg class="dz-icon" viewBox="0 0 48 48" width="48" height="48" aria-hidden="true">
+          <path d="M6 14a4 4 0 0 1 4-4h9l4 5h15a4 4 0 0 1 4 4v15a4 4 0 0 1-4 4H10a4 4 0 0 1-4-4z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+          <path d="M24 21v11m0 0-4.5-4.5M24 32l4.5-4.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <p class="dz-title" id="idle-title">{{drop.title}}</p>
+        <p class="dz-sub" id="idle-sub">{{drop.sub}}</p>
+        <div class="actions" id="idle-actions">
+          <button type="button" class="btn btn-primary" id="pick-folder">{{drop.pickFolder}}</button>
+          <button type="button" class="btn" id="pick-zip">{{drop.pickZip}}</button>
+        </div>
+        <div class="actions" id="idle-login" hidden>
+          <a class="btn btn-primary" href="/auth/google">{{auth.signIn}}</a>
+        </div>
+      </div>
+
+      <div class="view view-uploading">
+        <p class="dz-title" id="upload-title">{{upload.uploading}}</p>
+        <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" id="bar">
+          <div class="bar-fill" id="bar-fill"></div>
+        </div>
+        <p class="dz-sub" id="upload-detail">&nbsp;</p>
+        <div class="actions">
+          <button type="button" class="btn" id="cancel">{{common.cancel}}</button>
+        </div>
+      </div>
+
+      <div class="view view-done">
+        <svg class="dz-icon ok" viewBox="0 0 48 48" width="48" height="48" aria-hidden="true">
+          <circle cx="24" cy="24" r="19" fill="none" stroke="currentColor" stroke-width="2.2"/>
+          <path d="m15.5 24.5 6 6 11-12.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <p class="dz-title" id="done-title">{{done.deployed}}</p>
+        <a class="url" id="done-url" target="_blank" rel="noopener" dir="ltr"></a>
+        <p class="dz-sub" id="done-detail"></p>
+        <p class="warn" id="done-warn" hidden>{{done.noIndex}}</p>
+        <div class="actions">
+          <a class="btn btn-primary" id="done-open" target="_blank" rel="noopener">{{done.open}}</a>
+          <button type="button" class="btn" id="done-copy">{{done.copyUrl}}</button>
+          <button type="button" class="btn" id="done-again">{{done.again}}</button>
+        </div>
+      </div>
+
+      <div class="view view-error">
+        <svg class="dz-icon bad" viewBox="0 0 48 48" width="48" height="48" aria-hidden="true">
+          <circle cx="24" cy="24" r="19" fill="none" stroke="currentColor" stroke-width="2.2"/>
+          <path d="M24 14.5v12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+          <circle cx="24" cy="32.5" r="1.7" fill="currentColor"/>
+        </svg>
+        <p class="dz-title" id="error-title">{{error.deployTitle}}</p>
+        <p class="dz-sub" id="error-detail"></p>
+        <div class="actions">
+          <button type="button" class="btn btn-primary" id="error-back">{{common.back}}</button>
+        </div>
+      </div>
+
+      <input type="file" id="input-folder" webkitdirectory multiple hidden>
+      <input type="file" id="input-zip" accept=".zip,application/zip,application/x-zip-compressed" hidden>
+    </section>
+
+    <p class="limits" id="limits"></p>
+
+    <section class="sites" id="sites" hidden>
+      <div class="sites-head">
+        <h2>{{sites.title}}</h2>
+        <p id="sites-note"></p>
+      </div>
+      <ul class="site-list" id="site-list"></ul>
+    </section>
+
+    <section class="steps" aria-label="{{steps.label}}">
+      <div><span>1</span><p><b>{{steps.1.title}}</b>{{steps.1.body}}</p></div>
+      <div><span>2</span><p><b>{{steps.2.title}}</b>{{steps.2.body}}</p></div>
+      <div><span>3</span><p><b>{{steps.3.title}}</b>{{steps.3.body}}</p></div>
+    </section>
+  </main>
+
+  <script type="application/json" id="boot">{{@boot}}</script>
+  <script src="/app.js"></script>
+</body>
+</html>

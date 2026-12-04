@@ -1,0 +1,564 @@
+'use strict';
+
+const assert = require('node:assert/strict');
+const crypto = require('node:crypto');
+const fsp = require('node:fs/promises');
+const http = require('node:http');
+const os = require('node:os');
+const path = require('node:path');
+const { after, before, describe, test } = require('node:test');
+
+const { createApp } = require('../server');
+const { Auth } = require('../lib/auth');
+
+// Google 토큰 엔드포인트를 흉내 내는 서버. 인가 코드가 곧 "누가 로그인했는지"를 뜻한다.
+const CLIENT_ID = 'test-client-id';
+const ACCOUNTS = {
+  alice: { sub: '1001', email: 'alice@example.com', email_verified: true, name: 'Alice', hd: 'example.com' },
+  bob: { sub: '1002', email: 'bob@example.com', email_verified: true, name: 'Bob', hd: 'example.com' },
+  outsider: { sub: '1003', email: 'eve@other.test', email_verified: true, name: 'Eve', hd: 'other.test' },
+  lookalike: { sub: '1004', email: 'fake@example.com', email_verified: true, name: 'Fake' }, // 조직 계정이 아님
+  unverified: { sub: '1005', email: 'new@example.com', email_verified: false, name: 'New' },
+  wrongaud: { sub: '1006', email: 'x@example.com', email_verified: true, aud: 'someone-else' },
+  gmail1: { sub: '1007', email: 'one@gmail.com', email_verified: true, name: 'One' },
+  gmail2: { sub: '1008', email: 'two@gmail.com', email_verified: true, name: 'Two' },
+  solo: { sub: '1009', email: 'me@personal.test', email_verified: true, name: 'Solo' }, // 소속 도메인 없는 개인 계정
+};
+const tokenRequests = [];
+
+function fakeIdToken(claims) {
+  const part = (value) => Buffer.from(JSON.stringify(value)).toString('base64url');
+  const body = { iss: 'https://accounts.google.com', aud: CLIENT_ID, exp: Math.floor(Date.now() / 1000) + 3600, ...claims };
+  return `${part({ alg: 'RS256' })}.${part(body)}.signature`;
+}
+
+const google = http.createServer((req, res) => {
+  let raw = '';
+  req.on('data', (chunk) => { raw += chunk; });
+  req.on('end', () => {
+    const form = Object.fromEntries(new URLSearchParams(raw));
+    tokenRequests.push(form);
+    const account = ACCOUNTS[form.code];
+    res.writeHead(account ? 200 : 400, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify(account ? { id_token: fakeIdToken(account) } : { error: 'invalid_grant' }));
+  });
+});
+
+let server;
+let port;
+let app;
+let dataDir;
+const config = {
+  baseUrl: new URL('http://localhost'),
+  ttlMs: 3600 * 1000,
+  maxBytes: 1024 * 1024,
+  maxFiles: 20,
+  deploysPerHour: 0,
+  trustProxy: false,
+  requireLogin: false,
+  google: { clientId: CLIENT_ID, clientSecret: 'test-secret', authUrl: 'https://accounts.google.test/auth', tokenUrl: '', allowedDomains: [] },
+};
+
+/**
+ * site를 주면 그 사이트 주소(/이름/...) 아래로 요청한다.
+ * cookie를 주면 업로드 화면이 하듯 그 세션의 페이지 토큰을 함께 보낸다(page: false로 끌 수 있다).
+ */
+function request(method, url, { site, headers = {}, body, token, cookie, page = true } = {}) {
+  return new Promise((resolve, reject) => {
+    const req = http.request({
+      host: '127.0.0.1',
+      port,
+      method,
+      path: site ? `/${site}${url}` : url,
+      headers: {
+        host: `localhost:${port}`,
+        'accept-language': 'ko',
+        ...(token ? { authorization: `Bearer ${token}` } : {}),
+        ...(cookie ? { cookie } : {}),
+        ...(cookie && page ? { 'x-finder-page': app.auth.pageToken({ headers: { cookie } }) } : {}),
+        ...headers,
+      },
+    }, (res) => {
+      const chunks = [];
+      res.on('data', (chunk) => chunks.push(chunk));
+      res.on('end', () => {
+        const text = Buffer.concat(chunks).toString('utf8');
+        let json = null;
+        try { json = JSON.parse(text); } catch { /* JSON이 아닌 응답 */ }
+        resolve({ status: res.statusCode, headers: res.headers, text, json });
+      });
+    });
+    req.on('error', reject);
+    req.end(body);
+  });
+}
+
+/** Set-Cookie 헤더들에서 "이름=값"만 뽑아 Cookie 헤더로 만든다. 지워진 쿠키는 뺀다. */
+const cookieHeader = (res) => (res.headers['set-cookie'] || [])
+  .filter((line) => !/Max-Age=0/.test(line))
+  .map((line) => line.split(';')[0])
+  .join('; ');
+
+/** 로그인 흐름을 끝까지 밟는다. { callback, cookie }를 돌려준다. */
+async function login(code, { tamperState = false, dropCookie = false, extraQuery = '' } = {}) {
+  const start = await request('GET', '/auth/google');
+  assert.equal(start.status, 302);
+  const authUrl = new URL(start.headers.location);
+  const state = tamperState ? 'forged-state' : authUrl.searchParams.get('state');
+  const callback = await request('GET', `/auth/google/callback?code=${code}&state=${encodeURIComponent(state)}${extraQuery}`, {
+    cookie: dropCookie ? undefined : cookieHeader(start),
+  });
+  return { authUrl, callback, cookie: cookieHeader(callback) };
+}
+
+async function deploy(files, { cookie, token, site } = {}) {
+  const created = await request('POST', '/api/deploys', {
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(site ? { site } : {}),
+    cookie,
+    token,
+  });
+  if (created.status !== 201) return created;
+  for (const [filePath, content] of Object.entries(files)) {
+    await request('PUT', `/api/deploys/${created.json.id}/files?path=${encodeURIComponent(filePath)}`, { body: content });
+  }
+  return request('POST', `/api/deploys/${created.json.id}/publish`);
+}
+
+before(async () => {
+  await new Promise((resolve) => google.listen(0, '127.0.0.1', resolve));
+  config.google.tokenUrl = `http://127.0.0.1:${google.address().port}/token`;
+
+  dataDir = await fsp.mkdtemp(path.join(os.tmpdir(), 'finder-auth-test-'));
+  config.dataDir = dataDir;
+  app = createApp(config);
+  await app.store.init();
+  server = http.createServer(app.handler);
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  port = server.address().port;
+  config.baseUrl = new URL(`http://localhost:${port}`);
+});
+
+after(async () => {
+  await new Promise((resolve) => server.close(resolve));
+  await new Promise((resolve) => google.close(resolve));
+  await fsp.rm(dataDir, { recursive: true, force: true, maxRetries: 5 });
+});
+
+describe('Google 로그인 흐름', () => {
+  test('로그인 화면으로 보낼 때 필요한 값을 모두 싣는다', async () => {
+    const res = await request('GET', '/auth/google');
+    const url = new URL(res.headers.location);
+    assert.equal(url.origin + url.pathname, 'https://accounts.google.test/auth');
+    assert.equal(url.searchParams.get('client_id'), CLIENT_ID);
+    assert.equal(url.searchParams.get('redirect_uri'), `http://localhost:${port}/auth/google/callback`);
+    assert.equal(url.searchParams.get('response_type'), 'code');
+    assert.equal(url.searchParams.get('scope'), 'openid email profile');
+    assert.equal(url.searchParams.get('code_challenge_method'), 'S256');
+    assert.ok(url.searchParams.get('state').length >= 16);
+    assert.equal(url.searchParams.get('hd'), null);
+    assert.doesNotMatch(res.headers.location, /test-secret/);
+  });
+
+  test('로그인하면 세션 쿠키가 발급되고 사용자 정보가 보인다', async () => {
+    assert.deepEqual((await request('GET', '/api/me')).json, { user: null });
+
+    const { authUrl, callback, cookie } = await login('alice');
+    assert.equal(callback.status, 302);
+    assert.equal(callback.headers.location, '/');
+    assert.deepEqual((await request('GET', '/api/me', { cookie })).json, { user: { email: 'alice@example.com', name: 'Alice' } });
+
+    // 토큰 교환에 비밀 키와 PKCE 검증값을 보냈는지
+    const sent = tokenRequests.at(-1);
+    assert.equal(sent.client_secret, 'test-secret');
+    assert.equal(sent.grant_type, 'authorization_code');
+    assert.equal(sent.redirect_uri, `http://localhost:${port}/auth/google/callback`);
+    assert.equal(crypto.createHash('sha256').update(sent.code_verifier).digest('base64url'), authUrl.searchParams.get('code_challenge'));
+  });
+
+  test('세션 쿠키는 스크립트와 서브도메인이 읽을 수 없게 발급된다', async () => {
+    const { callback } = await login('alice');
+    const session = callback.headers['set-cookie'].find((line) => line.startsWith('finder_session='));
+    assert.match(session, /; HttpOnly/);
+    assert.match(session, /; SameSite=Lax/);
+    assert.match(session, /; Path=\//);
+    assert.doesNotMatch(session, /Domain=/i);
+
+    const https = new Auth({ ...config, baseUrl: new URL('https://drop.example.com') });
+    assert.match(https.cookie(https.sessionCookieName, 'x', 60), /^__Host-finder_session=x; .*; Secure$/);
+  });
+
+  test('state가 다르면 거부한다(다른 사람이 시작한 로그인을 끼워 넣을 수 없다)', async () => {
+    const { callback, cookie } = await login('alice', { tamperState: true });
+    assert.equal(callback.headers.location, '/?login_error=state');
+    assert.equal(cookie, '');
+  });
+
+  test('로그인을 시작한 브라우저가 아니면 거부한다', async () => {
+    const { callback, cookie } = await login('alice', { dropCookie: true });
+    assert.equal(callback.headers.location, '/?login_error=expired');
+    assert.equal(cookie, '');
+  });
+
+  test('사용자가 취소하거나 Google이 거절하면 로그인되지 않는다', async () => {
+    assert.equal((await login('alice', { extraQuery: '&error=access_denied' })).callback.headers.location, '/?login_error=denied');
+    assert.equal((await login('no-such-code')).callback.headers.location, '/?login_error=exchange');
+    assert.equal((await login('wrongaud')).callback.headers.location, '/?login_error=exchange');
+    assert.equal((await login('unverified')).callback.headers.location, '/?login_error=unverified');
+  });
+
+  test('조작한 세션 쿠키는 통하지 않는다', async () => {
+    const { cookie } = await login('alice');
+    const [name, value] = cookie.split('=');
+    const [body, mac] = value.split('.');
+    const forgedBody = Buffer.from(JSON.stringify({ sub: '1002', email: 'bob@example.com', name: 'Bob', kind: 'session', exp: 9999999999 })).toString('base64url');
+    for (const forged of [`${forgedBody}.${mac}`, `${body}.${mac.slice(0, -2)}AA`, body, 'garbage']) {
+      assert.deepEqual((await request('GET', '/api/me', { cookie: `${name}=${forged}` })).json, { user: null }, forged);
+    }
+  });
+
+  test('로그인용 임시 쿠키를 세션 쿠키로 쓸 수 없다', async () => {
+    const start = await request('GET', '/auth/google');
+    const value = cookieHeader(start).split('=')[1];
+    assert.deepEqual((await request('GET', '/api/me', { cookie: `finder_session=${value}` })).json, { user: null });
+  });
+
+  test('로그아웃하면 세션 쿠키가 지워진다', async () => {
+    const { cookie } = await login('alice');
+    const res = await request('POST', '/auth/logout', { cookie });
+    assert.equal(res.status, 204);
+    assert.match(res.headers['set-cookie'][0], /^finder_session=; .*Max-Age=0/);
+  });
+
+  test('사이트 주소 아래의 /auth 경로는 로그인으로 취급하지 않는다', async () => {
+    const res = await request('GET', '/auth/google', { site: 'some-site-11' });
+    assert.equal(res.status, 404);
+    assert.equal(res.headers['set-cookie'], undefined);
+  });
+});
+
+describe('계정에 연결된 사이트', () => {
+  let alice;
+  let bob;
+  let site;
+
+  before(async () => {
+    alice = (await login('alice')).cookie;
+    bob = (await login('bob')).cookie;
+  });
+
+  test('로그인하고 배포하면 계정에 연결된다', async () => {
+    const res = await deploy({ 'index.html': 'alice v1' }, { cookie: alice });
+    assert.equal(res.status, 201, res.text);
+    site = res.json;
+    assert.equal(site.claimed, true);
+
+    const list = await request('GET', '/api/sites', { cookie: alice });
+    assert.deepEqual(list.json.sites.map((item) => item.name), [site.name]);
+    assert.equal(list.json.sites[0].token, undefined);
+    assert.doesNotMatch(list.text, /tokenHash|ownerEmail|1001/);
+
+    assert.deepEqual((await request('GET', '/api/sites', { cookie: bob })).json.sites, []);
+    assert.equal((await request('GET', '/api/sites')).status, 401);
+  });
+
+  test('토큰 없이 로그인만으로 조회·업데이트할 수 있다(다른 브라우저)', async () => {
+    assert.equal((await request('GET', `/api/sites/${site.name}`, { cookie: alice })).status, 200);
+    const res = await deploy({ 'index.html': 'alice v2' }, { cookie: alice, site: site.name });
+    assert.equal(res.status, 200, res.text);
+    assert.equal((await request('GET', '/', { site: site.name })).text, 'alice v2');
+  });
+
+  test('다른 계정이나 비로그인 사용자는 관리할 수 없다', async () => {
+    assert.equal((await request('GET', `/api/sites/${site.name}`, { cookie: bob })).status, 403);
+    assert.equal((await request('DELETE', `/api/sites/${site.name}`, { cookie: bob })).status, 403);
+    assert.equal((await deploy({ 'index.html': 'hijack' }, { cookie: bob, site: site.name })).status, 403);
+    assert.equal((await request('DELETE', `/api/sites/${site.name}`)).status, 401);
+    assert.equal((await request('GET', '/', { site: site.name })).text, 'alice v2');
+  });
+
+  test('다른 출처에서 온 요청에는 세션이 쓰이지 않는다', async () => {
+    const origin = 'http://evil.example';
+    assert.equal((await request('DELETE', `/api/sites/${site.name}`, { cookie: alice, headers: { origin } })).status, 403);
+    assert.equal((await request('DELETE', `/api/sites/${site.name}`, { cookie: alice, headers: { 'sec-fetch-site': 'same-site' } })).status, 403);
+    assert.equal((await request('POST', '/auth/logout', { cookie: alice, headers: { origin } })).status, 403);
+    assert.equal((await request('GET', '/', { site: site.name })).status, 200);
+  });
+
+  // 업로드된 사이트는 업로드 화면과 같은 출처에서 열리므로, 그 스크립트가 보내는 요청에는
+  // 방문자의 세션 쿠키가 실린다. 페이지 토큰이 없으면 로그인으로 인정하지 않아야 한다.
+  test('세션 쿠키만으로는(페이지 토큰 없이는) 관리 API를 쓸 수 없다', async () => {
+    const asSiteScript = { cookie: alice, page: false, headers: { 'sec-fetch-site': 'same-origin' } };
+    assert.deepEqual((await request('GET', '/api/me', asSiteScript)).json, { user: null });
+    assert.equal((await request('GET', '/api/sites', asSiteScript)).status, 401);
+    assert.equal((await request('GET', `/api/sites/${site.name}`, asSiteScript)).status, 401);
+    assert.equal((await request('DELETE', `/api/sites/${site.name}`, asSiteScript)).status, 401);
+    const hijack = await request('POST', '/api/deploys', {
+      ...asSiteScript,
+      headers: { ...asSiteScript.headers, 'content-type': 'application/json' },
+      body: JSON.stringify({ site: site.name }),
+    });
+    assert.equal(hijack.status, 401);
+    assert.equal((await request('POST', '/auth/logout', asSiteScript)).status, 403);
+
+    // 틀린 토큰, 다른 사람의 토큰도 통하지 않는다.
+    const bobToken = app.auth.pageToken({ headers: { cookie: bob } });
+    for (const forged of ['x', bobToken, '']) {
+      const res = await request('GET', '/api/sites', { cookie: alice, page: false, headers: { 'x-finder-page': forged } });
+      assert.equal(res.status, 401, forged);
+    }
+    assert.equal((await request('GET', '/', { site: site.name })).text, 'alice v2');
+  });
+
+  test('페이지 토큰은 업로드 화면을 직접 열 때만 내려간다', async () => {
+    const token = app.auth.pageToken({ headers: { cookie: alice } });
+    assert.ok(token.length > 20);
+    const bootOf = (html) => JSON.parse(/<script type="application\/json" id="boot">(.*?)<\/script>/s.exec(html)[1]);
+
+    // 주소창으로 연 경우
+    const page = await request('GET', '/', { cookie: alice, page: false, headers: { 'sec-fetch-dest': 'document' } });
+    assert.equal(page.status, 200);
+    assert.equal(bootOf(page.text).pageToken, token);
+    assert.equal(page.headers['cache-control'], 'no-store'); // 캐시에 남으면 스크립트가 꺼내 읽을 수 있다
+    assert.equal(page.headers['x-frame-options'], 'DENY');
+    assert.equal(page.headers['cross-origin-opener-policy'], 'same-origin');
+
+    // 스크립트의 fetch, 프레임, <script src> 등으로는 받을 수 없다
+    for (const dest of ['empty', 'iframe', 'script', 'embed', 'object']) {
+      const res = await request('GET', '/', { cookie: alice, page: false, headers: { 'sec-fetch-dest': dest } });
+      assert.equal(res.status, 403, dest);
+      assert.doesNotMatch(res.text, new RegExp(token), dest);
+    }
+    // 어떻게 열었는지 알 수 없는 요청(오래된 브라우저, curl)에는 토큰을 싣지 않는다
+    const unknown = await request('GET', '/', { cookie: alice, page: false });
+    assert.equal(bootOf(unknown.text).pageToken, '');
+    // 로그인하지 않았으면 토큰이 없다
+    const anonymous = await request('GET', '/', { headers: { 'sec-fetch-dest': 'document' } });
+    assert.equal(bootOf(anonymous.text).pageToken, '');
+  });
+
+  test('API 응답과 안내 페이지는 프레임이나 팝업으로 붙잡을 수 없다', async () => {
+    for (const res of [
+      await request('GET', '/api/config'),
+      await request('GET', '/api/sites', { cookie: alice }),
+      await request('GET', '/no-such-site-99/'),
+      await request('GET', '/app.js'),
+    ]) {
+      assert.equal(res.headers['x-frame-options'], 'DENY');
+      assert.equal(res.headers['cross-origin-opener-policy'], 'same-origin');
+      assert.match(res.headers['content-security-policy'], /frame-ancestors 'none'/);
+    }
+  });
+
+  test('로그인 없이 만든 사이트를 토큰으로 계정에 연결한다', async () => {
+    const anonymous = (await deploy({ 'index.html': 'anon' })).json;
+    assert.equal(anonymous.claimed, false);
+
+    assert.equal((await request('POST', `/api/sites/${anonymous.name}/claim`, { token: anonymous.token })).status, 401);
+    assert.equal((await request('POST', `/api/sites/${anonymous.name}/claim`, { cookie: alice })).status, 401);
+    assert.equal((await request('POST', `/api/sites/${anonymous.name}/claim`, { cookie: alice, token: 'wrong' })).status, 403);
+
+    const claimed = await request('POST', `/api/sites/${anonymous.name}/claim`, { cookie: alice, token: anonymous.token });
+    assert.equal(claimed.status, 200, claimed.text);
+    assert.equal(claimed.json.claimed, true);
+    const names = (await request('GET', '/api/sites', { cookie: alice })).json.sites.map((item) => item.name);
+    assert.ok(names.includes(anonymous.name));
+
+    // 이미 연결된 사이트는 토큰이 있어도 다른 계정으로 옮길 수 없다.
+    assert.equal((await request('POST', `/api/sites/${anonymous.name}/claim`, { cookie: bob, token: anonymous.token })).status, 409);
+  });
+
+  test('소유 계정은 사이트를 삭제할 수 있다', async () => {
+    assert.equal((await request('DELETE', `/api/sites/${site.name}`, { cookie: alice })).status, 204);
+    assert.equal((await request('GET', '/', { site: site.name })).status, 404);
+  });
+
+  test('재시작해도 로그인과 소유 관계가 유지된다', async () => {
+    const created = (await deploy({ 'index.html': 'keep' }, { cookie: alice })).json;
+    const restarted = createApp(config);
+    await restarted.store.init();
+    assert.deepEqual(restarted.auth.user({ headers: { cookie: alice } }), { sub: '1001', email: 'alice@example.com', name: 'Alice', domain: 'example.com' });
+    assert.ok(restarted.store.sitesOwnedBy('1001').some((item) => item.name === created.name));
+  });
+});
+
+describe('로그인 필수 모드', () => {
+  before(() => { config.requireLogin = true; });
+  after(() => { config.requireLogin = false; });
+
+  test('로그인하지 않으면 새 사이트를 만들 수 없다', async () => {
+    assert.equal((await request('GET', '/api/config')).json.loginRequired, true);
+    assert.equal((await deploy({ 'index.html': 'x' })).status, 401);
+    assert.equal((await request('POST', '/api/sites', { body: 'zip' })).status, 401);
+  });
+
+  test('로그인하면 만들 수 있다', async () => {
+    const { cookie } = await login('bob');
+    const res = await deploy({ 'index.html': 'bob' }, { cookie });
+    assert.equal(res.status, 201, res.text);
+    assert.equal(res.json.claimed, true);
+  });
+});
+
+describe('허용 도메인 제한', () => {
+  before(() => { config.google.allowedDomains = ['example.com']; });
+  after(() => { config.google.allowedDomains = []; });
+
+  test('허용된 조직 계정만 로그인된다', async () => {
+    const ok = await login('alice');
+    assert.equal(ok.callback.headers.location, '/');
+    assert.equal(ok.authUrl.searchParams.get('hd'), 'example.com');
+
+    assert.equal((await login('outsider')).callback.headers.location, '/?login_error=domain');
+    // 이메일 주소만 같은 도메인이고 조직 계정이 아닌 경우
+    assert.equal((await login('lookalike')).callback.headers.location, '/?login_error=domain');
+  });
+});
+
+describe('같은 도메인 계정만 사이트 열람 (SITE_ACCESS=domain)', () => {
+  let alice;
+  let bob;
+  let outsider;
+  let lookalike;
+  let site; // alice(example.com)가 올린 사이트
+
+  // 사이트를 볼 때는 주소창으로 여는 것이므로 페이지 토큰 없이 세션 쿠키만 간다.
+  const view = (siteName, url, cookie, headers = {}) => request('GET', url, { site: siteName, cookie, page: false, headers });
+
+  before(async () => {
+    alice = (await login('alice')).cookie;
+    bob = (await login('bob')).cookie;
+    outsider = (await login('outsider')).cookie;
+    lookalike = (await login('lookalike')).cookie;
+    site = (await deploy({ 'index.html': 'members only', 'docs/guide.html': 'guide', 'logo.png': 'png' }, { cookie: alice })).json;
+    config.siteAccess = 'domain';
+  });
+  after(() => { config.siteAccess = 'public'; });
+
+  test('로그인하지 않은 방문자는 내용 대신 Google 로그인으로 보내진다', async () => {
+    const res = await view(site.name, '/docs/guide?x=1');
+    assert.equal(res.status, 302);
+    assert.match(res.headers.location, /^https:\/\/accounts\.google\.test\/auth\?/);
+    assert.doesNotMatch(res.text, /members only|guide/);
+  });
+
+  test('로그인을 마치면 보려던 페이지로 돌아간다', async () => {
+    const start = await view(site.name, '/docs/guide?x=1');
+    const state = new URL(start.headers.location).searchParams.get('state');
+    const callback = await request('GET', `/auth/google/callback?code=bob&state=${state}`, { cookie: cookieHeader(start), page: false });
+    assert.equal(callback.status, 302);
+    assert.equal(callback.headers.location, `/${site.name}/docs/guide?x=1`);
+
+    const page = await view(site.name, '/docs/guide?x=1', cookieHeader(callback));
+    assert.equal(page.status, 200);
+    assert.equal(page.text, 'guide');
+  });
+
+  test('올린 사람과 같은 도메인 계정은 볼 수 있다', async () => {
+    for (const cookie of [alice, bob]) {
+      const page = await view(site.name, '/docs/guide', cookie);
+      assert.equal(page.status, 200);
+      assert.equal(page.text, 'guide');
+      assert.match(page.headers['cache-control'], /^private/);
+      assert.equal((await view(site.name, '/', cookie)).text, 'members only');
+      assert.equal((await view(site.name, '/logo.png', cookie, { 'sec-fetch-dest': 'image' })).status, 200);
+    }
+  });
+
+  test('다른 도메인 계정은 볼 수 없다', async () => {
+    for (const cookie of [outsider, lookalike]) {
+      const res = await view(site.name, '/', cookie);
+      assert.equal(res.status, 403);
+      assert.match(res.text, /example\.com 계정만/);
+      assert.match(res.text, new RegExp(`href="/auth/google\\?return=${encodeURIComponent(`/${site.name}/`)}"`));
+      assert.doesNotMatch(res.text, /members only/);
+    }
+  });
+
+  test('이미지 같은 하위 요청은 로그인 화면 대신 401을 받는다', async () => {
+    const res = await view(site.name, '/logo.png', undefined, { 'sec-fetch-dest': 'image' });
+    assert.equal(res.status, 401);
+    assert.equal(res.text, '');
+  });
+
+  test('로그인 후 돌아갈 주소로 외부 사이트나 API를 끼워 넣을 수 없다', async () => {
+    for (const target of ['https://evil.example/', '//evil.example/x', '/\\evil.example', '/api/sites', '/auth/logout']) {
+      const start = await request('GET', `/auth/google?return=${encodeURIComponent(target)}`);
+      const state = new URL(start.headers.location).searchParams.get('state');
+      const callback = await request('GET', `/auth/google/callback?code=alice&state=${state}`, { cookie: cookieHeader(start), page: false });
+      assert.equal(callback.headers.location, '/', target);
+    }
+  });
+
+  test('Gmail 계정끼리는 같은 도메인으로 본다', async () => {
+    const one = (await login('gmail1')).cookie;
+    const two = (await login('gmail2')).cookie;
+    const gmailSite = (await deploy({ 'index.html': 'gmail site' }, { cookie: one })).json;
+    assert.equal((await view(gmailSite.name, '/', two)).text, 'gmail site');
+    assert.equal((await view(gmailSite.name, '/', alice)).status, 403);
+  });
+
+  test('소속 도메인이 없는 개인 계정의 사이트는 본인만 볼 수 있다', async () => {
+    const solo = (await login('solo')).cookie;
+    const soloSite = (await deploy({ 'index.html': 'solo site' }, { cookie: solo })).json;
+    assert.equal((await view(soloSite.name, '/', solo)).text, 'solo site');
+    for (const cookie of [alice, lookalike]) {
+      const res = await view(soloSite.name, '/', cookie);
+      assert.equal(res.status, 403);
+      assert.match(res.text, /올린 사람만/);
+    }
+  });
+
+  test('이 모드에서는 로그인해야 배포할 수 있고, 계정 없는 사이트는 열리지 않는다', async () => {
+    assert.deepEqual(
+      (({ loginRequired, siteAccess }) => ({ loginRequired, siteAccess }))((await request('GET', '/api/config')).json),
+      { loginRequired: true, siteAccess: 'domain' },
+    );
+    assert.equal((await deploy({ 'index.html': 'x' })).status, 401);
+
+    config.siteAccess = 'public';
+    const anonymous = (await deploy({ 'index.html': 'anonymous' })).json;
+    config.siteAccess = 'domain';
+    const res = await view(anonymous.name, '/', alice);
+    assert.equal(res.status, 403);
+    assert.match(res.text, /계정에 등록되어 있지 않아/);
+  });
+
+  test('제한을 끄면 다시 누구나 볼 수 있다', async () => {
+    config.siteAccess = 'public';
+    try {
+      const res = await view(site.name, '/');
+      assert.equal(res.status, 200);
+      assert.match(res.headers['cache-control'], /^public/);
+    } finally {
+      config.siteAccess = 'domain';
+    }
+  });
+});
+
+describe('로그인을 설정하지 않은 서버', () => {
+  test('로그인 경로가 없고 기존처럼 동작한다', async () => {
+    const plainDir = await fsp.mkdtemp(path.join(os.tmpdir(), 'finder-noauth-test-'));
+    const plain = createApp({ ...config, google: null, dataDir: plainDir });
+    await plain.store.init();
+    const plainServer = http.createServer(plain.handler);
+    await new Promise((resolve) => plainServer.listen(0, '127.0.0.1', resolve));
+    const get = (url, cookie) => new Promise((resolve, reject) => {
+      http.get({ host: '127.0.0.1', port: plainServer.address().port, path: url, headers: { host: 'localhost', ...(cookie ? { cookie } : {}) } }, (res) => {
+        let text = '';
+        res.on('data', (chunk) => { text += chunk; });
+        res.on('end', () => resolve({ status: res.statusCode, text }));
+      }).on('error', reject);
+    });
+    try {
+      assert.equal((await get('/auth/google')).status, 404);
+      assert.equal(JSON.parse((await get('/api/config')).text).googleLogin, false);
+      // 다른 서버에서 발급된 것처럼 보이는 쿠키가 있어도 로그인으로 취급하지 않는다.
+      const { cookie } = await login('alice');
+      assert.deepEqual(JSON.parse((await get('/api/me', cookie)).text), { user: null });
+    } finally {
+      await new Promise((resolve) => plainServer.close(resolve));
+      await fsp.rm(plainDir, { recursive: true, force: true, maxRetries: 5 });
+    }
+  });
+});

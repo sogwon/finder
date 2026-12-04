@@ -1,0 +1,6 @@
+# HTTPS로 받아 finder로 넘긴다. 인증서는 Caddy가 자동으로 발급·갱신한다.
+# 사이트 주소가 도메인/이름/ 형태라서 호스트 이름 하나면 된다.
+{$FINDER_DOMAIN} {
+	encode zstd gzip
+	reverse_proxy finder:3000
+}

@@ -1,0 +1,40 @@
+# 운영 배포용. 같은 폴더의 .env에서 값을 읽는다(예시: deploy/env.example).
+#   docker compose up -d --build
+services:
+  finder:
+    build: .
+    restart: unless-stopped
+    init: true # docker stop 때 바로 종료되도록 신호를 전달한다
+    environment:
+      BASE_URL: https://${FINDER_DOMAIN:?.env에 FINDER_DOMAIN을 설정하세요}
+      TRUST_PROXY: "1"
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:?.env에 GOOGLE_CLIENT_ID를 설정하세요}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:?.env에 GOOGLE_CLIENT_SECRET을 설정하세요}
+      GOOGLE_ALLOWED_DOMAINS: ${GOOGLE_ALLOWED_DOMAINS:-}
+      SITE_ACCESS: ${SITE_ACCESS:-domain}
+      SITE_TTL_HOURS: ${SITE_TTL_HOURS:-26280}
+      MAX_SITE_MB: ${MAX_SITE_MB:-30}
+    volumes:
+      - finder-data:/data
+    # 포트는 밖으로 열지 않는다. 외부 접속은 caddy를 거쳐서만 들어온다.
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on:
+      - finder
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      FINDER_DOMAIN: ${FINDER_DOMAIN}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data # 발급받은 인증서가 저장된다
+      - caddy-config:/config
+
+volumes:
+  finder-data:
+  caddy-data:
+  caddy-config:
