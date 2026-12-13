@@ -4,8 +4,6 @@
 
 finder is a static site hosting server: drag a folder or ZIP file of HTML, CSS and JS into the browser, and it goes live at its own address in seconds. You host it yourself, so the files you upload never leave for an outside service, and Google sign-in lets you decide who can upload and who can view.
 
-![finder upload screen](docs/screenshot.png)
-
 ## When to use it
 
 - When you want to share an HTML presentation or report with a single link
