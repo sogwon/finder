@@ -1,3 +1,7 @@
 node_modules/
 data/
+
+# 비밀 값과 운영 환경 정보. 예시 파일만 올린다.
 .env
+.env.*
+!.env.example
