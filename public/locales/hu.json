@@ -22,6 +22,7 @@
   "upload.uploading": "Feltöltés…",
   "upload.extracting": "Kicsomagolás…",
   "upload.publishing": "Közzététel…",
+  "upload.buildingApp": "Az alkalmazás összeállítása és indítása… Ez néhány percig tarthat.",
   "done.deployed": "Közzétéve",
   "done.updated": "Frissítve",
   "done.noIndex": "A legfelső szinten nincs index.html, és nem pontosan egy HTML-fájl található, ezért a kezdőlap nem fog megnyílni. Adjon hozzá egy index.html fájlt, és tegye közzé újra.",
@@ -29,6 +30,7 @@
   "done.copyUrl": "Cím másolása",
   "done.again": "Másik webhely közzététele",
   "site.files": "Fájlok: {count}",
+  "site.app": "Alkalmazás",
   "site.updated": "Frissítve: {when}",
   "site.expires": "Lejárat: {when}",
   "site.noExpiry": "Nem jár le",
@@ -78,6 +80,8 @@
   "page.denied.domain": "Ezt a webhelyet csak a következő domain fiókjai tekinthetik meg: {domain}. Jelenleg ezzel a fiókkal van bejelentkezve: {email}.",
   "page.denied.ownerOnly": "Ezt a webhelyet csak a feltöltője tekintheti meg. Jelenleg ezzel a fiókkal van bejelentkezve: {email}.",
   "page.denied.switch": "Bejelentkezés másik fiókkal",
+  "page.appDown.title": "Az alkalmazás nem válaszol",
+  "page.appDown.body": "Lehet, hogy az alkalmazás még indul, vagy hiba miatt leállt. Próbálja újra egy kis idő múlva.",
   "err.bodyTooLarge": "A kérés törzse túl nagy.",
   "err.badJson": "Érvénytelen JSON.",
   "err.badRequest": "Hibás kérés.",
@@ -107,5 +111,12 @@
   "err.zipCorrupt": "A ZIP-fájl sérült vagy érvénytelen.",
   "err.zip64": "A ZIP64-fájlok nem támogatottak. Tömörítse újra szabványos ZIP-fájlként.",
   "err.zipEncrypted": "Jelszóval védett ZIP-fájl nem tehető közzé.",
-  "err.zipMethod": "Nem támogatott tömörítési mód: {path}"
+  "err.zipMethod": "Nem támogatott tömörítési mód: {path}",
+  "err.appBuild": "Az alkalmazás összeállítása nem sikerült. Nézze meg az összeállítási naplót.",
+  "err.appStart": "Az alkalmazás elindult, de nem válaszol a(z) {port} porton. Ellenőrizze, hogy a PORT környezeti változóban megadott porton figyel-e.",
+  "err.appExited": "Az alkalmazás az indulás után azonnal leállt (kilépési kód: {code}). Nézze meg a naplót.",
+  "err.appNeedsLogin": "Alkalmazás telepítése előtt jelentkezzen be.",
+  "err.appsUnavailable": "Az alkalmazások futtatókörnyezete (Docker) jelenleg nem érhető el ezen a szerveren.",
+  "err.appDown": "Az alkalmazás nem válaszol. Próbálja újra egy kis idő múlva.",
+  "err.notApp": "Ez a webhely nem alkalmazás."
 }

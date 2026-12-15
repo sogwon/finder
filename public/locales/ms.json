@@ -22,6 +22,7 @@
   "upload.uploading": "Memuat naik…",
   "upload.extracting": "Mengekstrak…",
   "upload.publishing": "Menerbitkan…",
+  "upload.buildingApp": "Membina dan memulakan aplikasi… Ini mungkin mengambil masa beberapa minit.",
   "done.deployed": "Berjaya diterbitkan",
   "done.updated": "Berjaya dikemas kini",
   "done.noIndex": "Tiada index.html di peringkat teratas dan bilangan fail HTML bukan tepat satu, jadi halaman utama tidak akan dibuka. Tambahkan index.html dan terbitkan semula.",
@@ -29,6 +30,7 @@
   "done.copyUrl": "Salin alamat",
   "done.again": "Terbitkan laman web lain",
   "site.files": "Fail: {count}",
+  "site.app": "Aplikasi",
   "site.updated": "Dikemas kini: {when}",
   "site.expires": "Tamat tempoh: {when}",
   "site.noExpiry": "Tiada tamat tempoh",
@@ -78,6 +80,8 @@
   "page.denied.domain": "Hanya akaun {domain} boleh melihat laman web ini. Anda log masuk sebagai {email}.",
   "page.denied.ownerOnly": "Hanya orang yang memuat naik laman web ini boleh melihatnya. Anda log masuk sebagai {email}.",
   "page.denied.switch": "Log masuk dengan akaun lain",
+  "page.appDown.title": "Aplikasi tidak bertindak balas",
+  "page.appDown.body": "Aplikasi mungkin sedang dimulakan atau telah berhenti kerana ralat. Sila cuba lagi sebentar nanti.",
   "err.bodyTooLarge": "Kandungan permintaan terlalu besar.",
   "err.badJson": "JSON tidak sah.",
   "err.badRequest": "Permintaan tidak sah.",
@@ -107,5 +111,12 @@
   "err.zipCorrupt": "Fail ZIP rosak atau bukan ZIP yang sah.",
   "err.zip64": "Fail ZIP64 tidak disokong. Sila mampatkan semula sebagai ZIP biasa.",
   "err.zipEncrypted": "Fail ZIP yang dilindungi kata laluan tidak boleh diterbitkan.",
-  "err.zipMethod": "Kaedah pemampatan tidak disokong: {path}"
+  "err.zipMethod": "Kaedah pemampatan tidak disokong: {path}",
+  "err.appBuild": "Aplikasi gagal dibina. Semak log binaan.",
+  "err.appStart": "Aplikasi telah dimulakan tetapi tidak bertindak balas pada port {port}. Pastikan ia mendengar pada port dalam pemboleh ubah persekitaran PORT.",
+  "err.appExited": "Aplikasi keluar sejurus selepas dimulakan (kod keluar {code}). Semak log.",
+  "err.appNeedsLogin": "Sila log masuk sebelum menggunakan aplikasi.",
+  "err.appsUnavailable": "Persekitaran masa jalan aplikasi (Docker) tidak tersedia pada pelayan ini buat masa ini.",
+  "err.appDown": "Aplikasi tidak bertindak balas. Sila cuba lagi sebentar nanti.",
+  "err.notApp": "Tapak ini bukan aplikasi."
 }

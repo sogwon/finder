@@ -22,6 +22,7 @@
   "upload.uploading": "Caricamento…",
   "upload.extracting": "Estrazione…",
   "upload.publishing": "Pubblicazione…",
+  "upload.buildingApp": "Creazione e avvio dell'app in corso… Potrebbero volerci alcuni minuti.",
   "done.deployed": "Pubblicato",
   "done.updated": "Aggiornato",
   "done.noIndex": "Nel livello principale non c’è un index.html e non c’è nemmeno esattamente un file HTML, quindi la pagina iniziale non si aprirà. Aggiungi un index.html e pubblica di nuovo.",
@@ -29,6 +30,7 @@
   "done.copyUrl": "Copia indirizzo",
   "done.again": "Pubblica un altro sito",
   "site.files": "File: {count}",
+  "site.app": "App",
   "site.updated": "Aggiornato: {when}",
   "site.expires": "Scadenza: {when}",
   "site.noExpiry": "Nessuna scadenza",
@@ -78,6 +80,8 @@
   "page.denied.domain": "Solo gli account {domain} possono visualizzare questo sito. Hai effettuato l’accesso come {email}.",
   "page.denied.ownerOnly": "Solo chi ha caricato questo sito può visualizzarlo. Hai effettuato l’accesso come {email}.",
   "page.denied.switch": "Accedi con un altro account",
+  "page.appDown.title": "L'app non risponde",
+  "page.appDown.body": "L'app potrebbe essere in fase di avvio o essersi arrestata a causa di un errore. Riprova tra poco.",
   "err.bodyTooLarge": "Il corpo della richiesta è troppo grande.",
   "err.badJson": "Il JSON non è valido.",
   "err.badRequest": "Richiesta non valida.",
@@ -107,5 +111,12 @@
   "err.zipCorrupt": "Il file ZIP è danneggiato o non è uno ZIP valido.",
   "err.zip64": "I file ZIP64 non sono supportati. Comprimi di nuovo come ZIP standard.",
   "err.zipEncrypted": "I file ZIP protetti da password non possono essere pubblicati.",
-  "err.zipMethod": "Metodo di compressione non supportato: {path}"
+  "err.zipMethod": "Metodo di compressione non supportato: {path}",
+  "err.appBuild": "La creazione dell'app non è riuscita. Controlla il log di build.",
+  "err.appStart": "L'app è stata avviata ma non risponde sulla porta {port}. Verifica che sia in ascolto sulla porta indicata dalla variabile d'ambiente PORT.",
+  "err.appExited": "L'app si è chiusa subito dopo l'avvio (codice di uscita {code}). Controlla il log.",
+  "err.appNeedsLogin": "Accedi prima di distribuire un'app.",
+  "err.appsUnavailable": "L'ambiente di esecuzione delle app (Docker) non è al momento disponibile su questo server.",
+  "err.appDown": "L'app non risponde. Riprova tra poco.",
+  "err.notApp": "Questo sito non è un'app."
 }

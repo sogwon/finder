@@ -22,6 +22,7 @@
   "upload.uploading": "Envoi…",
   "upload.extracting": "Extraction…",
   "upload.publishing": "Publication…",
+  "upload.buildingApp": "Création et démarrage de l'application… Cela peut prendre quelques minutes.",
   "done.deployed": "Déployé",
   "done.updated": "Mis à jour",
   "done.noIndex": "Il n’y a pas d’index.html à la racine et il n’y a pas exactement un fichier HTML, donc la page d’accueil ne s’ouvrira pas. Ajoutez un index.html et déployez à nouveau.",
@@ -29,6 +30,7 @@
   "done.copyUrl": "Copier l’adresse",
   "done.again": "Déployer un autre site",
   "site.files": "Fichiers : {count}",
+  "site.app": "Application",
   "site.updated": "Mis à jour : {when}",
   "site.expires": "Expiration : {when}",
   "site.noExpiry": "N’expire jamais",
@@ -78,6 +80,8 @@
   "page.denied.domain": "Seuls les comptes {domain} peuvent consulter ce site. Vous utilisez actuellement le compte {email}.",
   "page.denied.ownerOnly": "Seule la personne qui a mis ce site en ligne peut le consulter. Vous utilisez actuellement le compte {email}.",
   "page.denied.switch": "Se connecter avec un autre compte",
+  "page.appDown.title": "L'application ne répond pas",
+  "page.appDown.body": "L'application est peut-être en cours de démarrage ou s'est arrêtée à cause d'une erreur. Réessayez dans un instant.",
   "err.bodyTooLarge": "Le corps de la requête est trop volumineux.",
   "err.badJson": "Le JSON n’est pas valide.",
   "err.badRequest": "Requête incorrecte.",
@@ -107,5 +111,12 @@
   "err.zipCorrupt": "Le fichier ZIP est endommagé ou n’est pas un ZIP valide.",
   "err.zip64": "Les fichiers ZIP64 ne sont pas pris en charge. Veuillez recompresser au format ZIP standard.",
   "err.zipEncrypted": "Les fichiers ZIP protégés par mot de passe ne peuvent pas être déployés.",
-  "err.zipMethod": "Méthode de compression non prise en charge : {path}"
+  "err.zipMethod": "Méthode de compression non prise en charge : {path}",
+  "err.appBuild": "La création de l'application a échoué. Consultez le journal de build.",
+  "err.appStart": "L'application a démarré mais ne répond pas sur le port {port}. Vérifiez qu'elle écoute sur le port indiqué par la variable d'environnement PORT.",
+  "err.appExited": "L'application s'est arrêtée juste après son démarrage (code de sortie {code}). Consultez le journal.",
+  "err.appNeedsLogin": "Connectez-vous avant de déployer une application.",
+  "err.appsUnavailable": "L'environnement d'exécution des applications (Docker) n'est pas disponible sur ce serveur pour le moment.",
+  "err.appDown": "L'application ne répond pas. Réessayez dans un instant.",
+  "err.notApp": "Ce site n'est pas une application."
 }

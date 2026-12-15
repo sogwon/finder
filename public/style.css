@@ -132,6 +132,11 @@ body.dragging .dz-icon { color: var(--accent); }
 .dz-icon.bad { color: var(--danger); }
 .dz-title { margin: 0; font-size: 21px; font-weight: 700; letter-spacing: -0.02em; }
 .dz-sub { margin: 6px 0 0; color: var(--muted); font-size: 14.5px; max-width: 34em; overflow-wrap: anywhere; }
+.dz-log {
+  margin: 14px auto 0; max-width: min(100%, 52em); max-height: 18em; overflow: auto;
+  padding: 10px 12px; border-radius: 8px; background: rgba(127, 127, 127, 0.1);
+  font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; text-align: left; white-space: pre-wrap; overflow-wrap: anywhere;
+}
 .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 24px; }
 
 .target {

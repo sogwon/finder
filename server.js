@@ -4,11 +4,14 @@ const fs = require('node:fs');
 const fsp = require('node:fs/promises');
 const http = require('node:http');
 const path = require('node:path');
+const { AppRuntime } = require('./lib/apps');
 const { Auth, LoginError } = require('./lib/auth');
 const { loadConfig } = require('./lib/config');
+const { Docker } = require('./lib/docker');
 const { HttpError } = require('./lib/errors');
 const { LANGUAGES, pickLanguage, translate, messagesFor, direction } = require('./lib/i18n');
 const { toSegments, isIgnored } = require('./lib/paths');
+const { proxyRequest, proxyUpgrade } = require('./lib/proxy');
 const { resolveFile, sendFile } = require('./lib/static');
 const { Store } = require('./lib/store');
 
@@ -36,6 +39,8 @@ const RESERVED = new Set(['api', 'auth', 'locales']);
 // 파일/폴더 이름이 서로 충돌하는 등 업로드 경로 자체가 잘못됐을 때 나는 오류.
 const BAD_PATH_CODES = new Set(['EEXIST', 'ENOTDIR', 'EISDIR', 'ENAMETOOLONG', 'EINVAL', 'ERR_FS_EISDIR']);
 const ABORT_CODES = new Set(['ERR_STREAM_PREMATURE_CLOSE', 'ECONNRESET', 'EPIPE']);
+// 앱으로 넘기지 않는(앱이 덮어쓸 수도 없는) finder의 로그인 쿠키.
+const FINDER_COOKIES = new Set(['finder_session', 'finder_login', '__Host-finder_session', '__Host-finder_login']);
 
 const escapeHtml = (text) => String(text).replace(/[&<>"']/g, (ch) => `&#${ch.charCodeAt(0)};`);
 
@@ -124,8 +129,12 @@ function bearerToken(req) {
   return /^Bearer\s+(\S+)$/i.exec(req.headers.authorization || '')?.[1] ?? null;
 }
 
-function createApp(config) {
-  const store = new Store(config);
+function createApp(config, { docker = null } = {}) {
+  let store = null;
+  const apps = config.apps
+    ? new AppRuntime(config, docker ?? new Docker(config.apps.socketPath), { sourceDir: (site) => store.siteRoot(site) })
+    : null;
+  store = new Store(config, { apps });
   const auth = new Auth(config);
   const recentDeploys = new Map(); // IP → 최근 배포 시각들
 
@@ -142,6 +151,7 @@ function createApp(config) {
     hasIndex: site.hasIndex,
     home: site.home ?? null, // index.html 대신 첫 화면으로 쓰는 파일
     claimed: Boolean(site.owner), // 계정에 연결된 사이트인지
+    kind: site.kind ?? 'static', // 'static' | 'app'(서버에서 실행되는 앱)
   });
 
   function checkRateLimit(req) {
@@ -244,6 +254,7 @@ function createApp(config) {
         googleLogin: auth.enabled,
         loginRequired: loginRequired(),
         siteAccess: restricted() ? 'domain' : 'public',
+        apps: Boolean(apps),
       });
     }
 
@@ -314,6 +325,15 @@ function createApp(config) {
       return sendJson(res, 200, publicSite(await store.claimSite(site.name, user)));
     }
 
+    // 앱 컨테이너의 최근 로그.
+    match = /^\/api\/sites\/([^/]+)\/logs$/.exec(pathname);
+    if (match && method === 'GET') {
+      const site = ownedSite(req, match[1]);
+      if (site.kind !== 'app' || !apps) throw new HttpError(404, 'err.notApp');
+      const lines = Math.min(Math.max(Number(query.get('lines')) || 200, 1), 5000);
+      return sendJson(res, 200, { logs: await apps.logs(site, lines) });
+    }
+
     match = /^\/api\/sites\/([^/]+)$/.exec(pathname);
     if (match) {
       if (method === 'GET') return sendJson(res, 200, publicSite(ownedSite(req, match[1])));
@@ -330,11 +350,14 @@ function createApp(config) {
 
   /** 사이트 파일을 서빙한다. rest는 사이트 이름 뒤의 경로("/css/a.css"), 없으면 undefined. */
   async function serveSite(req, res, site, rest, search, lang, t) {
-    if (req.method !== 'GET' && req.method !== 'HEAD') {
+    const isApp = site.kind === 'app';
+    const readOnly = req.method === 'GET' || req.method === 'HEAD';
+    if (!isApp && !readOnly) {
       res.writeHead(405, { Allow: 'GET, HEAD' });
       return res.end();
     }
     const base = `/${site.name}`;
+    if (rest === undefined && isApp && !readOnly) rest = '/';
     if (rest === undefined) {
       // 상대 경로 리소스가 사이트 폴더 기준으로 풀리도록 슬래시를 붙인다.
       res.writeHead(301, { Location: `${base}/${search}` });
@@ -342,9 +365,11 @@ function createApp(config) {
     }
 
     let headers = SITE_HEADERS;
+    let viewer = null;
     if (restricted()) {
       headers = PRIVATE_SITE_HEADERS;
       const user = auth.user(req);
+      viewer = user;
       if (!user || !canView(site, user)) {
         // 이미지·스크립트 같은 하위 요청은 로그인 화면으로 보내 봐야 의미가 없다.
         const dest = req.headers['sec-fetch-dest'];
@@ -370,6 +395,8 @@ function createApp(config) {
       }
     }
 
+    if (isApp) return proxyApp(req, res, site, rest + search, viewer, lang, t);
+
     const root = store.siteRoot(site);
     const found = await resolveFile(root, rest);
     if (found?.redirect) {
@@ -387,6 +414,75 @@ function createApp(config) {
     const custom = await resolveFile(root, '/404.html');
     if (custom?.file) return sendFile(req, res, custom.file, custom.stat, { status: 404, headers });
     return sendPage(req, res, 404, lang, t('page.notFound.title'), t('page.notFound.site'));
+  }
+
+  const proxyOptions = (site, viewer) => ({
+    prefix: `/${site.name}`,
+    cookieNames: FINDER_COOKIES,
+    trustProxy: config.trustProxy,
+    protocol: config.baseUrl.protocol.replace(/:$/, ''),
+    // 접근 제한 모드에서만, finder가 확인한 방문자 이메일을 앱에 알려 준다.
+    userEmail: viewer?.email ?? null,
+  });
+
+  /** 앱 사이트 요청을 컨테이너로 넘긴다. 멈춰 있으면 깨운다. */
+  async function proxyApp(req, res, site, target, viewer, lang, t) {
+    const down = (status) => sendPage(req, res, status, lang, t('page.appDown.title'), t('page.appDown.body'));
+    if (!apps) return down(503);
+    let lease;
+    try {
+      lease = await apps.acquire(site);
+    } catch (err) {
+      if (!(err instanceof HttpError)) throw err;
+      if (err.detail) console.error(`앱 시작 실패 (${site.name}): ${t(err.key, err.params)}\n${err.detail}`);
+      return down(503);
+    }
+    try {
+      await proxyRequest(req, res, {
+        address: lease.address,
+        path: target,
+        ...proxyOptions(site, viewer),
+        onUnreachable: () => {
+          lease.fail();
+          down(502);
+        },
+      });
+    } finally {
+      lease.release();
+    }
+  }
+
+  /** WebSocket 등 Upgrade 요청. 앱 사이트로만 넘긴다. */
+  async function routeUpgrade(req, socket, head) {
+    const reject = (status, text) => socket.end(`HTTP/1.1 ${status} ${text}\r\nConnection: close\r\nContent-Length: 0\r\n\r\n`);
+    const queryStart = req.url.indexOf('?');
+    const pathname = queryStart === -1 ? req.url : req.url.slice(0, queryStart);
+    const search = queryStart === -1 ? '' : req.url.slice(queryStart);
+    const match = /^\/([a-z0-9][a-z0-9-]*)(\/.*)?$/.exec(pathname);
+    const site = match && !RESERVED.has(match[1]) ? store.getSite(match[1]) : null;
+    if (!site || site.kind !== 'app' || !apps) return reject(404, 'Not Found');
+
+    let viewer = null;
+    if (restricted()) {
+      viewer = auth.user(req);
+      if (!viewer || !canView(site, viewer)) return reject(401, 'Unauthorized');
+    }
+    let lease;
+    try {
+      lease = await apps.acquire(site);
+    } catch (err) {
+      if (!(err instanceof HttpError)) throw err;
+      return reject(503, 'Service Unavailable');
+    }
+    try {
+      await proxyUpgrade(req, socket, head, {
+        address: lease.address,
+        path: (match[2] ?? '/') + search,
+        ...proxyOptions(site, viewer),
+      });
+    } finally {
+      lease.release();
+    }
   }
 
   async function handleAuth(req, res, pathname, query, lang, t) {
@@ -525,19 +621,29 @@ function createApp(config) {
       }, 30 * 1000).unref());
     }
     // error는 요청한 사람의 언어로 쓴 안내문, code는 언어와 무관한 식별자.
-    sendJson(res, status, { error: translate(pickLanguage(req), key, params), code: key });
+    // log는 앱 빌드·시작이 실패했을 때의 로그(번역하지 않는다).
+    const detail = err instanceof HttpError && err.detail ? { log: err.detail } : {};
+    sendJson(res, status, { error: translate(pickLanguage(req), key, params), code: key, ...detail });
   }
 
   const handler = (req, res) => {
     route(req, res).catch((err) => fail(req, res, err));
   };
+  handler.upgrade = (req, socket, head) => {
+    socket.on('error', () => {});
+    routeUpgrade(req, socket, head).catch((err) => {
+      console.error(err);
+      socket.destroy();
+    });
+  };
 
-  return { store, auth, handler };
+  return { store, auth, apps, handler };
 }
 
 function listen(handler, port, host) {
   return new Promise((resolve, reject) => {
     const server = http.createServer(handler);
+    if (handler.upgrade) server.on('upgrade', handler.upgrade);
     // 느린 회선에서 큰 사이트를 올릴 수 있도록 기본 5분 제한을 늘린다.
     server.requestTimeout = 30 * 60 * 1000;
     server.once('error', reject);
@@ -580,6 +686,12 @@ async function main() {
     console.log(`  사이트 열람   ${config.siteAccess === 'domain' ? '로그인 필요 · 올린 계정과 같은 도메인만' : '누구나 (SITE_ACCESS=domain으로 제한 가능)'}`);
   } else {
     console.log('  로그인        사용 안 함 (.env에 GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET을 넣으면 켜짐)');
+  }
+  if (config.apps) {
+    const { memoryMb, cpus, idleMs, network } = config.apps;
+    console.log(`  앱 실행       Docker · 메모리 ${memoryMb}MB · CPU ${cpus} · ${idleMs ? `${idleMs / 60000}분 동안 요청이 없으면 정지` : '항상 실행'}${network ? ` · 네트워크 ${network}` : ''}`);
+  } else {
+    console.log('  앱 실행       사용 안 함 (APPS=1이면 Node.js 앱을 Docker로 실행)');
   }
   console.log(`  지원 언어     ${LANGUAGES.length}개`);
 }

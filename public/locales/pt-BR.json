@@ -22,6 +22,7 @@
   "upload.uploading": "Enviando…",
   "upload.extracting": "Extraindo…",
   "upload.publishing": "Publicando…",
+  "upload.buildingApp": "Criando e iniciando o app… Isso pode levar alguns minutos.",
   "done.deployed": "Implantado",
   "done.updated": "Atualizado",
   "done.noIndex": "Não há um index.html no nível superior nem exatamente um arquivo HTML, então a página inicial não vai abrir. Adicione um index.html e implante novamente.",
@@ -29,6 +30,7 @@
   "done.copyUrl": "Copiar endereço",
   "done.again": "Implantar outro site",
   "site.files": "Arquivos: {count}",
+  "site.app": "App",
   "site.updated": "Atualizado: {when}",
   "site.expires": "Expira: {when}",
   "site.noExpiry": "Nunca expira",
@@ -78,6 +80,8 @@
   "page.denied.domain": "Somente contas de {domain} podem ver este site. Você está usando a conta {email}.",
   "page.denied.ownerOnly": "Somente quem enviou este site pode vê-lo. Você está usando a conta {email}.",
   "page.denied.switch": "Fazer login com outra conta",
+  "page.appDown.title": "O app não está respondendo",
+  "page.appDown.body": "O app pode estar iniciando ou pode ter parado por causa de um erro. Tente novamente em instantes.",
   "err.bodyTooLarge": "O corpo da solicitação é grande demais.",
   "err.badJson": "O JSON não é válido.",
   "err.badRequest": "Solicitação inválida.",
@@ -107,5 +111,12 @@
   "err.zipCorrupt": "O arquivo ZIP está corrompido ou não é um ZIP válido.",
   "err.zip64": "Não há suporte para arquivos ZIP64. Compacte novamente como ZIP padrão.",
   "err.zipEncrypted": "Arquivos ZIP protegidos por senha não podem ser implantados.",
-  "err.zipMethod": "Método de compactação não suportado: {path}"
+  "err.zipMethod": "Método de compactação não suportado: {path}",
+  "err.appBuild": "Não foi possível criar o app. Verifique o log de build.",
+  "err.appStart": "O app iniciou, mas não respondeu na porta {port}. Verifique se ele escuta na porta da variável de ambiente PORT.",
+  "err.appExited": "O app foi encerrado logo após iniciar (código de saída {code}). Verifique o log.",
+  "err.appNeedsLogin": "Faça login antes de implantar um app.",
+  "err.appsUnavailable": "O ambiente de execução de apps (Docker) não está disponível neste servidor no momento.",
+  "err.appDown": "O app não está respondendo. Tente novamente em instantes.",
+  "err.notApp": "Este site não é um app."
 }

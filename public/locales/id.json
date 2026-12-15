@@ -22,6 +22,7 @@
   "upload.uploading": "Mengunggah…",
   "upload.extracting": "Mengekstrak…",
   "upload.publishing": "Memublikasikan…",
+  "upload.buildingApp": "Membangun dan memulai aplikasi… Ini bisa memakan waktu beberapa menit.",
   "done.deployed": "Berhasil di-deploy",
   "done.updated": "Berhasil diperbarui",
   "done.noIndex": "Tidak ada index.html di tingkat teratas dan file HTML-nya tidak tepat satu, sehingga halaman beranda tidak akan terbuka. Tambahkan index.html, lalu deploy lagi.",
@@ -29,6 +30,7 @@
   "done.copyUrl": "Salin alamat",
   "done.again": "Deploy situs lain",
   "site.files": "File: {count}",
+  "site.app": "Aplikasi",
   "site.updated": "Diperbarui: {when}",
   "site.expires": "Kedaluwarsa: {when}",
   "site.noExpiry": "Tidak kedaluwarsa",
@@ -78,6 +80,8 @@
   "page.denied.domain": "Hanya akun {domain} yang dapat melihat situs ini. Anda masuk sebagai {email}.",
   "page.denied.ownerOnly": "Hanya orang yang mengunggah situs ini yang dapat melihatnya. Anda masuk sebagai {email}.",
   "page.denied.switch": "Masuk dengan akun lain",
+  "page.appDown.title": "Aplikasi tidak merespons",
+  "page.appDown.body": "Aplikasi mungkin sedang dimulai atau berhenti karena kesalahan. Coba lagi sebentar lagi.",
   "err.bodyTooLarge": "Isi permintaan terlalu besar.",
   "err.badJson": "JSON tidak valid.",
   "err.badRequest": "Permintaan tidak valid.",
@@ -107,5 +111,12 @@
   "err.zipCorrupt": "File ZIP rusak atau bukan ZIP yang valid.",
   "err.zip64": "File ZIP64 tidak didukung. Silakan kompres ulang sebagai ZIP standar.",
   "err.zipEncrypted": "File ZIP yang dilindungi kata sandi tidak dapat di-deploy.",
-  "err.zipMethod": "Metode kompresi tidak didukung: {path}"
+  "err.zipMethod": "Metode kompresi tidak didukung: {path}",
+  "err.appBuild": "Aplikasi gagal dibangun. Periksa log build.",
+  "err.appStart": "Aplikasi sudah dimulai tetapi tidak merespons di port {port}. Pastikan aplikasi mendengarkan port dari variabel lingkungan PORT.",
+  "err.appExited": "Aplikasi langsung berhenti setelah dimulai (kode keluar {code}). Periksa log.",
+  "err.appNeedsLogin": "Masuk terlebih dahulu sebelum men-deploy aplikasi.",
+  "err.appsUnavailable": "Lingkungan runtime aplikasi (Docker) saat ini tidak tersedia di server ini.",
+  "err.appDown": "Aplikasi tidak merespons. Coba lagi sebentar lagi.",
+  "err.notApp": "Situs ini bukan aplikasi."
 }

@@ -84,7 +84,11 @@
     return t('limits.retention', { duration });
   }
 
-  const siteSummary = (site) => `${t('site.files', { count: formatNumber(site.files) })} · ${formatBytes(site.bytes)}`;
+  const siteSummary = (site) => [
+    ...(site.kind === 'app' ? [t('site.app')] : []),
+    t('site.files', { count: formatNumber(site.files) }),
+    formatBytes(site.bytes),
+  ].join(' · ');
 
   /** 화면에 보여 줄 주소: 프로토콜과 끝의 슬래시를 뗀다. */
   const displayUrl = (url) => url.replace(/^https?:\/\//, '').replace(/\/$/, '');
@@ -107,6 +111,7 @@
     if (!response.ok) {
       const error = new Error(data.error || t('error.request', { status: response.status }));
       error.status = response.status;
+      error.log = data.log || ''; // 앱 빌드·시작 실패 로그
       throw error;
     }
     return data;
@@ -202,9 +207,11 @@
     renderSites();
   }
 
-  function showError(message, title = t('error.deployTitle')) {
+  function showError(message, title = t('error.deployTitle'), log = '') {
     $('error-title').textContent = title;
     $('error-detail').textContent = message;
+    $('error-log').textContent = log;
+    $('error-log').hidden = !log;
     setState('error');
   }
 
@@ -227,7 +234,7 @@
     $('done-url').href = site.url;
     $('done-open').href = site.url;
     $('done-detail').textContent = `${siteSummary(site)} · ${formatExpiry(site.expiresAt)}`;
-    $('done-warn').hidden = site.hasIndex || Boolean(site.home);
+    $('done-warn').hidden = site.hasIndex || Boolean(site.home) || site.kind === 'app';
     $('done-copy').dataset.url = site.url;
     $('done-copy').textContent = t('done.copyUrl');
     setState('done');
@@ -313,7 +320,9 @@
       }
 
       sending = false;
-      showProgress(t('upload.publishing'), ' ', null);
+      // 서버에서 실행할 앱(package.json, Dockerfile)은 빌드하느라 시간이 걸린다.
+      const looksLikeApp = config.apps && files.some(({ path }) => /^([^/]+\/)?(package\.json|Dockerfile)$/.test(path));
+      showProgress(t(looksLikeApp ? 'upload.buildingApp' : 'upload.publishing'), ' ', null);
       const site = await api('POST', `/api/deploys/${deployId}/publish`);
       deployId = null;
 
@@ -332,7 +341,7 @@
           target = null;
           renderSites();
         }
-        showError(error.message);
+        showError(error.message, undefined, error.log);
       }
     } finally {
       job = null;

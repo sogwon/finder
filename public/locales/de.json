@@ -22,6 +22,7 @@
   "upload.uploading": "Wird hochgeladen…",
   "upload.extracting": "Wird entpackt…",
   "upload.publishing": "Wird veröffentlicht…",
+  "upload.buildingApp": "App wird gebaut und gestartet … Das kann einige Minuten dauern.",
   "done.deployed": "Bereitgestellt",
   "done.updated": "Aktualisiert",
   "done.noIndex": "Auf der obersten Ebene gibt es keine index.html und auch nicht genau eine HTML-Datei, daher lässt sich die Startseite nicht öffnen. Fügen Sie eine index.html hinzu und stellen Sie die Website erneut bereit.",
@@ -29,6 +30,7 @@
   "done.copyUrl": "Adresse kopieren",
   "done.again": "Weitere Website bereitstellen",
   "site.files": "Dateien: {count}",
+  "site.app": "App",
   "site.updated": "Aktualisiert: {when}",
   "site.expires": "Läuft ab: {when}",
   "site.noExpiry": "Läuft nie ab",
@@ -78,6 +80,8 @@
   "page.denied.domain": "Nur Konten von {domain} können diese Website ansehen. Sie sind als {email} angemeldet.",
   "page.denied.ownerOnly": "Nur die Person, die diese Website hochgeladen hat, kann sie ansehen. Sie sind als {email} angemeldet.",
   "page.denied.switch": "Mit anderem Konto anmelden",
+  "page.appDown.title": "Die App antwortet nicht",
+  "page.appDown.body": "Die App startet möglicherweise gerade oder wurde wegen eines Fehlers beendet. Bitte versuche es gleich noch einmal.",
   "err.bodyTooLarge": "Der Inhalt der Anfrage ist zu groß.",
   "err.badJson": "Das JSON ist ungültig.",
   "err.badRequest": "Ungültige Anfrage.",
@@ -107,5 +111,12 @@
   "err.zipCorrupt": "Die ZIP-Datei ist beschädigt oder keine gültige ZIP-Datei.",
   "err.zip64": "ZIP64-Dateien werden nicht unterstützt. Bitte komprimieren Sie erneut als Standard-ZIP.",
   "err.zipEncrypted": "Passwortgeschützte ZIP-Dateien können nicht bereitgestellt werden.",
-  "err.zipMethod": "Nicht unterstütztes Komprimierungsverfahren: {path}"
+  "err.zipMethod": "Nicht unterstütztes Komprimierungsverfahren: {path}",
+  "err.appBuild": "Die App konnte nicht gebaut werden. Prüfe das Build-Protokoll.",
+  "err.appStart": "Die App wurde gestartet, antwortet aber nicht auf Port {port}. Stelle sicher, dass sie auf dem Port aus der Umgebungsvariable PORT lauscht.",
+  "err.appExited": "Die App wurde direkt nach dem Start beendet (Exit-Code {code}). Prüfe das Protokoll.",
+  "err.appNeedsLogin": "Bitte melde dich an, bevor du eine App bereitstellst.",
+  "err.appsUnavailable": "Die App-Laufzeitumgebung (Docker) ist auf diesem Server gerade nicht verfügbar.",
+  "err.appDown": "Die App antwortet nicht. Bitte versuche es gleich noch einmal.",
+  "err.notApp": "Diese Website ist keine App."
 }

@@ -22,6 +22,7 @@
   "upload.uploading": "Subiendo…",
   "upload.extracting": "Extrayendo…",
   "upload.publishing": "Publicando…",
+  "upload.buildingApp": "Compilando e iniciando la aplicación… Puede tardar unos minutos.",
   "done.deployed": "Desplegado",
   "done.updated": "Actualizado",
   "done.noIndex": "No hay un index.html en el nivel superior y tampoco hay exactamente un archivo HTML, así que la página de inicio no se abrirá. Agregue un index.html y vuelva a desplegar.",
@@ -29,6 +30,7 @@
   "done.copyUrl": "Copiar dirección",
   "done.again": "Desplegar otro sitio",
   "site.files": "Archivos: {count}",
+  "site.app": "Aplicación",
   "site.updated": "Actualizado: {when}",
   "site.expires": "Expira: {when}",
   "site.noExpiry": "No expira",
@@ -78,6 +80,8 @@
   "page.denied.domain": "Solo las cuentas de {domain} pueden ver este sitio. La sesión actual es de {email}.",
   "page.denied.ownerOnly": "Solo la persona que subió este sitio puede verlo. La sesión actual es de {email}.",
   "page.denied.switch": "Iniciar sesión con otra cuenta",
+  "page.appDown.title": "La aplicación no responde",
+  "page.appDown.body": "Es posible que la aplicación se esté iniciando o que se haya detenido por un error. Inténtalo de nuevo en un momento.",
   "err.bodyTooLarge": "El cuerpo de la solicitud es demasiado grande.",
   "err.badJson": "El JSON no es válido.",
   "err.badRequest": "Solicitud incorrecta.",
@@ -107,5 +111,12 @@
   "err.zipCorrupt": "El archivo ZIP está dañado o no es un ZIP válido.",
   "err.zip64": "No se admiten archivos ZIP64. Vuelva a comprimir como ZIP estándar.",
   "err.zipEncrypted": "No se pueden desplegar archivos ZIP protegidos con contraseña.",
-  "err.zipMethod": "Método de compresión no admitido: {path}"
+  "err.zipMethod": "Método de compresión no admitido: {path}",
+  "err.appBuild": "No se pudo compilar la aplicación. Revisa el registro de compilación.",
+  "err.appStart": "La aplicación se inició, pero no responde en el puerto {port}. Asegúrate de que escuche en el puerto de la variable de entorno PORT.",
+  "err.appExited": "La aplicación se cerró justo después de iniciarse (código de salida {code}). Revisa el registro.",
+  "err.appNeedsLogin": "Inicia sesión antes de implementar una aplicación.",
+  "err.appsUnavailable": "El entorno de ejecución de aplicaciones (Docker) no está disponible en este servidor en este momento.",
+  "err.appDown": "La aplicación no responde. Inténtalo de nuevo en un momento.",
+  "err.notApp": "Este sitio no es una aplicación."
 }

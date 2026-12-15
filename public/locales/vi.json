@@ -22,6 +22,7 @@
   "upload.uploading": "Đang tải lên…",
   "upload.extracting": "Đang giải nén…",
   "upload.publishing": "Đang xuất bản…",
+  "upload.buildingApp": "Đang dựng và khởi động ứng dụng… Việc này có thể mất vài phút.",
   "done.deployed": "Đã triển khai",
   "done.updated": "Đã cập nhật",
   "done.noIndex": "Không có index.html ở cấp cao nhất và cũng không có đúng một tệp HTML, nên trang chủ sẽ không mở được. Hãy thêm index.html rồi triển khai lại.",
@@ -29,6 +30,7 @@
   "done.copyUrl": "Sao chép địa chỉ",
   "done.again": "Triển khai trang web khác",
   "site.files": "Số tệp: {count}",
+  "site.app": "Ứng dụng",
   "site.updated": "Cập nhật: {when}",
   "site.expires": "Hết hạn: {when}",
   "site.noExpiry": "Không hết hạn",
@@ -78,6 +80,8 @@
   "page.denied.domain": "Chỉ tài khoản {domain} mới xem được trang web này. Bạn đang đăng nhập bằng {email}.",
   "page.denied.ownerOnly": "Chỉ người đã tải trang web này lên mới xem được. Bạn đang đăng nhập bằng {email}.",
   "page.denied.switch": "Đăng nhập bằng tài khoản khác",
+  "page.appDown.title": "Ứng dụng không phản hồi",
+  "page.appDown.body": "Ứng dụng có thể đang khởi động hoặc đã dừng do lỗi. Vui lòng thử lại sau giây lát.",
   "err.bodyTooLarge": "Nội dung yêu cầu quá lớn.",
   "err.badJson": "JSON không hợp lệ.",
   "err.badRequest": "Yêu cầu không hợp lệ.",
@@ -107,5 +111,12 @@
   "err.zipCorrupt": "Tệp ZIP bị hỏng hoặc không phải ZIP hợp lệ.",
   "err.zip64": "Không hỗ trợ tệp ZIP64. Vui lòng nén lại thành ZIP thông thường.",
   "err.zipEncrypted": "Không thể triển khai tệp ZIP có mật khẩu bảo vệ.",
-  "err.zipMethod": "Phương thức nén không được hỗ trợ: {path}"
+  "err.zipMethod": "Phương thức nén không được hỗ trợ: {path}",
+  "err.appBuild": "Không dựng được ứng dụng. Hãy kiểm tra nhật ký dựng.",
+  "err.appStart": "Ứng dụng đã khởi động nhưng không phản hồi trên cổng {port}. Hãy đảm bảo ứng dụng lắng nghe trên cổng trong biến môi trường PORT.",
+  "err.appExited": "Ứng dụng đã thoát ngay sau khi khởi động (mã thoát {code}). Hãy kiểm tra nhật ký.",
+  "err.appNeedsLogin": "Vui lòng đăng nhập trước khi triển khai ứng dụng.",
+  "err.appsUnavailable": "Hiện không thể dùng môi trường chạy ứng dụng (Docker) trên máy chủ này.",
+  "err.appDown": "Ứng dụng không phản hồi. Vui lòng thử lại sau giây lát.",
+  "err.notApp": "Trang này không phải là ứng dụng."
 }

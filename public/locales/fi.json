@@ -22,6 +22,7 @@
   "upload.uploading": "Lähetetään…",
   "upload.extracting": "Puretaan…",
   "upload.publishing": "Julkaistaan…",
+  "upload.buildingApp": "Sovellusta koostetaan ja käynnistetään… Tämä voi kestää muutaman minuutin.",
   "done.deployed": "Julkaistu",
   "done.updated": "Päivitetty",
   "done.noIndex": "Ylätasolla ei ole index.html-tiedostoa eikä HTML-tiedostoja ole tasan yksi, joten etusivu ei avaudu. Lisää index.html ja julkaise uudelleen.",
@@ -29,6 +30,7 @@
   "done.copyUrl": "Kopioi osoite",
   "done.again": "Julkaise toinen sivusto",
   "site.files": "Tiedostoja: {count}",
+  "site.app": "Sovellus",
   "site.updated": "Päivitetty: {when}",
   "site.expires": "Vanhenee: {when}",
   "site.noExpiry": "Ei vanhene",
@@ -78,6 +80,8 @@
   "page.denied.domain": "Tätä sivustoa voivat tarkastella vain verkkotunnuksen {domain} tilit. Olet kirjautunut tilillä {email}.",
   "page.denied.ownerOnly": "Tätä sivustoa voi tarkastella vain sen julkaissut henkilö. Olet kirjautunut tilillä {email}.",
   "page.denied.switch": "Kirjaudu toisella tilillä",
+  "page.appDown.title": "Sovellus ei vastaa",
+  "page.appDown.body": "Sovellus saattaa olla käynnistymässä tai pysähtynyt virheen vuoksi. Yritä hetken kuluttua uudelleen.",
   "err.bodyTooLarge": "Pyynnön sisältö on liian suuri.",
   "err.badJson": "Virheellinen JSON.",
   "err.badRequest": "Virheellinen pyyntö.",
@@ -107,5 +111,12 @@
   "err.zipCorrupt": "ZIP-tiedosto on vioittunut tai se ei ole kelvollinen ZIP-tiedosto.",
   "err.zip64": "ZIP64-tiedostoja ei tueta. Pakkaa uudelleen tavallisena ZIP-tiedostona.",
   "err.zipEncrypted": "Salasanalla suojattuja ZIP-tiedostoja ei voi julkaista.",
-  "err.zipMethod": "Pakkausmenetelmää ei tueta: {path}"
+  "err.zipMethod": "Pakkausmenetelmää ei tueta: {path}",
+  "err.appBuild": "Sovelluksen koostaminen epäonnistui. Tarkista koostamisloki.",
+  "err.appStart": "Sovellus käynnistyi, mutta se ei vastaa portissa {port}. Varmista, että se kuuntelee ympäristömuuttujan PORT porttia.",
+  "err.appExited": "Sovellus sulkeutui heti käynnistyksen jälkeen (paluukoodi {code}). Tarkista loki.",
+  "err.appNeedsLogin": "Kirjaudu sisään ennen sovelluksen julkaisemista.",
+  "err.appsUnavailable": "Sovellusten suoritusympäristö (Docker) ei ole juuri nyt käytettävissä tällä palvelimella.",
+  "err.appDown": "Sovellus ei vastaa. Yritä hetken kuluttua uudelleen.",
+  "err.notApp": "Tämä sivusto ei ole sovellus."
 }

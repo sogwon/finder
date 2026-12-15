@@ -22,6 +22,7 @@
   "upload.uploading": "מעלים…",
   "upload.extracting": "מחלצים…",
   "upload.publishing": "מפרסמים…",
+  "upload.buildingApp": "בונה ומפעיל את האפליקציה… הפעולה עשויה להימשך כמה דקות.",
   "done.deployed": "האתר פורסם",
   "done.updated": "האתר עודכן",
   "done.noIndex": "אין קובץ index.html ברמה העליונה, ואין בדיוק קובץ HTML אחד, ולכן דף הבית לא ייפתח. הוסיפו index.html ופרסמו שוב.",
@@ -29,6 +30,7 @@
   "done.copyUrl": "העתקת הכתובת",
   "done.again": "פרסום אתר נוסף",
   "site.files": "קבצים: {count}",
+  "site.app": "אפליקציה",
   "site.updated": "עודכן: {when}",
   "site.expires": "תפוגה: {when}",
   "site.noExpiry": "ללא תפוגה",
@@ -78,6 +80,8 @@
   "page.denied.domain": "רק חשבונות של {domain} יכולים לצפות באתר הזה. החשבון המחובר כרגע: {email}.",
   "page.denied.ownerOnly": "רק מי שהעלה את האתר הזה יכול לצפות בו. החשבון המחובר כרגע: {email}.",
   "page.denied.switch": "כניסה עם חשבון אחר",
+  "page.appDown.title": "האפליקציה לא מגיבה",
+  "page.appDown.body": "ייתכן שהאפליקציה עדיין עולה או שנעצרה בגלל שגיאה. נסו שוב בעוד רגע.",
   "err.bodyTooLarge": "גוף הבקשה גדול מדי.",
   "err.badJson": "ה-JSON לא תקין.",
   "err.badRequest": "בקשה שגויה.",
@@ -107,5 +111,12 @@
   "err.zipCorrupt": "קובץ ה-ZIP פגום או שאינו קובץ ZIP תקין.",
   "err.zip64": "קובצי ZIP64 לא נתמכים. דחסו מחדש כקובץ ZIP רגיל.",
   "err.zipEncrypted": "אי אפשר לפרסם קובצי ZIP שמוגנים בסיסמה.",
-  "err.zipMethod": "שיטת הדחיסה לא נתמכת: {path}"
+  "err.zipMethod": "שיטת הדחיסה לא נתמכת: {path}",
+  "err.appBuild": "בניית האפליקציה נכשלה. בדקו את יומן הבנייה.",
+  "err.appStart": "האפליקציה הופעלה אבל לא מגיבה ביציאה {port}. ודאו שהיא מאזינה ליציאה שבמשתנה הסביבה PORT.",
+  "err.appExited": "האפליקציה נסגרה מיד לאחר ההפעלה (קוד יציאה {code}). בדקו את היומן.",
+  "err.appNeedsLogin": "יש להתחבר לפני פריסת אפליקציה.",
+  "err.appsUnavailable": "סביבת ההרצה של האפליקציות (Docker) אינה זמינה כרגע בשרת הזה.",
+  "err.appDown": "האפליקציה לא מגיבה. נסו שוב בעוד רגע.",
+  "err.notApp": "האתר הזה אינו אפליקציה."
 }

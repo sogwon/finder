@@ -22,6 +22,7 @@
   "upload.uploading": "Nahrávání…",
   "upload.extracting": "Rozbalování…",
   "upload.publishing": "Publikování…",
+  "upload.buildingApp": "Sestavování a spouštění aplikace… Může to trvat několik minut.",
   "done.deployed": "Publikováno",
   "done.updated": "Aktualizováno",
   "done.noIndex": "V kořenové složce není index.html ani právě jeden soubor HTML, takže se úvodní stránka neotevře. Přidejte index.html a publikujte znovu.",
@@ -29,6 +30,7 @@
   "done.copyUrl": "Kopírovat adresu",
   "done.again": "Publikovat další web",
   "site.files": "Soubory: {count}",
+  "site.app": "Aplikace",
   "site.updated": "Aktualizováno: {when}",
   "site.expires": "Platnost vyprší: {when}",
   "site.noExpiry": "Platnost nevyprší",
@@ -78,6 +80,8 @@
   "page.denied.domain": "Tento web mohou zobrazit jen účty z domény {domain}. Jste přihlášeni jako {email}.",
   "page.denied.ownerOnly": "Tento web může zobrazit jen ten, kdo ho nahrál. Jste přihlášeni jako {email}.",
   "page.denied.switch": "Přihlásit se jiným účtem",
+  "page.appDown.title": "Aplikace neodpovídá",
+  "page.appDown.body": "Aplikace se možná ještě spouští nebo se zastavila kvůli chybě. Zkuste to za chvíli znovu.",
   "err.bodyTooLarge": "Tělo požadavku je příliš velké.",
   "err.badJson": "Neplatný JSON.",
   "err.badRequest": "Neplatný požadavek.",
@@ -107,5 +111,12 @@
   "err.zipCorrupt": "Soubor ZIP je poškozený nebo neplatný.",
   "err.zip64": "Soubory ZIP64 nejsou podporovány. Zkomprimujte je znovu jako běžný ZIP.",
   "err.zipEncrypted": "Soubory ZIP chráněné heslem nelze publikovat.",
-  "err.zipMethod": "Nepodporovaná metoda komprese: {path}"
+  "err.zipMethod": "Nepodporovaná metoda komprese: {path}",
+  "err.appBuild": "Sestavení aplikace se nezdařilo. Zkontrolujte protokol sestavení.",
+  "err.appStart": "Aplikace se spustila, ale neodpovídá na portu {port}. Ověřte, že naslouchá na portu z proměnné prostředí PORT.",
+  "err.appExited": "Aplikace se ukončila hned po spuštění (návratový kód {code}). Zkontrolujte protokol.",
+  "err.appNeedsLogin": "Před nasazením aplikace se přihlaste.",
+  "err.appsUnavailable": "Běhové prostředí aplikací (Docker) teď na tomto serveru není k dispozici.",
+  "err.appDown": "Aplikace neodpovídá. Zkuste to za chvíli znovu.",
+  "err.notApp": "Tento web není aplikace."
 }
