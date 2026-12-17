@@ -22,6 +22,7 @@
   "upload.uploading": "Se încarcă…",
   "upload.extracting": "Se dezarhivează…",
   "upload.publishing": "Se publică…",
+  "upload.buildingApp": "Se construiește și se pornește aplicația… Poate dura câteva minute.",
   "done.deployed": "Publicat",
   "done.updated": "Actualizat",
   "done.noIndex": "Nu există un index.html la nivelul superior și nici exact un singur fișier HTML, așa că pagina de pornire nu se va deschide. Adăugați un index.html și publicați din nou.",
@@ -29,6 +30,7 @@
   "done.copyUrl": "Copiați adresa",
   "done.again": "Publicați alt site",
   "site.files": "Fișiere: {count}",
+  "site.app": "Aplicație",
   "site.updated": "Actualizat: {when}",
   "site.expires": "Expiră: {when}",
   "site.noExpiry": "Nu expiră niciodată",
@@ -78,6 +80,8 @@
   "page.denied.domain": "Doar conturile {domain} pot vedea acest site. V-ați conectat ca {email}.",
   "page.denied.ownerOnly": "Doar persoana care a încărcat acest site îl poate vedea. V-ați conectat ca {email}.",
   "page.denied.switch": "Conectați-vă cu alt cont",
+  "page.appDown.title": "Aplicația nu răspunde",
+  "page.appDown.body": "Este posibil ca aplicația să pornească încă sau să se fi oprit din cauza unei erori. Încercați din nou peste câteva momente.",
   "err.bodyTooLarge": "Corpul solicitării este prea mare.",
   "err.badJson": "JSON-ul nu este valid.",
   "err.badRequest": "Solicitare incorectă.",
@@ -107,5 +111,12 @@
   "err.zipCorrupt": "Fișierul ZIP este deteriorat sau nu este un ZIP valid.",
   "err.zip64": "Fișierele ZIP64 nu sunt acceptate. Comprimați din nou ca ZIP standard.",
   "err.zipEncrypted": "Fișierele ZIP protejate cu parolă nu pot fi publicate.",
-  "err.zipMethod": "Metodă de comprimare neacceptată: {path}"
+  "err.zipMethod": "Metodă de comprimare neacceptată: {path}",
+  "err.appBuild": "Construirea aplicației a eșuat. Verificați jurnalul de build.",
+  "err.appStart": "Aplicația a pornit, dar nu răspunde pe portul {port}. Verificați că ascultă pe portul din variabila de mediu PORT.",
+  "err.appExited": "Aplicația s-a închis imediat după pornire (cod de ieșire {code}). Verificați jurnalul.",
+  "err.appNeedsLogin": "Conectați-vă înainte de a implementa o aplicație.",
+  "err.appsUnavailable": "Mediul de rulare pentru aplicații (Docker) nu este disponibil momentan pe acest server.",
+  "err.appDown": "Aplicația nu răspunde. Încercați din nou peste câteva momente.",
+  "err.notApp": "Acest site nu este o aplicație."
 }

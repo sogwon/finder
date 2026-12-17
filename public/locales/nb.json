@@ -22,6 +22,7 @@
   "upload.uploading": "Laster opp…",
   "upload.extracting": "Pakker ut…",
   "upload.publishing": "Publiserer…",
+  "upload.buildingApp": "Bygger og starter appen … Dette kan ta noen minutter.",
   "done.deployed": "Publisert",
   "done.updated": "Oppdatert",
   "done.noIndex": "Det finnes ingen index.html på øverste nivå, og det er ikke nøyaktig én HTML-fil, så startsiden kan ikke åpnes. Legg til en index.html og publiser på nytt.",
@@ -29,6 +30,7 @@
   "done.copyUrl": "Kopier adresse",
   "done.again": "Publiser et nettsted til",
   "site.files": "Filer: {count}",
+  "site.app": "App",
   "site.updated": "Oppdatert: {when}",
   "site.expires": "Utløper: {when}",
   "site.noExpiry": "Utløper aldri",
@@ -78,6 +80,8 @@
   "page.denied.domain": "Bare kontoer i {domain} kan se dette nettstedet. Du er logget inn som {email}.",
   "page.denied.ownerOnly": "Bare personen som lastet opp dette nettstedet, kan se det. Du er logget inn som {email}.",
   "page.denied.switch": "Logg inn med en annen konto",
+  "page.appDown.title": "Appen svarer ikke",
+  "page.appDown.body": "Appen holder kanskje på å starte, eller den har stoppet på grunn av en feil. Prøv igjen om litt.",
   "err.bodyTooLarge": "Innholdet i forespørselen er for stort.",
   "err.badJson": "Ugyldig JSON.",
   "err.badRequest": "Ugyldig forespørsel.",
@@ -107,5 +111,12 @@
   "err.zipCorrupt": "ZIP-filen er skadet eller ikke en gyldig ZIP-fil.",
   "err.zip64": "ZIP64-filer støttes ikke. Komprimer på nytt som en vanlig ZIP-fil.",
   "err.zipEncrypted": "Passordbeskyttede ZIP-filer kan ikke publiseres.",
-  "err.zipMethod": "Komprimeringsmetoden støttes ikke: {path}"
+  "err.zipMethod": "Komprimeringsmetoden støttes ikke: {path}",
+  "err.appBuild": "Kunne ikke bygge appen. Sjekk byggeloggen.",
+  "err.appStart": "Appen startet, men svarer ikke på port {port}. Sørg for at den lytter på porten i miljøvariabelen PORT.",
+  "err.appExited": "Appen avsluttet rett etter oppstart (avslutningskode {code}). Sjekk loggen.",
+  "err.appNeedsLogin": "Logg på før du distribuerer en app.",
+  "err.appsUnavailable": "Kjøremiljøet for apper (Docker) er ikke tilgjengelig på denne serveren akkurat nå.",
+  "err.appDown": "Appen svarer ikke. Prøv igjen om litt.",
+  "err.notApp": "Dette nettstedet er ikke en app."
 }

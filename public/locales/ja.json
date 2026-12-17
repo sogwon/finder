@@ -22,6 +22,7 @@
   "upload.uploading": "アップロード中…",
   "upload.extracting": "展開中…",
   "upload.publishing": "公開中…",
+  "upload.buildingApp": "アプリをビルドして起動しています… 数分かかる場合があります。",
   "done.deployed": "デプロイしました",
   "done.updated": "更新しました",
   "done.noIndex": "最上位に index.html がなく、HTML ファイルも 1 つだけではないため、トップページを開けません。index.html を追加して、もう一度デプロイしてください。",
@@ -29,6 +30,7 @@
   "done.copyUrl": "アドレスをコピー",
   "done.again": "別のサイトをデプロイ",
   "site.files": "ファイル数: {count}",
+  "site.app": "アプリ",
   "site.updated": "更新: {when}",
   "site.expires": "有効期限: {when}",
   "site.noExpiry": "期限なし",
@@ -78,6 +80,8 @@
   "page.denied.domain": "このサイトを表示できるのは {domain} のアカウントのみです。現在 {email} でログインしています。",
   "page.denied.ownerOnly": "このサイトを表示できるのは、アップロードした本人のみです。現在 {email} でログインしています。",
   "page.denied.switch": "別のアカウントでログイン",
+  "page.appDown.title": "アプリが応答しません",
+  "page.appDown.body": "アプリが起動中か、エラーで停止した可能性があります。しばらくしてからもう一度お試しください。",
   "err.bodyTooLarge": "リクエスト本文が大きすぎます。",
   "err.badJson": "JSON の形式が正しくありません。",
   "err.badRequest": "不正なリクエストです。",
@@ -107,5 +111,12 @@
   "err.zipCorrupt": "ZIP ファイルが破損しているか、正しい ZIP 形式ではありません。",
   "err.zip64": "ZIP64 形式には対応していません。通常の ZIP で圧縮し直してください。",
   "err.zipEncrypted": "パスワード付きの ZIP ファイルはデプロイできません。",
-  "err.zipMethod": "対応していない圧縮方式です: {path}"
+  "err.zipMethod": "対応していない圧縮方式です: {path}",
+  "err.appBuild": "アプリのビルドに失敗しました。ビルドログを確認してください。",
+  "err.appStart": "アプリは起動しましたが、ポート {port} で応答しません。環境変数 PORT のポートで待ち受けているか確認してください。",
+  "err.appExited": "アプリが起動直後に終了しました(終了コード {code})。ログを確認してください。",
+  "err.appNeedsLogin": "アプリをデプロイするには、先にログインしてください。",
+  "err.appsUnavailable": "現在このサーバーではアプリ実行環境(Docker)を利用できません。",
+  "err.appDown": "アプリが応答しません。しばらくしてからもう一度お試しください。",
+  "err.notApp": "このサイトはアプリではありません。"
 }

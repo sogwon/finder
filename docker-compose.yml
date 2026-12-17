@@ -14,8 +14,19 @@ services:
       SITE_ACCESS: ${SITE_ACCESS:-domain}
       SITE_TTL_HOURS: ${SITE_TTL_HOURS:-26280}
       MAX_SITE_MB: ${MAX_SITE_MB:-30}
+      # --- 앱 실행: Node.js 앱을 Docker 컨테이너로 실행하려면 아래 주석을 푼다(DEPLOY.md 참고).
+      # APPS: "1"
+      # APP_NETWORK: finder-apps
     volumes:
       - finder-data:/data
+      # --- 앱 실행
+      # - /var/run/docker.sock:/var/run/docker.sock
+    # --- 앱 실행: Docker 소켓에 접근할 수 있도록 호스트의 docker 그룹에 넣는다.
+    # group_add:
+    #   - ${DOCKER_GID:?.env에 DOCKER_GID를 설정하세요}
+    # networks:
+    #   - default
+    #   - apps
     # 포트는 밖으로 열지 않는다. 외부 접속은 caddy를 거쳐서만 들어온다.
 
   caddy:
@@ -33,6 +44,11 @@ services:
       - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy-data:/data # 발급받은 인증서가 저장된다
       - caddy-config:/config
+
+# --- 앱 실행: finder와 앱 컨테이너가 함께 붙는 네트워크
+# networks:
+#   apps:
+#     name: finder-apps
 
 volumes:
   finder-data:

@@ -22,6 +22,7 @@
   "upload.uploading": "正在上传…",
   "upload.extracting": "正在解压…",
   "upload.publishing": "正在发布…",
+  "upload.buildingApp": "正在构建并启动应用… 可能需要几分钟。",
   "done.deployed": "已部署",
   "done.updated": "已更新",
   "done.noIndex": "顶层目录中没有 index.html，且 HTML 文件不是恰好一个，因此首页无法打开。请添加 index.html 后重新部署。",
@@ -29,6 +30,7 @@
   "done.copyUrl": "复制地址",
   "done.again": "部署其他网站",
   "site.files": "文件数：{count}",
+  "site.app": "应用",
   "site.updated": "更新时间：{when}",
   "site.expires": "到期时间：{when}",
   "site.noExpiry": "永不过期",
@@ -78,6 +80,8 @@
   "page.denied.domain": "只有 {domain} 的账号可以查看此网站。您当前登录的账号是 {email}。",
   "page.denied.ownerOnly": "只有上传者本人可以查看此网站。您当前登录的账号是 {email}。",
   "page.denied.switch": "使用其他账号登录",
+  "page.appDown.title": "应用没有响应",
+  "page.appDown.body": "应用可能正在启动，或因错误已停止。请稍后再试。",
   "err.bodyTooLarge": "请求正文过大。",
   "err.badJson": "JSON 格式无效。",
   "err.badRequest": "请求无效。",
@@ -107,5 +111,12 @@
   "err.zipCorrupt": "ZIP 文件已损坏或不是有效的 ZIP 格式。",
   "err.zip64": "不支持 ZIP64 格式，请重新压缩为标准 ZIP。",
   "err.zipEncrypted": "无法部署带密码保护的 ZIP 文件。",
-  "err.zipMethod": "不支持的压缩方式：{path}"
+  "err.zipMethod": "不支持的压缩方式：{path}",
+  "err.appBuild": "应用构建失败。请查看构建日志。",
+  "err.appStart": "应用已启动，但没有在端口 {port} 上响应。请确认它监听环境变量 PORT 指定的端口。",
+  "err.appExited": "应用启动后立即退出(退出代码 {code})。请查看日志。",
+  "err.appNeedsLogin": "部署应用前请先登录。",
+  "err.appsUnavailable": "此服务器当前无法使用应用运行环境(Docker)。",
+  "err.appDown": "应用没有响应。请稍后再试。",
+  "err.notApp": "此站点不是应用。"
 }

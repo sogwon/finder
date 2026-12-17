@@ -22,6 +22,7 @@
   "upload.uploading": "Yükleniyor…",
   "upload.extracting": "Dosyalar çıkarılıyor…",
   "upload.publishing": "Yayınlanıyor…",
+  "upload.buildingApp": "Uygulama derleniyor ve başlatılıyor… Bu birkaç dakika sürebilir.",
   "done.deployed": "Yayınlandı",
   "done.updated": "Güncellendi",
   "done.noIndex": "En üst düzeyde index.html yok ve tam olarak bir HTML dosyası da bulunmuyor; bu yüzden ana sayfa açılmayacak. Bir index.html ekleyip yeniden yayınlayın.",
@@ -29,6 +30,7 @@
   "done.copyUrl": "Adresi kopyala",
   "done.again": "Başka bir site yayınla",
   "site.files": "Dosya sayısı: {count}",
+  "site.app": "Uygulama",
   "site.updated": "Güncellendi: {when}",
   "site.expires": "Sona erme: {when}",
   "site.noExpiry": "Süresiz",
@@ -78,6 +80,8 @@
   "page.denied.domain": "Bu siteyi yalnızca {domain} hesapları görüntüleyebilir. Oturum açtığınız hesap: {email}.",
   "page.denied.ownerOnly": "Bu siteyi yalnızca yükleyen kişi görüntüleyebilir. Oturum açtığınız hesap: {email}.",
   "page.denied.switch": "Başka bir hesapla oturum aç",
+  "page.appDown.title": "Uygulama yanıt vermiyor",
+  "page.appDown.body": "Uygulama başlatılıyor olabilir veya bir hata nedeniyle durmuş olabilir. Lütfen biraz sonra tekrar deneyin.",
   "err.bodyTooLarge": "İstek gövdesi çok büyük.",
   "err.badJson": "JSON geçerli değil.",
   "err.badRequest": "Hatalı istek.",
@@ -107,5 +111,12 @@
   "err.zipCorrupt": "ZIP dosyası bozuk veya geçerli bir ZIP değil.",
   "err.zip64": "ZIP64 dosyaları desteklenmiyor. Lütfen standart ZIP olarak yeniden sıkıştırın.",
   "err.zipEncrypted": "Parola korumalı ZIP dosyaları yayınlanamaz.",
-  "err.zipMethod": "Desteklenmeyen sıkıştırma yöntemi: {path}"
+  "err.zipMethod": "Desteklenmeyen sıkıştırma yöntemi: {path}",
+  "err.appBuild": "Uygulama derlenemedi. Derleme günlüğünü kontrol edin.",
+  "err.appStart": "Uygulama başladı ancak {port} numaralı bağlantı noktasında yanıt vermiyor. PORT ortam değişkenindeki bağlantı noktasını dinlediğinden emin olun.",
+  "err.appExited": "Uygulama başladıktan hemen sonra kapandı (çıkış kodu {code}). Günlüğü kontrol edin.",
+  "err.appNeedsLogin": "Uygulama dağıtmadan önce lütfen oturum açın.",
+  "err.appsUnavailable": "Uygulama çalışma ortamı (Docker) şu anda bu sunucuda kullanılamıyor.",
+  "err.appDown": "Uygulama yanıt vermiyor. Lütfen biraz sonra tekrar deneyin.",
+  "err.notApp": "Bu site bir uygulama değil."
 }

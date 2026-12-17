@@ -82,6 +82,26 @@ Fly.io, Render, Railway처럼 앱마다 `https://앱이름.플랫폼도메인` �
 
 같은 주소를 쓰는 데 따른 그 밖의 한계와 권장 설정은 `README.md`의 "보안" 절을 참고하세요.
 
+## Node.js 앱 실행 켜기 (선택)
+
+`APPS=1`이면 올린 Node.js 프로젝트(또는 Dockerfile)를 컨테이너로 빌드해 실행합니다(README의 "Running Node.js apps" 참고).
+finder가 Docker를 직접 다루므로 **방법 B(내 리눅스 서버)에서만** 쓸 수 있습니다. 방법 A의 플랫폼은 Docker 소켓을 주지 않습니다.
+
+1. `docker-compose.yml`에서 `# --- 앱 실행` 표시가 있는 줄들의 주석을 풉니다. 하는 일은 다음과 같습니다.
+   - finder 컨테이너에 호스트의 Docker 소켓(`/var/run/docker.sock`)을 연결합니다.
+   - finder와 앱 컨테이너가 함께 쓰는 `finder-apps` 네트워크를 만들고 `APP_NETWORK=finder-apps`로 알려 줍니다.
+   - 소켓에 접근할 수 있도록 finder 프로세스를 호스트의 `docker` 그룹에 넣습니다.
+2. `.env`에 Docker 그룹 번호를 넣습니다: `echo "DOCKER_GID=$(getent group docker | cut -d: -f3)" >> .env`
+3. 기본 이미지를 미리 받아 둡니다: `sudo docker pull node:22-alpine`
+4. `sudo docker compose up -d --build`
+
+알아 둘 점:
+
+- Docker 소켓에 접근할 수 있으면 호스트의 root와 같습니다. **finder 전용 서버**에서, **믿을 수 있는 사람만 올릴 수 있게**(`GOOGLE_ALLOWED_DOMAINS`) 운영하세요.
+- 앱 하나가 기본 메모리 512MB, CPU 0.5개를 씁니다(`APP_MEMORY_MB`, `APP_CPUS`). 15분간 요청이 없으면 멈추므로(`APP_IDLE_MINUTES`) 동시에 떠 있는 앱 수만큼만 자원이 필요합니다.
+- 이미지와 컨테이너 이름은 `finder-app`으로 시작합니다. `docker image prune -a`로 앱 이미지가 지워져도, finder가 저장해 둔 원본으로 다음 요청 때 다시 빌드합니다.
+- npm 레지스트리에 접속할 수 있어야 빌드됩니다. 사내 레지스트리를 쓴다면 앱 폴더에 `.npmrc`를 넣으세요.
+
 ## 운영 (방법 B 기준)
 
 ```bash

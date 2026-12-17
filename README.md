@@ -96,6 +96,39 @@ If you use a build tool, set its base path to a relative path (Vite `base: './'`
 
 **The default limits** are 30MB and 5,000 files per site. You can change them in the settings.
 
+## Running Node.js apps
+
+With `APPS=1`, finder can also run server code, Cloud Run-style: drop a Node.js project and it is built into a container image, started, and served at `domain/name/`. It needs Docker on the machine running finder.
+
+**What counts as an app.** If the top level of the upload has one of these, it is run as an app instead of served as files:
+
+| The upload has | finder runs |
+| --- | --- |
+| `Dockerfile` | That Dockerfile, as is (any language) |
+| `package.json` with a `start` script | `npm start` |
+| `package.json` with `main` | `node <main>` |
+| `package.json` and `server.js` | `node server.js` |
+
+For Node.js projects without a Dockerfile, finder builds on `node:22-alpine`: it runs `npm ci` (or `npm install` without a lockfile), then `npm run build` if there is a build script, and drops dev dependencies. `node_modules` is never uploaded; it is installed during the build.
+
+**The contract with your app** (the same as Cloud Run):
+
+- Listen on the port in the `PORT` environment variable (always `8080`).
+- The app receives paths with the site prefix removed: a request to `/name/api/users` arrives as `/api/users`. The prefix is in the `BASE_PATH` environment variable (`/name`) and the `X-Forwarded-Prefix` header. Links and assets in HTML you render must include it (`${process.env.BASE_PATH}/style.css`) or be relative. Redirects to `/login` are rewritten to `/name/login` for you.
+- Keep no state on local disk. The container is replaced on every update and may be stopped when idle; files written inside it are lost.
+- WebSocket connections are passed through.
+- With `SITE_ACCESS=domain`, finder checks the visitor before the request reaches the app and sends their address in the `X-Finder-User-Email` header, so the app can trust it without its own sign-in.
+
+**Lifecycle.**
+
+- *Deploy* — The deploy finishes only once the new container answers HTTP. If the build fails or the app exits or never answers, the deploy fails with the build or app log, and the previous version keeps serving.
+- *Scale to zero* — After `APP_IDLE_MINUTES` (15) without requests the container is stopped; the next request starts it again (a cold start of a second or two). Set `0` to keep apps always on.
+- *Limits* — Each app gets `APP_MEMORY_MB` (512) of memory, `APP_CPUS` (0.5) CPU and at most 256 processes, with all Linux capabilities dropped.
+- *Logs* — `GET /api/sites/<name>/logs` returns the app's recent output.
+- *Delete or expire* — Removes the container and image as well.
+
+Secrets: there is no settings screen for environment variables yet. Include a config file in the upload only if everyone who can open the site may see it is acceptable to you, since the uploaded source is kept on the finder server.
+
 ## Languages
 
 한국어, English, 日本語, 简体中文, 繁體中文, Español, Français, Deutsch, Português (Brasil), Русский, Italiano, Nederlands, Polski, Türkçe, Tiếng Việt, ไทย, Bahasa Indonesia, Bahasa Melayu, हिन्दी, العربية, עברית, Українська, Čeština, Svenska, Dansk, Suomi, Norsk bokmål, Ελληνικά, Magyar, Română
@@ -130,6 +163,16 @@ To add a language, add it to the list in `lib/languages.js` and create `public/l
 | `GOOGLE_ALLOWED_DOMAINS` | (none) | Workspace domains allowed to sign in (comma-separated). If empty, any Google account |
 | `REQUIRE_LOGIN` | (none) | If `1`, you must sign in to create a new site |
 | `SITE_ACCESS` | `public` | If `domain`, only accounts in the same domain as the uploading account can view |
+| `APPS` | (none) | If `1`, uploads with a `Dockerfile` or a runnable `package.json` are run as apps in Docker |
+| `DOCKER_SOCKET` | `/var/run/docker.sock` | Docker Engine socket |
+| `APP_NETWORK` | (none) | When finder itself runs in a container: the Docker network shared by finder and the apps. If empty, apps are published on a random `127.0.0.1` port |
+| `APP_NODE_IMAGE` | `node:22-alpine` | Base image for Node.js apps without a Dockerfile |
+| `APP_MEMORY_MB` | `512` | Memory per app |
+| `APP_CPUS` | `0.5` | CPUs per app |
+| `APP_IDLE_MINUTES` | `15` | Stop an app after this long without requests. `0` keeps apps running |
+| `APP_BUILD_MINUTES` | `10` | Build time limit |
+| `APP_START_SECONDS` | `60` | How long a new container has to start answering HTTP |
+| `APP_NAMESPACE` | `finder` | Prefix for container and image names, if several finder servers share one Docker |
 
 ## Putting it on the internet
 
@@ -158,6 +201,13 @@ Even so, this is not as complete as giving every site a separate address (origin
 
 So run it in a way that **only people you trust can upload**. We recommend restricting which accounts can sign in with `GOOGLE_ALLOWED_DOMAINS`.
 
+**Apps (`APPS=1`) run uploaded code on your server**, so the bar is higher still.
+
+- Turn it on only where every uploader is trusted. When Google sign-in is configured, deploying an app always requires sign-in.
+- Apps run in containers with memory, CPU and process limits and no Linux capabilities, but a container is not a strong security boundary. Apps can reach the network, including each other and anything the Docker host can reach.
+- finder's sign-in cookies are removed from requests before they reach an app, and an app cannot overwrite them.
+- finder needs access to the Docker socket, which amounts to root on that machine. Run it on a machine dedicated to finder.
+
 ## Command line and API
 
 ```bash
@@ -184,13 +234,15 @@ In a mode where sign-in is required, you cannot create a new site from the comma
 | `GET` `PUT` `DELETE` | `/api/sites/:name` | Get / update from a ZIP / delete |
 | `GET` | `/api/sites` | List the signed-in account's sites |
 | `POST` | `/api/sites/:name/claim` | Register a site to the signed-in account |
+| `GET` | `/api/sites/:name/logs?lines=200` | Recent output of an app site |
 | `GET` | `/api/me` | The signed-in user |
 | `GET` | `/auth/google?return=<path>` | Start Google sign-in |
 | `POST` | `/auth/logout` | Sign out |
 
 - Send the site token in the `Authorization: Bearer <token>` header.
 - When calling from the browser with a sign-in session, the page token (`X-Finder-Page` header) must be sent as well.
-- Error responses have the form `{ "error": "<message in the request's language>", "code": "err.tooLarge" }`. `code` does not depend on the language.
+- Error responses have the form `{ "error": "<message in the request's language>", "code": "err.tooLarge" }`. `code` does not depend on the language. When an app fails to build or start, the response also has `log`.
+- Site responses include `kind`: `static` or `app`.
 
 ## How it's built
 

@@ -22,6 +22,7 @@
   "upload.uploading": "Przesyłanie…",
   "upload.extracting": "Rozpakowywanie…",
   "upload.publishing": "Publikowanie…",
+  "upload.buildingApp": "Budowanie i uruchamianie aplikacji… To może potrwać kilka minut.",
   "done.deployed": "Opublikowano",
   "done.updated": "Zaktualizowano",
   "done.noIndex": "W katalogu głównym nie ma pliku index.html ani dokładnie jednego pliku HTML, więc strona główna się nie otworzy. Dodaj index.html i opublikuj ponownie.",
@@ -29,6 +30,7 @@
   "done.copyUrl": "Kopiuj adres",
   "done.again": "Opublikuj kolejną witrynę",
   "site.files": "Pliki: {count}",
+  "site.app": "Aplikacja",
   "site.updated": "Zaktualizowano: {when}",
   "site.expires": "Wygasa: {when}",
   "site.noExpiry": "Nie wygasa",
@@ -78,6 +80,8 @@
   "page.denied.domain": "Tę witrynę mogą wyświetlać tylko konta z domeny {domain}. Zalogowano jako {email}.",
   "page.denied.ownerOnly": "Tę witrynę może wyświetlać tylko osoba, która ją przesłała. Zalogowano jako {email}.",
   "page.denied.switch": "Zaloguj się na inne konto",
+  "page.appDown.title": "Aplikacja nie odpowiada",
+  "page.appDown.body": "Aplikacja może się jeszcze uruchamiać lub zatrzymała się z powodu błędu. Spróbuj ponownie za chwilę.",
   "err.bodyTooLarge": "Treść żądania jest zbyt duża.",
   "err.badJson": "Nieprawidłowy JSON.",
   "err.badRequest": "Nieprawidłowe żądanie.",
@@ -107,5 +111,12 @@
   "err.zipCorrupt": "Plik ZIP jest uszkodzony lub nieprawidłowy.",
   "err.zip64": "Pliki ZIP64 nie są obsługiwane. Spakuj ponownie jako zwykły ZIP.",
   "err.zipEncrypted": "Nie można publikować plików ZIP chronionych hasłem.",
-  "err.zipMethod": "Nieobsługiwana metoda kompresji: {path}"
+  "err.zipMethod": "Nieobsługiwana metoda kompresji: {path}",
+  "err.appBuild": "Nie udało się zbudować aplikacji. Sprawdź dziennik budowania.",
+  "err.appStart": "Aplikacja się uruchomiła, ale nie odpowiada na porcie {port}. Upewnij się, że nasłuchuje na porcie ze zmiennej środowiskowej PORT.",
+  "err.appExited": "Aplikacja zakończyła działanie zaraz po uruchomieniu (kod wyjścia {code}). Sprawdź dziennik.",
+  "err.appNeedsLogin": "Zaloguj się przed wdrożeniem aplikacji.",
+  "err.appsUnavailable": "Środowisko uruchomieniowe aplikacji (Docker) jest obecnie niedostępne na tym serwerze.",
+  "err.appDown": "Aplikacja nie odpowiada. Spróbuj ponownie za chwilę.",
+  "err.notApp": "Ta witryna nie jest aplikacją."
 }

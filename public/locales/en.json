@@ -22,6 +22,7 @@
   "upload.uploading": "Uploading…",
   "upload.extracting": "Extracting…",
   "upload.publishing": "Publishing…",
+  "upload.buildingApp": "Building and starting the app… This can take a few minutes.",
   "done.deployed": "Deployed",
   "done.updated": "Updated",
   "done.noIndex": "There is no index.html at the top level and there isn't exactly one HTML file, so the home page won't open. Add an index.html and deploy again.",
@@ -29,6 +30,7 @@
   "done.copyUrl": "Copy address",
   "done.again": "Deploy another site",
   "site.files": "Files: {count}",
+  "site.app": "App",
   "site.updated": "Updated: {when}",
   "site.expires": "Expires: {when}",
   "site.noExpiry": "Never expires",
@@ -78,6 +80,8 @@
   "page.denied.domain": "Only {domain} accounts can view this site. You are signed in as {email}.",
   "page.denied.ownerOnly": "Only the person who uploaded this site can view it. You are signed in as {email}.",
   "page.denied.switch": "Sign in with another account",
+  "page.appDown.title": "The app isn't responding",
+  "page.appDown.body": "The app may be starting up or may have stopped because of an error. Please try again in a moment.",
   "err.bodyTooLarge": "The request body is too large.",
   "err.badJson": "The JSON is not valid.",
   "err.badRequest": "Bad request.",
@@ -107,5 +111,12 @@
   "err.zipCorrupt": "The ZIP file is damaged or not a valid ZIP.",
   "err.zip64": "ZIP64 files aren't supported. Please compress again as a standard ZIP.",
   "err.zipEncrypted": "Password-protected ZIP files can't be deployed.",
-  "err.zipMethod": "Unsupported compression method: {path}"
+  "err.zipMethod": "Unsupported compression method: {path}",
+  "err.appBuild": "The app failed to build. Check the build log.",
+  "err.appStart": "The app started but didn't respond on port {port}. Make sure it listens on the port in the PORT environment variable.",
+  "err.appExited": "The app exited right after starting (exit code {code}). Check the log.",
+  "err.appNeedsLogin": "Please sign in before deploying an app.",
+  "err.appsUnavailable": "The app runtime (Docker) isn't available on this server right now.",
+  "err.appDown": "The app isn't responding. Please try again in a moment.",
+  "err.notApp": "This site isn't an app."
 }

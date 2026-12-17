@@ -22,6 +22,7 @@
   "upload.uploading": "Uploader…",
   "upload.extracting": "Pakker ud…",
   "upload.publishing": "Udgiver…",
+  "upload.buildingApp": "Bygger og starter appen… Det kan tage et par minutter.",
   "done.deployed": "Udgivet",
   "done.updated": "Opdateret",
   "done.noIndex": "Der er ingen index.html på øverste niveau, og der er ikke præcis én HTML-fil, så forsiden kan ikke åbnes. Tilføj en index.html, og udgiv igen.",
@@ -29,6 +30,7 @@
   "done.copyUrl": "Kopiér adresse",
   "done.again": "Udgiv endnu et website",
   "site.files": "Filer: {count}",
+  "site.app": "App",
   "site.updated": "Opdateret: {when}",
   "site.expires": "Udløber: {when}",
   "site.noExpiry": "Udløber aldrig",
@@ -78,6 +80,8 @@
   "page.denied.domain": "Kun konti i {domain} kan se dette website. Du er logget ind som {email}.",
   "page.denied.ownerOnly": "Kun den person, der uploadede dette website, kan se det. Du er logget ind som {email}.",
   "page.denied.switch": "Log ind med en anden konto",
+  "page.appDown.title": "Appen svarer ikke",
+  "page.appDown.body": "Appen er måske ved at starte eller er stoppet på grund af en fejl. Prøv igen om lidt.",
   "err.bodyTooLarge": "Anmodningens indhold er for stort.",
   "err.badJson": "Ugyldig JSON.",
   "err.badRequest": "Ugyldig anmodning.",
@@ -107,5 +111,12 @@
   "err.zipCorrupt": "ZIP-filen er beskadiget eller ikke en gyldig ZIP-fil.",
   "err.zip64": "ZIP64-filer understøttes ikke. Komprimer igen som en almindelig ZIP-fil.",
   "err.zipEncrypted": "Adgangskodebeskyttede ZIP-filer kan ikke udgives.",
-  "err.zipMethod": "Komprimeringsmetoden understøttes ikke: {path}"
+  "err.zipMethod": "Komprimeringsmetoden understøttes ikke: {path}",
+  "err.appBuild": "Appen kunne ikke bygges. Tjek build-loggen.",
+  "err.appStart": "Appen startede, men svarer ikke på port {port}. Sørg for, at den lytter på porten i miljøvariablen PORT.",
+  "err.appExited": "Appen stoppede lige efter start (afslutningskode {code}). Tjek loggen.",
+  "err.appNeedsLogin": "Log ind, før du udruller en app.",
+  "err.appsUnavailable": "App-kørselsmiljøet (Docker) er ikke tilgængeligt på denne server lige nu.",
+  "err.appDown": "Appen svarer ikke. Prøv igen om lidt.",
+  "err.notApp": "Dette websted er ikke en app."
 }

@@ -22,6 +22,7 @@
   "upload.uploading": "Laddar upp…",
   "upload.extracting": "Packar upp…",
   "upload.publishing": "Publicerar…",
+  "upload.buildingApp": "Bygger och startar appen… Det kan ta några minuter.",
   "done.deployed": "Publicerad",
   "done.updated": "Uppdaterad",
   "done.noIndex": "Det finns ingen index.html på översta nivån och inte heller exakt en HTML-fil, så startsidan kan inte öppnas. Lägg till en index.html och publicera igen.",
@@ -29,6 +30,7 @@
   "done.copyUrl": "Kopiera adress",
   "done.again": "Publicera en webbplats till",
   "site.files": "Filer: {count}",
+  "site.app": "App",
   "site.updated": "Uppdaterad: {when}",
   "site.expires": "Går ut: {when}",
   "site.noExpiry": "Går aldrig ut",
@@ -78,6 +80,8 @@
   "page.denied.domain": "Bara konton i {domain} kan visa den här webbplatsen. Du är inloggad som {email}.",
   "page.denied.ownerOnly": "Bara den som laddade upp webbplatsen kan visa den. Du är inloggad som {email}.",
   "page.denied.switch": "Logga in med ett annat konto",
+  "page.appDown.title": "Appen svarar inte",
+  "page.appDown.body": "Appen kanske håller på att starta eller har stoppats på grund av ett fel. Försök igen om en stund.",
   "err.bodyTooLarge": "Innehållet i begäran är för stort.",
   "err.badJson": "Ogiltig JSON.",
   "err.badRequest": "Felaktig begäran.",
@@ -107,5 +111,12 @@
   "err.zipCorrupt": "ZIP-filen är skadad eller inte en giltig ZIP-fil.",
   "err.zip64": "ZIP64-filer stöds inte. Komprimera igen som en vanlig ZIP-fil.",
   "err.zipEncrypted": "Lösenordsskyddade ZIP-filer kan inte publiceras.",
-  "err.zipMethod": "Komprimeringsmetoden stöds inte: {path}"
+  "err.zipMethod": "Komprimeringsmetoden stöds inte: {path}",
+  "err.appBuild": "Det gick inte att bygga appen. Kontrollera bygg-loggen.",
+  "err.appStart": "Appen startade men svarar inte på port {port}. Kontrollera att den lyssnar på porten i miljövariabeln PORT.",
+  "err.appExited": "Appen avslutades direkt efter start (slutkod {code}). Kontrollera loggen.",
+  "err.appNeedsLogin": "Logga in innan du distribuerar en app.",
+  "err.appsUnavailable": "Appens körmiljö (Docker) är inte tillgänglig på den här servern just nu.",
+  "err.appDown": "Appen svarar inte. Försök igen om en stund.",
+  "err.notApp": "Den här webbplatsen är ingen app."
 }

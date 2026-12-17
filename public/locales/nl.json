@@ -22,6 +22,7 @@
   "upload.uploading": "Uploaden…",
   "upload.extracting": "Uitpakken…",
   "upload.publishing": "Publiceren…",
+  "upload.buildingApp": "App wordt gebouwd en gestart… Dit kan een paar minuten duren.",
   "done.deployed": "Gepubliceerd",
   "done.updated": "Bijgewerkt",
   "done.noIndex": "Er staat geen index.html op het hoogste niveau en er is ook niet precies één HTML-bestand, dus de startpagina wordt niet geopend. Voeg een index.html toe en publiceer opnieuw.",
@@ -29,6 +30,7 @@
   "done.copyUrl": "Adres kopiëren",
   "done.again": "Nog een site publiceren",
   "site.files": "Bestanden: {count}",
+  "site.app": "App",
   "site.updated": "Bijgewerkt: {when}",
   "site.expires": "Verloopt: {when}",
   "site.noExpiry": "Verloopt nooit",
@@ -78,6 +80,8 @@
   "page.denied.domain": "Alleen accounts van {domain} kunnen deze site bekijken. Je bent ingelogd als {email}.",
   "page.denied.ownerOnly": "Alleen degene die deze site heeft geüpload, kan de site bekijken. Je bent ingelogd als {email}.",
   "page.denied.switch": "Inloggen met een ander account",
+  "page.appDown.title": "De app reageert niet",
+  "page.appDown.body": "De app wordt mogelijk nog gestart of is gestopt door een fout. Probeer het zo opnieuw.",
   "err.bodyTooLarge": "De inhoud van het verzoek is te groot.",
   "err.badJson": "De JSON is ongeldig.",
   "err.badRequest": "Ongeldig verzoek.",
@@ -107,5 +111,12 @@
   "err.zipCorrupt": "Het ZIP-bestand is beschadigd of geen geldig ZIP-bestand.",
   "err.zip64": "ZIP64-bestanden worden niet ondersteund. Comprimeer opnieuw als standaard-ZIP.",
   "err.zipEncrypted": "ZIP-bestanden met een wachtwoord kunnen niet worden gepubliceerd.",
-  "err.zipMethod": "Niet-ondersteunde compressiemethode: {path}"
+  "err.zipMethod": "Niet-ondersteunde compressiemethode: {path}",
+  "err.appBuild": "Het bouwen van de app is mislukt. Bekijk het buildlogboek.",
+  "err.appStart": "De app is gestart maar reageert niet op poort {port}. Controleer of de app luistert op de poort uit de omgevingsvariabele PORT.",
+  "err.appExited": "De app stopte direct na het starten (exitcode {code}). Bekijk het logboek.",
+  "err.appNeedsLogin": "Log in voordat je een app implementeert.",
+  "err.appsUnavailable": "De app-runtime (Docker) is op deze server momenteel niet beschikbaar.",
+  "err.appDown": "De app reageert niet. Probeer het zo opnieuw.",
+  "err.notApp": "Deze site is geen app."
 }
