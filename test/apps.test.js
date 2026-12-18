@@ -89,7 +89,8 @@ describe('tar 묶기', () => {
       await fsp.writeFile(path.join(dir, 'Dockerfile'), 'original');
       const archive = await packDirectory(dir, { Dockerfile: 'replaced' });
       assert.equal(archive.length % 512, 0);
-      execFileSync('tar', ['-xf', '-', '-C', out], { input: archive });
+      // -C 대신 cwd로 지정한다. Git Bash의 GNU tar는 "C:\..."의 콜론을 원격 호스트로 해석한다.
+      execFileSync('tar', ['-xf', '-'], { input: archive, cwd: out });
       assert.equal(await fsp.readFile(path.join(out, long), 'utf8'), 'long');
       assert.equal(await fsp.readFile(path.join(out, 'Dockerfile'), 'utf8'), 'replaced');
     } finally {
