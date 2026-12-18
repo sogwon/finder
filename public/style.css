@@ -96,8 +96,9 @@ body {
 .access-select:hover { border-color: var(--ink); }
 .access-select:disabled { opacity: .5; cursor: default; }
 .access-select option { background: var(--surface); color: var(--ink); }
-.access-pick { display: inline-flex; align-items: center; gap: 8px; margin-top: 16px; color: var(--muted); font-size: 14px; }
-.access-pick[hidden] { display: none; }
+/* 드롭 박스 바로 아래. 새 사이트를 고를 때(대기 화면)만 보인다. */
+.access-pick { display: flex; justify-content: center; align-items: center; gap: 8px; margin-top: 16px; color: var(--muted); font-size: 14px; }
+.dropzone:not([data-state="idle"]) + .access-pick { display: none; }
 .account { min-width: 0; }
 .account-user { display: flex; align-items: center; gap: 4px; min-width: 0; color: var(--muted); font-size: 14px; }
 .account-email { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

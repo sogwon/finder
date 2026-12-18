@@ -54,10 +54,6 @@
           <button type="button" class="btn btn-primary" id="pick-folder">{{drop.pickFolder}}</button>
           <button type="button" class="btn" id="pick-file">{{drop.pickFile}}</button>
         </div>
-        <label class="access-pick" id="access-pick" hidden>
-          <span>{{access.label}}</span>
-          <select class="access-select" id="access-select" autocomplete="off"></select>
-        </label>
         <div class="actions" id="idle-login" hidden>
           <a class="btn btn-primary" href="/auth/google">{{auth.signIn}}</a>
         </div>
@@ -108,6 +104,11 @@
       <input type="file" id="input-file" multiple
         accept=".zip,.html,.htm,.md,.markdown,application/zip,application/x-zip-compressed,text/html,text/markdown" hidden>
     </section>
+
+    <label class="access-pick" id="access-pick" hidden>
+      <span>{{access.label}}</span>
+      <select class="access-select" id="access-select" autocomplete="off"></select>
+    </label>
 
     <p class="limits" id="limits"></p>
 
