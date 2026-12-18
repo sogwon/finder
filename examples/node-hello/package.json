@@ -1,0 +1,12 @@
+{
+  "name": "node-hello",
+  "version": "1.0.0",
+  "private": true,
+  "description": "finder에서 실행되는 가장 작은 Node.js 앱 샘플",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

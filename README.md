@@ -116,6 +116,8 @@ If you use a build tool, set its base path to a relative path (Vite `base: './'`
 
 With `APPS=1`, finder can also run server code, Cloud Run-style: drop a Node.js project and it is built into a container image, started, and served at `domain/name/`. It needs Docker on the machine running finder.
 
+A minimal sample with no dependencies is in [`examples/node-hello`](examples/node-hello).
+
 **What counts as an app.** If the top level of the upload has one of these, it is run as an app instead of served as files:
 
 | The upload has | finder runs |
