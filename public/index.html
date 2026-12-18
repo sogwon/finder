@@ -145,6 +145,23 @@
     </form>
   </dialog>
 
+  <dialog class="modal" id="delete-dialog" aria-labelledby="delete-dialog-title">
+    <form id="delete-form">
+      <h2 id="delete-dialog-title">{{sites.deleteTitle}}</h2>
+      <p class="modal-body" id="delete-dialog-body"></p>
+      <label class="modal-field">
+        <span class="modal-body">{{sites.deletePrompt}}</span>
+        <span class="modal-url" id="delete-dialog-url" dir="ltr"></span>
+        <input class="modal-input" id="delete-dialog-input" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr">
+      </label>
+      <p class="modal-error" id="delete-dialog-error" role="alert" hidden></p>
+      <div class="modal-actions">
+        <button type="button" class="btn" id="delete-dialog-cancel">{{common.cancel}}</button>
+        <button type="submit" class="btn btn-danger-solid" id="delete-dialog-ok" disabled>{{sites.delete}}</button>
+      </div>
+    </form>
+  </dialog>
+
   <script type="application/json" id="boot">{{@boot}}</script>
   <script src="/app.js"></script>
 </body>

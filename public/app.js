@@ -259,6 +259,83 @@
     select.dataset.access = select.value;
   }
 
+  /**
+   * 삭제 확인 팝업. 주소에서 도메인 뒤의 경로를 그대로 입력해야 삭제 버튼이 켜진다.
+   * 삭제까지 팝업에서 하고, 지웠으면(이미 없던 사이트 포함) true.
+   */
+  function confirmDelete(site) {
+    const dialog = $('delete-dialog');
+    const form = $('delete-form');
+    const input = $('delete-dialog-input');
+    const ok = $('delete-dialog-ok');
+    const cancel = $('delete-dialog-cancel');
+    const error = $('delete-dialog-error');
+
+    const [before, after = ''] = t('sites.deleteBody').split('{name}');
+    const bold = element('b', '', site.name);
+    bold.dir = 'ltr';
+    $('delete-dialog-body').replaceChildren(before, bold, after);
+    const url = new URL(site.url || `/${site.name}/`, location.origin);
+    $('delete-dialog-url').replaceChildren(`${url.origin}/`, element('b', '', site.name), '/');
+    input.value = '';
+    input.placeholder = site.name;
+    error.hidden = true;
+    ok.disabled = true;
+    ok.textContent = t('sites.delete');
+    cancel.disabled = false;
+
+    // 앞뒤 공백과 슬래시는 무시한다("/name/"도 받는다).
+    const matches = () => input.value.trim().replace(/^\/+|\/+$/g, '') === site.name;
+    let busy = false;
+    let deleted = false;
+
+    return new Promise((resolve) => {
+      const onInput = () => { ok.disabled = busy || !matches(); };
+      const onCancel = (event) => { if (busy) event.preventDefault(); };
+      const close = () => dialog.close();
+      const onSubmit = async (event) => {
+        event.preventDefault();
+        if (busy || !matches()) return;
+        busy = true;
+        ok.disabled = true;
+        cancel.disabled = true;
+        input.readOnly = true;
+        ok.textContent = t('sites.deleting');
+        error.hidden = true;
+        try {
+          await api('DELETE', `/api/sites/${site.name}`, { token: site.token });
+          deleted = true;
+        } catch (failure) {
+          // 이미 없거나 이 브라우저에 권한이 없는 사이트는 목록에서만 지운다.
+          deleted = failure.status === 404 || failure.status === 403;
+          if (!deleted) {
+            error.textContent = failure.message;
+            error.hidden = false;
+          }
+        }
+        busy = false;
+        input.readOnly = false;
+        cancel.disabled = false;
+        ok.textContent = t('sites.delete');
+        if (deleted) close();
+        else onInput();
+      };
+      input.addEventListener('input', onInput);
+      dialog.addEventListener('cancel', onCancel);
+      cancel.addEventListener('click', close);
+      form.addEventListener('submit', onSubmit);
+      dialog.addEventListener('close', () => {
+        input.removeEventListener('input', onInput);
+        dialog.removeEventListener('cancel', onCancel);
+        cancel.removeEventListener('click', close);
+        form.removeEventListener('submit', onSubmit);
+        resolve(deleted);
+      }, { once: true });
+      dialog.showModal();
+      input.focus();
+    });
+  }
+
   /** 공개 범위 확인 팝업. 바꾸기로 하면 true. */
   function confirmAccessChange(name, from, to) {
     const dialog = $('access-dialog');
@@ -527,33 +604,11 @@
       dropzone.scrollIntoView({ behavior: 'smooth', block: 'center' });
     });
 
-    // 한 번 더 눌러야 지워진다.
+    // 팝업에서 주소의 경로(사이트 이름)를 직접 입력해야 지워진다.
     const remove = element('button', 'btn btn-small', t('sites.delete'));
     remove.type = 'button';
-    let armed = null;
     remove.addEventListener('click', async () => {
-      if (!armed) {
-        remove.textContent = t('sites.confirmDelete');
-        remove.classList.add('btn-danger');
-        armed = setTimeout(() => {
-          armed = null;
-          remove.textContent = t('sites.delete');
-          remove.classList.remove('btn-danger');
-        }, 3000);
-        return;
-      }
-      clearTimeout(armed);
-      remove.disabled = true;
-      try {
-        await api('DELETE', `/api/sites/${site.name}`, { token: site.token });
-      } catch (error) {
-        if (error.status !== 404 && error.status !== 403) {
-          armed = null;
-          remove.disabled = false;
-          remove.textContent = t('sites.deleteFailed');
-          return;
-        }
-      }
+      if (!(await confirmDelete(site))) return;
       forgetSite(site.name);
       if (target?.name === site.name) {
         target = null;

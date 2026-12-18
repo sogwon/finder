@@ -132,6 +132,15 @@ body {
 .modal-body, .modal-note { margin: 0; color: var(--muted); font-size: 14.5px; }
 .modal-change { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 16px 0 10px; }
 .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 22px; }
+.modal-field { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
+.modal-url { padding: 8px 12px; border-radius: 10px; background: var(--bg); color: var(--muted); font: 14px var(--mono); overflow-wrap: anywhere; }
+.modal-url b { color: var(--ink); font-weight: 700; }
+.modal-input { min-height: 40px; padding: 0 12px; background: var(--surface); color: var(--ink); border: 1.5px solid var(--line);
+  border-radius: 10px; font: 15px var(--mono); }
+.modal-input:focus { outline: none; border-color: var(--danger); }
+.modal-error { margin: 12px 0 0; color: var(--danger); font-size: 14px; }
+.btn.btn-danger-solid { background: var(--danger); border-color: var(--danger); color: #fff; }
+.btn.btn-danger-solid:hover { border-color: var(--danger); filter: brightness(1.08); }
 /* 드롭 박스 아래 한 줄: 왼쪽에 안내 문구, 오른쪽에 공개 범위(새 사이트를 고르는 대기 화면에서만). */
 .deploy-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 16px; margin-top: 12px; }
 .deploy-meta:has(.access-pick:not([hidden])) { justify-content: space-between; }
