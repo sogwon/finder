@@ -446,7 +446,9 @@ function createApp(config, { docker = null } = {}) {
     const send = async ({ file, stat }, status = 200) => {
       if (!isMarkdown(file)) return sendFile(req, res, file, stat, { status, headers });
       const mdHeaders = { ...headers, Vary: 'Sec-Fetch-Dest, Accept' };
-      if (wantsRendered(req, query) && await sendMarkdown(req, res, file, stat, { status, headers: mdHeaders })) return;
+      const labels = { rendered: t('page.md.rendered'), source: t('page.md.source'), raw: t('page.md.raw') };
+      const rendered = { status, headers: { ...mdHeaders, Vary: 'Sec-Fetch-Dest, Accept, Accept-Language, Cookie' }, labels, lang };
+      if (wantsRendered(req, query) && await sendMarkdown(req, res, file, stat, rendered)) return;
       return sendFile(req, res, file, stat, { status, headers: mdHeaders });
     };
 

@@ -197,6 +197,19 @@ describe('마크다운 사이트', () => {
     assert.match(page.text, /<span class="hl-k">let<\/span>/);
     assert.doesNotMatch(page.text, /<script>/);
     assert.match(page.headers.vary, /Sec-Fetch-Dest/);
+
+    // 렌더링 · 원본 탭: 원문은 줄마다 나뉘고 이스케이프된다.
+    assert.match(page.text, /<label class="tab" for="view-rendered">/);
+    assert.match(page.text, /<label class="tab" for="view-source">/);
+    assert.match(page.text, /<a class="raw-link" href="\?raw">/);
+    assert.match(page.text, /<span class="line"># Notes<\/span><span class="line"><\/span><span class="line">```js<\/span>/);
+    assert.match(page.text, /<span class="line">&#60;script&#62;alert\(1\)&#60;\/script&#62;<\/span>/);
+    assert.match(page.headers.vary, /Accept-Language/);
+
+    const korean = await request('GET', `/${site.name}/`, { ...browser, 'accept-language': 'ko' });
+    assert.match(korean.text, /<html lang="ko">/);
+    assert.match(korean.text, /for="view-source">원본<\/label>/);
+    assert.notEqual(korean.headers.etag, page.headers.etag);
   });
 
   test('스크립트가 읽어 가거나 ?raw를 붙이면 원문을 준다', async () => {
