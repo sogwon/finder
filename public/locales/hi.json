@@ -57,6 +57,8 @@
   "steps.3.body": "अपडेट करने के लिए कभी भी उसी पते पर नया फ़ोल्डर ड्रॉप करें।",
   "limits.loginRequired": "डिप्लॉय करने के लिए Google साइन-इन ज़रूरी है",
   "limits.domainOnly": "सिर्फ़ उसी डोमेन के खाते देख सकते हैं",
+  "limits.publicView": "कोई भी देख सकता है",
+  "limits.privateOnly": "केवल आप देख सकते हैं",
   "limits.retention": "सुरक्षित रखने की अवधि: {duration}",
   "limits.noExpiry": "बिना किसी समयसीमा के सुरक्षित रहती है",
   "limits.maxSize": "अधिकतम {size}",

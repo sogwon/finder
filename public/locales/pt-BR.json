@@ -57,6 +57,8 @@
   "steps.3.body": "Solte uma nova pasta no mesmo endereço para atualizar o site quando quiser.",
   "limits.loginRequired": "Login com o Google obrigatório para implantar",
   "limits.domainOnly": "Visível apenas para contas do mesmo domínio",
+  "limits.publicView": "Visível para qualquer pessoa",
+  "limits.privateOnly": "Visível só para você",
   "limits.retention": "Mantido por {duration}",
   "limits.noExpiry": "Mantido sem limite de tempo",
   "limits.maxSize": "Até {size}",

@@ -57,6 +57,8 @@
   "steps.3.body": "גוררים תיקייה חדשה לאותה כתובת כדי לעדכן בכל רגע.",
   "limits.loginRequired": "נדרשת כניסה באמצעות Google כדי לפרסם",
   "limits.domainOnly": "לצפייה רק מחשבונות באותו דומיין",
+  "limits.publicView": "גלוי לכולם",
+  "limits.privateOnly": "גלוי רק לך",
   "limits.retention": "תקופת שמירה: {duration}",
   "limits.noExpiry": "נשמר ללא הגבלת זמן",
   "limits.maxSize": "עד {size}",

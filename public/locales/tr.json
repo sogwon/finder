@@ -57,6 +57,8 @@
   "steps.3.body": "Dilediğiniz zaman güncellemek için aynı adrese yeni bir klasör bırakın.",
   "limits.loginRequired": "Yayınlamak için Google ile oturum açmak gerekir",
   "limits.domainOnly": "Yalnızca aynı alan adındaki hesaplar görüntüleyebilir",
+  "limits.publicView": "Herkes görüntüleyebilir",
+  "limits.privateOnly": "Yalnızca siz görüntüleyebilirsiniz",
   "limits.retention": "Saklama süresi: {duration}",
   "limits.noExpiry": "Süre sınırı olmadan saklanır",
   "limits.maxSize": "Boyut sınırı: {size}",

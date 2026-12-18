@@ -57,6 +57,8 @@
   "steps.3.body": "Thả thư mục mới vào cùng địa chỉ để cập nhật bất cứ lúc nào.",
   "limits.loginRequired": "Cần đăng nhập Google để triển khai",
   "limits.domainOnly": "Chỉ tài khoản cùng miền mới xem được",
+  "limits.publicView": "Ai cũng xem được",
+  "limits.privateOnly": "Chỉ bạn xem được",
   "limits.retention": "Lưu giữ trong {duration}",
   "limits.noExpiry": "Lưu giữ không giới hạn thời gian",
   "limits.maxSize": "Tối đa {size}",

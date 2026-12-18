@@ -57,6 +57,8 @@
   "steps.3.body": "أفلِت مجلدًا جديدًا على العنوان نفسه لتحديث الموقع في أي وقت.",
   "limits.loginRequired": "يتطلب النشر تسجيل الدخول باستخدام Google",
   "limits.domainOnly": "العرض متاح لحسابات النطاق نفسه فقط",
+  "limits.publicView": "العرض متاح للجميع",
+  "limits.privateOnly": "العرض متاح لك وحدك",
   "limits.retention": "مدة الحفظ: {duration}",
   "limits.noExpiry": "يُحفظ دون حد زمني",
   "limits.maxSize": "الحد الأقصى: {size}",

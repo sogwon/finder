@@ -57,6 +57,8 @@
   "steps.3.body": "같은 주소에 새 폴더를 놓아 언제든 업데이트합니다.",
   "limits.loginRequired": "Google 로그인 후 배포",
   "limits.domainOnly": "같은 도메인 계정만 열람",
+  "limits.publicView": "누구나 열람",
+  "limits.privateOnly": "나만 열람",
   "limits.retention": "보관 기간: {duration}",
   "limits.noExpiry": "기간 제한 없이 보관",
   "limits.maxSize": "최대 {size}",

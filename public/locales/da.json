@@ -57,6 +57,8 @@
   "steps.3.body": "Slip en ny mappe på samme adresse for at opdatere, når du vil.",
   "limits.loginRequired": "Google-login kræves for at udgive",
   "limits.domainOnly": "Kan kun ses af konti i samme domæne",
+  "limits.publicView": "Kan ses af alle",
+  "limits.privateOnly": "Kan kun ses af dig",
   "limits.retention": "Opbevaringstid: {duration}",
   "limits.noExpiry": "Opbevares uden tidsgrænse",
   "limits.maxSize": "Op til {size}",

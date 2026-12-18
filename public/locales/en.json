@@ -57,6 +57,8 @@
   "steps.3.body": "Drop a new folder onto the same address to update it any time.",
   "limits.loginRequired": "Google sign-in required to deploy",
   "limits.domainOnly": "Viewable only by accounts in the same domain",
+  "limits.publicView": "Viewable by anyone",
+  "limits.privateOnly": "Viewable only by you",
   "limits.retention": "Kept for {duration}",
   "limits.noExpiry": "Kept with no time limit",
   "limits.maxSize": "Up to {size}",

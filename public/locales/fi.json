@@ -57,6 +57,8 @@
   "steps.3.body": "Päivitä milloin tahansa pudottamalla uusi kansio samaan osoitteeseen.",
   "limits.loginRequired": "Julkaiseminen vaatii Google-kirjautumisen",
   "limits.domainOnly": "Näkyy vain saman verkkotunnuksen tileille",
+  "limits.publicView": "Kaikkien nähtävissä",
+  "limits.privateOnly": "Vain sinun nähtävissäsi",
   "limits.retention": "Säilytysaika: {duration}",
   "limits.noExpiry": "Säilytetään ilman aikarajaa",
   "limits.maxSize": "Enintään {size}",

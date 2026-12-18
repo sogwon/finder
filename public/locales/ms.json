@@ -57,6 +57,8 @@
   "steps.3.body": "Lepaskan folder baharu pada alamat yang sama untuk mengemas kininya pada bila-bila masa.",
   "limits.loginRequired": "Log masuk Google diperlukan untuk menerbitkan",
   "limits.domainOnly": "Hanya boleh dilihat oleh akaun dalam domain yang sama",
+  "limits.publicView": "Boleh dilihat oleh sesiapa",
+  "limits.privateOnly": "Hanya boleh dilihat oleh anda",
   "limits.retention": "Disimpan selama {duration}",
   "limits.noExpiry": "Disimpan tanpa had masa",
   "limits.maxSize": "Sehingga {size}",

@@ -57,6 +57,8 @@
   "steps.3.body": "Suelte una carpeta nueva sobre la misma dirección para actualizarlo cuando quiera.",
   "limits.loginRequired": "Para desplegar, inicie sesión con Google",
   "limits.domainOnly": "Visible solo para cuentas del mismo dominio",
+  "limits.publicView": "Visible para cualquiera",
+  "limits.privateOnly": "Visible solo para ti",
   "limits.retention": "Se conserva durante {duration}",
   "limits.noExpiry": "Se conserva sin límite de tiempo",
   "limits.maxSize": "Hasta {size}",

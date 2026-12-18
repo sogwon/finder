@@ -105,12 +105,13 @@
         accept=".zip,.html,.htm,.md,.markdown,application/zip,application/x-zip-compressed,text/html,text/markdown" hidden>
     </section>
 
-    <label class="access-pick" id="access-pick" hidden>
-      <span>{{access.label}}</span>
-      <select class="access-select" id="access-select" autocomplete="off"></select>
-    </label>
-
-    <p class="limits" id="limits"></p>
+    <div class="deploy-meta">
+      <p class="limits" id="limits"></p>
+      <label class="access-pick" id="access-pick" hidden>
+        <span>{{access.label}}</span>
+        <select class="access-select" id="access-select" autocomplete="off"></select>
+      </label>
+    </div>
 
     <section class="sites" id="sites" hidden>
       <div class="sites-head">

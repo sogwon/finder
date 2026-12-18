@@ -57,6 +57,8 @@
   "steps.3.body": "隨時將新資料夾拖放到同一個網址即可更新。",
   "limits.loginRequired": "須登入 Google 才能部署",
   "limits.domainOnly": "僅限相同網域的帳號檢視",
+  "limits.publicView": "任何人皆可檢視",
+  "limits.privateOnly": "僅限自己檢視",
   "limits.retention": "保留期限：{duration}",
   "limits.noExpiry": "無限期保留",
   "limits.maxSize": "最大 {size}",

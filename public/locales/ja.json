@@ -57,6 +57,8 @@
   "steps.3.body": "同じアドレスに新しいフォルダをドロップすれば、いつでも更新できます。",
   "limits.loginRequired": "デプロイには Google ログインが必要",
   "limits.domainOnly": "同じドメインのアカウントのみ閲覧可能",
+  "limits.publicView": "誰でも閲覧可",
+  "limits.privateOnly": "自分だけ閲覧可",
   "limits.retention": "保存期間: {duration}",
   "limits.noExpiry": "無期限で保存",
   "limits.maxSize": "最大 {size}",

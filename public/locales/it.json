@@ -57,6 +57,8 @@
   "steps.3.body": "Trascina una nuova cartella sullo stesso indirizzo per aggiornarlo quando vuoi.",
   "limits.loginRequired": "Per pubblicare serve l’accesso con Google",
   "limits.domainOnly": "Visibile solo agli account dello stesso dominio",
+  "limits.publicView": "Visibile a chiunque",
+  "limits.privateOnly": "Visibile solo a te",
   "limits.retention": "Conservato per {duration}",
   "limits.noExpiry": "Conservato senza limiti di tempo",
   "limits.maxSize": "Fino a {size}",

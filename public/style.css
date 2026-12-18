@@ -96,13 +96,16 @@ body {
 .access-select:hover { border-color: var(--ink); }
 .access-select:disabled { opacity: .5; cursor: default; }
 .access-select option { background: var(--surface); color: var(--ink); }
-/* 드롭 박스 바로 아래. 새 사이트를 고를 때(대기 화면)만 보인다. */
-.access-pick { display: flex; justify-content: center; align-items: center; gap: 8px; margin-top: 16px; color: var(--muted); font-size: 14px; }
-.dropzone:not([data-state="idle"]) + .access-pick { display: none; }
+/* 드롭 박스 아래 한 줄: 왼쪽에 안내 문구, 오른쪽에 공개 범위(새 사이트를 고르는 대기 화면에서만). */
+.deploy-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 16px; margin-top: 12px; }
+.deploy-meta:has(.access-pick:not([hidden])) { justify-content: space-between; }
+.deploy-meta:has(.access-pick:not([hidden])) .limits { text-align: start; }
+.access-pick { display: inline-flex; align-items: center; gap: 8px; margin-inline-start: auto; color: var(--muted); font-size: 14px; white-space: nowrap; }
+.dropzone:not([data-state="idle"]) + .deploy-meta .access-pick { display: none; }
 .account { min-width: 0; }
 .account-user { display: flex; align-items: center; gap: 4px; min-width: 0; color: var(--muted); font-size: 14px; }
 .account-email { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.limits { margin: 12px 0 0; color: var(--muted); font-size: 13px; text-align: center; }
+.limits { margin: 0; color: var(--muted); font-size: 13px; text-align: center; }
 
 .hero { padding: 40px 0 32px; }
 .hero h1 {
@@ -120,8 +123,8 @@ body {
 .dropzone {
   display: grid;
   place-items: center;
-  min-height: 340px;
-  padding: 40px 24px;
+  min-height: 240px;
+  padding: 28px 24px;
   background: var(--surface);
   border: 2px dashed var(--line);
   border-radius: 24px;
@@ -143,7 +146,7 @@ body.dragging .dz-icon { color: var(--accent); }
 .dropzone[data-state="done"] .view-done,
 .dropzone[data-state="error"] .view-error { display: flex; }
 
-.dz-icon { color: var(--muted); margin-bottom: 16px; transition: color .15s; }
+.dz-icon { color: var(--muted); margin-bottom: 10px; transition: color .15s; }
 .dz-icon.ok { color: var(--ok); }
 .dz-icon.bad { color: var(--danger); }
 .dz-title { margin: 0; font-size: 21px; font-weight: 700; letter-spacing: -0.02em; }
@@ -153,7 +156,7 @@ body.dragging .dz-icon { color: var(--accent); }
   padding: 10px 12px; border-radius: 8px; background: rgba(127, 127, 127, 0.1);
   font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; text-align: left; white-space: pre-wrap; overflow-wrap: anywhere;
 }
-.actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 24px; }
+.actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 18px; }
 
 .target {
   display: inline-flex;

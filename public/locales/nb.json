@@ -57,6 +57,8 @@
   "steps.3.body": "Slipp en ny mappe på samme adresse for å oppdatere når du vil.",
   "limits.loginRequired": "Google-innlogging kreves for å publisere",
   "limits.domainOnly": "Kan bare vises av kontoer i samme domene",
+  "limits.publicView": "Synlig for alle",
+  "limits.privateOnly": "Bare synlig for deg",
   "limits.retention": "Lagringstid: {duration}",
   "limits.noExpiry": "Lagres uten tidsbegrensning",
   "limits.maxSize": "Opptil {size}",

@@ -57,6 +57,8 @@
   "steps.3.body": "วางโฟลเดอร์ใหม่ลงบนที่อยู่เดิมเพื่ออัปเดตได้ทุกเมื่อ",
   "limits.loginRequired": "ต้องเข้าสู่ระบบด้วย Google เพื่อเผยแพร่",
   "limits.domainOnly": "ดูได้เฉพาะบัญชีในโดเมนเดียวกัน",
+  "limits.publicView": "ทุกคนดูได้",
+  "limits.privateOnly": "ดูได้เฉพาะคุณ",
   "limits.retention": "เก็บไว้ {duration}",
   "limits.noExpiry": "เก็บไว้โดยไม่จำกัดเวลา",
   "limits.maxSize": "สูงสุด {size}",

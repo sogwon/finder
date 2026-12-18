@@ -57,6 +57,8 @@
   "steps.3.body": "随时将新文件夹拖放到同一地址即可更新。",
   "limits.loginRequired": "需登录 Google 才能部署",
   "limits.domainOnly": "仅同一域名下的账号可查看",
+  "limits.publicView": "任何人可查看",
+  "limits.privateOnly": "仅自己可查看",
   "limits.retention": "保留期限：{duration}",
   "limits.noExpiry": "无限期保留",
   "limits.maxSize": "最大 {size}",

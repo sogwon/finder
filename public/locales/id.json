@@ -57,6 +57,8 @@
   "steps.3.body": "Letakkan folder baru ke alamat yang sama untuk memperbaruinya kapan saja.",
   "limits.loginRequired": "Perlu masuk dengan Google untuk men-deploy",
   "limits.domainOnly": "Hanya dapat dilihat oleh akun di domain yang sama",
+  "limits.publicView": "Dapat dilihat siapa saja",
+  "limits.privateOnly": "Hanya dapat dilihat oleh Anda",
   "limits.retention": "Disimpan selama {duration}",
   "limits.noExpiry": "Disimpan tanpa batas waktu",
   "limits.maxSize": "Maksimal {size}",

@@ -57,6 +57,8 @@
   "steps.3.body": "Перетащите новую папку на тот же адрес, чтобы обновить сайт в любой момент.",
   "limits.loginRequired": "Для публикации нужен вход через Google",
   "limits.domainOnly": "Просмотр только для аккаунтов того же домена",
+  "limits.publicView": "Доступно для просмотра всем",
+  "limits.privateOnly": "Доступно для просмотра только вам",
   "limits.retention": "Срок хранения: {duration}",
   "limits.noExpiry": "Хранение без ограничения срока",
   "limits.maxSize": "Макс. размер: {size}",

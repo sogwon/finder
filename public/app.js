@@ -207,6 +207,7 @@
     $('idle-login').hidden = !locked;
     // 공개 범위는 계정에 등록되는 새 사이트를 만들 때만 고른다(업데이트는 원래 범위를 유지한다).
     accessPick.hidden = !canChooseAccess() || Boolean(target);
+    renderLimits();
     setState('idle');
     renderSites();
   }
@@ -272,6 +273,20 @@
     const fresh = accessSelectFor(config.accessOptions.includes(previous) ? previous : fallback);
     accessSelect.replaceChildren(...fresh.children);
   }
+
+  /** 드롭 박스 아래 안내. 열람 범위는 공개 범위를 고를 수 있으면 고른 값을 따른다. */
+  function renderLimits() {
+    if (!config.loaded) return; // 서버 설정을 받기 전에는 비워 둔다
+    const access = accessPick.hidden ? (config.siteAccess === 'domain' ? 'domain' : null) : accessSelect.value;
+    const viewers = { public: 'limits.publicView', domain: 'limits.domainOnly', private: 'limits.privateOnly' }[access];
+    $('limits').textContent = [
+      login.required ? t('limits.loginRequired') : null,
+      viewers ? t(viewers) : null,
+      formatRetention(config.ttlHours),
+      t('limits.maxSize', { size: formatBytes(config.maxBytes) }),
+    ].filter(Boolean).join(' · ');
+  }
+  accessSelect.addEventListener('change', renderLimits);
 
   // -------------------------------------------------------------- 배포
 
@@ -689,18 +704,13 @@
     api('GET', '/api/config'),
     api('GET', '/api/me').catch(() => ({ user: null })),
   ]).then(([loaded, me]) => {
-    config = loaded;
+    config = { ...loaded, loaded: true };
     login = { available: Boolean(loaded.googleLogin), required: Boolean(loaded.loginRequired) };
     user = me.user;
-    $('limits').textContent = [
-      login.required ? t('limits.loginRequired') : null,
-      config.siteAccess === 'domain' ? t('limits.domainOnly') : null,
-      formatRetention(config.ttlHours),
-      t('limits.maxSize', { size: formatBytes(config.maxBytes) }),
-    ].filter(Boolean).join(' · ');
     config.accessOptions = Array.isArray(loaded.accessOptions) ? loaded.accessOptions : ['public'];
     renderAccessPick();
     renderAccount();
     if (dropzone.dataset.state === 'idle') showIdle();
+    else renderLimits();
   }).catch(() => {}).then(refreshSites);
 })();

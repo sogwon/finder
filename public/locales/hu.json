@@ -57,6 +57,8 @@
   "steps.3.body": "Bármikor frissítheti: húzzon egy új mappát ugyanarra a címre.",
   "limits.loginRequired": "A közzétételhez Google-bejelentkezés szükséges",
   "limits.domainOnly": "Csak az azonos domain fiókjai tekinthetik meg",
+  "limits.publicView": "Bárki megtekintheti",
+  "limits.privateOnly": "Csak Ön tekintheti meg",
   "limits.retention": "Megőrzési idő: {duration}",
   "limits.noExpiry": "Megőrzés időkorlát nélkül",
   "limits.maxSize": "Max. méret: {size}",

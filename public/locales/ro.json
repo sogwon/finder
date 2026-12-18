@@ -57,6 +57,8 @@
   "steps.3.body": "Trageți un folder nou peste aceeași adresă pentru a actualiza site-ul oricând.",
   "limits.loginRequired": "Publicarea necesită conectare cu Google",
   "limits.domainOnly": "Vizibil doar pentru conturile din același domeniu",
+  "limits.publicView": "Vizibil pentru oricine",
+  "limits.privateOnly": "Vizibil doar pentru tine",
   "limits.retention": "Durată de păstrare: {duration}",
   "limits.noExpiry": "Păstrat fără limită de timp",
   "limits.maxSize": "Până la {size}",

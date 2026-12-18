@@ -57,6 +57,8 @@
   "steps.3.body": "Σύρετε έναν νέο φάκελο στην ίδια διεύθυνση για να τον ενημερώσετε όποτε θέλετε.",
   "limits.loginRequired": "Για δημοσίευση απαιτείται σύνδεση με Google",
   "limits.domainOnly": "Ορατό μόνο σε λογαριασμούς του ίδιου τομέα",
+  "limits.publicView": "Ορατό σε όλους",
+  "limits.privateOnly": "Ορατό μόνο σε εσάς",
   "limits.retention": "Διάρκεια διατήρησης: {duration}",
   "limits.noExpiry": "Διατήρηση χωρίς χρονικό όριο",
   "limits.maxSize": "Μέγ. μέγεθος: {size}",

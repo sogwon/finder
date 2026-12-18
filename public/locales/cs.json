@@ -57,6 +57,8 @@
   "steps.3.body": "Web kdykoli aktualizujete přetažením nové složky na stejnou adresu.",
   "limits.loginRequired": "K publikování je nutné přihlášení přes Google",
   "limits.domainOnly": "Zobrazení jen pro účty ze stejné domény",
+  "limits.publicView": "Zobrazení pro kohokoli",
+  "limits.privateOnly": "Zobrazení jen pro vás",
   "limits.retention": "Doba uchování: {duration}",
   "limits.noExpiry": "Uchování bez časového omezení",
   "limits.maxSize": "Max. velikost: {size}",

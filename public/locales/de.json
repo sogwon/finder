@@ -57,6 +57,8 @@
   "steps.3.body": "Legen Sie jederzeit einen neuen Ordner auf derselben Adresse ab, um die Website zu aktualisieren.",
   "limits.loginRequired": "Bereitstellen nur mit Google-Anmeldung",
   "limits.domainOnly": "Nur für Konten derselben Domain sichtbar",
+  "limits.publicView": "Für alle sichtbar",
+  "limits.privateOnly": "Nur für Sie sichtbar",
   "limits.retention": "Aufbewahrung: {duration}",
   "limits.noExpiry": "Unbegrenzte Aufbewahrung",
   "limits.maxSize": "Bis zu {size}",
