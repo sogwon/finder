@@ -13,10 +13,15 @@
   "drop.title": "วางโฟลเดอร์ของคุณที่นี่",
   "drop.titleUpdate": "วางโฟลเดอร์เวอร์ชันใหม่",
   "drop.titleLocked": "เข้าสู่ระบบเพื่อเผยแพร่",
-  "drop.sub": "โฟลเดอร์หรือไฟล์ ZIP ที่มีไฟล์ HTML ของคุณ",
+  "drop.sub": "โฟลเดอร์ ไฟล์ ZIP หรือไฟล์ HTML และ Markdown (.md)",
   "drop.subLocked": "เข้าสู่ระบบด้วยบัญชี Google แล้ววางโฟลเดอร์หรือไฟล์ ZIP",
   "drop.pickFolder": "เลือกโฟลเดอร์",
-  "drop.pickZip": "เลือกไฟล์ ZIP",
+  "drop.pickFile": "เลือกไฟล์",
+  "access.label": "การมองเห็น",
+  "access.public": "สาธารณะ",
+  "access.domain": "เฉพาะโดเมน",
+  "access.private": "ส่วนตัว",
+  "access.failedTitle": "เปลี่ยนการมองเห็นไม่สำเร็จ",
   "update.banner": "กำลังอัปเดต {name}",
   "upload.checking": "กำลังตรวจสอบไฟล์…",
   "upload.uploading": "กำลังอัปโหลด…",
@@ -118,5 +123,8 @@
   "err.appNeedsLogin": "โปรดเข้าสู่ระบบก่อนติดตั้งใช้งานแอป",
   "err.appsUnavailable": "ขณะนี้เซิร์ฟเวอร์นี้ไม่สามารถใช้สภาพแวดล้อมการรันแอป (Docker) ได้",
   "err.appDown": "แอปไม่ตอบสนอง โปรดลองอีกครั้งในอีกสักครู่",
-  "err.notApp": "ไซต์นี้ไม่ใช่แอป"
+  "err.notApp": "ไซต์นี้ไม่ใช่แอป",
+  "err.badAccess": "ไม่รู้จักการมองเห็นนี้ ใช้ public, domain หรือ private",
+  "err.accessNeedsAccount": "เฉพาะโดเมนและส่วนตัวใช้ได้เฉพาะเว็บไซต์ที่ลงทะเบียนกับบัญชี Google เท่านั้น",
+  "err.accessPublicOff": "เซิร์ฟเวอร์นี้ไม่อนุญาตเว็บไซต์สาธารณะ"
 }

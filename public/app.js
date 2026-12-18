@@ -12,13 +12,15 @@
   const bar = $('bar');
   const barFill = $('bar-fill');
   const inputFolder = $('input-folder');
-  const inputZip = $('input-zip');
+  const inputFile = $('input-file');
+  const accessPick = $('access-pick');
+  const accessSelect = $('access-select');
 
   // 서버가 페이지에 넣어 준 값: 고른 언어, 그 언어의 문구, 로그인한 사람의 페이지 토큰.
   const BOOT = JSON.parse($('boot').textContent);
   const LANG = BOOT.lang;
 
-  let config = { maxBytes: Infinity, maxFiles: Infinity, ttlHours: 0 };
+  let config = { maxBytes: Infinity, maxFiles: Infinity, ttlHours: 0, accessOptions: ['public'] };
   let target = null; // 업데이트할 사이트 { name, token, ... }
   let job = null; // 진행 중인 배포 { xhrs, cancelled }
   let user = null; // 로그인한 사용자 { email, name }
@@ -203,6 +205,8 @@
     $('idle-sub').textContent = t(locked ? 'drop.subLocked' : 'drop.sub');
     $('idle-actions').hidden = locked;
     $('idle-login').hidden = !locked;
+    // 공개 범위는 계정에 등록되는 새 사이트를 만들 때만 고른다(업데이트는 원래 범위를 유지한다).
+    accessPick.hidden = !canChooseAccess() || Boolean(target);
     setState('idle');
     renderSites();
   }
@@ -240,6 +244,35 @@
     setState('done');
   }
 
+  // ---------------------------------------------------------- 공개 범위
+
+  const ACCESS_LEVELS = ['public', 'domain', 'private'];
+
+  /** 로그인한 계정의 사이트만 도메인 제한·비공개로 둘 수 있다. */
+  const canChooseAccess = () => Boolean(user) && config.accessOptions.length > 1;
+
+  function accessSelectFor(current) {
+    const select = element('select', 'access-select');
+    select.setAttribute('aria-label', t('access.label'));
+    select.autocomplete = 'off';
+    for (const level of ACCESS_LEVELS) {
+      if (!config.accessOptions.includes(level) && level !== current) continue;
+      const option = element('option', '', t(`access.${level}`));
+      option.value = level;
+      option.selected = level === current;
+      option.disabled = !config.accessOptions.includes(level);
+      select.append(option);
+    }
+    return select;
+  }
+
+  function renderAccessPick() {
+    const previous = accessSelect.value;
+    const fallback = config.siteAccess === 'domain' ? 'domain' : 'public';
+    const fresh = accessSelectFor(config.accessOptions.includes(previous) ? previous : fallback);
+    accessSelect.replaceChildren(...fresh.children);
+  }
+
   // -------------------------------------------------------------- 배포
 
   async function deploy(collect) {
@@ -271,7 +304,7 @@
       }
 
       const created = await api('POST', '/api/deploys', {
-        json: updating ? { site: updating.name } : {},
+        json: updating ? { site: updating.name } : canChooseAccess() ? { access: accessSelect.value } : {},
         token: updating?.token,
       });
       deployId = created.id;
@@ -483,6 +516,28 @@
       renderSites();
     });
 
+    // 계정에 등록된 사이트는 여기서 공개 범위를 바꿀 수 있다.
+    if (user && site.claimed && config.accessOptions.length > 1) {
+      const select = accessSelectFor(site.access || 'public');
+      select.classList.add('site-access');
+      select.disabled = Boolean(job);
+      select.addEventListener('change', async () => {
+        const wanted = select.value;
+        const before = site.access || 'public';
+        select.disabled = true;
+        try {
+          const info = await api('PATCH', `/api/sites/${site.name}`, { json: { access: wanted } });
+          Object.assign(site, info);
+          accountSites = accountSites.map((other) => (other.name === info.name ? { ...other, ...info } : other));
+        } catch (error) {
+          select.value = before;
+          showError(error.message, t('access.failedTitle'));
+        } finally {
+          select.disabled = Boolean(job);
+        }
+      });
+      actions.append(select);
+    }
     actions.append(copy, update, remove);
     row.append(main, actions);
     return row;
@@ -577,8 +632,8 @@
   });
 
   $('pick-folder').addEventListener('click', () => inputFolder.click());
-  $('pick-zip').addEventListener('click', () => inputZip.click());
-  for (const input of [inputFolder, inputZip]) {
+  $('pick-file').addEventListener('click', () => inputFile.click());
+  for (const input of [inputFolder, inputFile]) {
     input.addEventListener('change', () => {
       const files = filesFromInput(input);
       input.value = '';
@@ -643,6 +698,8 @@
       formatRetention(config.ttlHours),
       t('limits.maxSize', { size: formatBytes(config.maxBytes) }),
     ].filter(Boolean).join(' · ');
+    config.accessOptions = Array.isArray(loaded.accessOptions) ? loaded.accessOptions : ['public'];
+    renderAccessPick();
     renderAccount();
     if (dropzone.dataset.state === 'idle') showIdle();
   }).catch(() => {}).then(refreshSites);

@@ -562,3 +562,151 @@ describe('로그인을 설정하지 않은 서버', () => {
     }
   });
 });
+
+describe('게시물별 공개 범위', () => {
+  let alice;
+  let bob;
+  let outsider;
+
+  const view = (siteName, url, cookie) => request('GET', url, { site: siteName, cookie, page: false });
+
+  /** 공개 범위를 정해서 배포한다. */
+  async function deployWith(access, files, cookie) {
+    const created = await request('POST', '/api/deploys', {
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(access === undefined ? {} : { access }),
+      cookie,
+    });
+    if (created.status !== 201) return created;
+    for (const [filePath, content] of Object.entries(files)) {
+      await request('PUT', `/api/deploys/${created.json.id}/files?path=${encodeURIComponent(filePath)}`, { body: content });
+    }
+    return request('POST', `/api/deploys/${created.json.id}/publish`);
+  }
+
+  const setAccess = (name, access, { cookie, token } = {}) => request('PATCH', `/api/sites/${name}`, {
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ access }),
+    cookie,
+    token,
+  });
+
+  before(async () => {
+    alice = (await login('alice')).cookie;
+    bob = (await login('bob')).cookie;
+    outsider = (await login('outsider')).cookie;
+  });
+
+  test('서버가 고를 수 있는 공개 범위를 알려 준다', async () => {
+    assert.deepEqual((await request('GET', '/api/config')).json.accessOptions, ['public', 'domain', 'private']);
+  });
+
+  test('비공개 사이트는 올린 사람만 볼 수 있다', async () => {
+    const site = (await deployWith('private', { 'index.html': 'secret' }, alice)).json;
+    assert.equal(site.access, 'private');
+    assert.equal((await view(site.name, '/', alice)).text, 'secret');
+
+    const denied = await view(site.name, '/', bob); // 같은 도메인이어도 안 된다
+    assert.equal(denied.status, 403);
+    assert.match(denied.text, /올린 사람만/);
+    assert.doesNotMatch(denied.text, /secret/);
+
+    const anonymous = await view(site.name, '/');
+    assert.equal(anonymous.status, 302);
+    assert.match(anonymous.headers.location, /^https:\/\/accounts\.google\.test\//);
+  });
+
+  test('도메인 제한 사이트는 같은 도메인 계정만 볼 수 있다', async () => {
+    const site = (await deployWith('domain', { 'index.html': 'team' }, alice)).json;
+    assert.equal(site.access, 'domain');
+    const page = await view(site.name, '/', bob);
+    assert.equal(page.text, 'team');
+    assert.match(page.headers['cache-control'], /^private/);
+    const denied = await view(site.name, '/', outsider);
+    assert.equal(denied.status, 403);
+    assert.match(denied.text, /example\.com 계정만/);
+    assert.equal((await view(site.name, '/')).status, 302);
+  });
+
+  test('정하지 않으면 전체 공개이고, 누구나 볼 수 있다', async () => {
+    const site = (await deployWith(undefined, { 'index.html': 'open' }, alice)).json;
+    assert.equal(site.access, 'public');
+    const page = await view(site.name, '/');
+    assert.equal(page.text, 'open');
+    assert.match(page.headers['cache-control'], /^public/);
+  });
+
+  test('올린 사람은 공개 범위를 바꿀 수 있고, 업데이트해도 범위는 그대로다', async () => {
+    const created = (await deployWith('public', { 'index.html': 'v1' }, alice)).json;
+    const changed = await setAccess(created.name, 'private', { cookie: alice });
+    assert.equal(changed.status, 200, changed.text);
+    assert.equal(changed.json.access, 'private');
+    assert.equal((await view(created.name, '/', bob)).status, 403);
+    const listed = (await request('GET', '/api/sites', { cookie: alice })).json.sites;
+    assert.equal(listed.find((site) => site.name === created.name).access, 'private');
+
+    // 새 버전을 올려도 비공개가 유지된다.
+    const update = await request('POST', '/api/deploys', {
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ site: created.name, access: 'public' }),
+      cookie: alice,
+    });
+    await request('PUT', `/api/deploys/${update.json.id}/files?path=index.html`, { body: 'v2' });
+    assert.equal((await request('POST', `/api/deploys/${update.json.id}/publish`)).json.access, 'private');
+    assert.equal((await view(created.name, '/', alice)).text, 'v2');
+    assert.equal((await view(created.name, '/', bob)).status, 403);
+
+    assert.equal((await setAccess(created.name, 'public', { cookie: alice })).json.access, 'public');
+    assert.equal((await view(created.name, '/')).text, 'v2');
+  });
+
+  test('다른 사람이나 사이트 스크립트는 공개 범위를 바꿀 수 없다', async () => {
+    const site = (await deployWith('private', { 'index.html': 'x' }, alice)).json;
+    assert.equal((await setAccess(site.name, 'public', { cookie: bob })).status, 403);
+    // 페이지 토큰 없이 쿠키만 실린 요청(업로드된 사이트의 스크립트)은 로그인으로 보지 않는다.
+    const sneaky = await request('PATCH', `/api/sites/${site.name}`, {
+      headers: { 'content-type': 'application/json' }, body: '{"access":"public"}', cookie: alice, page: false,
+    });
+    assert.equal(sneaky.status, 401);
+    assert.equal((await view(site.name, '/')).status, 302);
+  });
+
+  test('잘못된 값이나 계정 없는 사이트의 제한은 거부한다', async () => {
+    const bad = await deployWith('secret', { 'index.html': 'x' }, alice);
+    assert.equal(bad.status, 400);
+    assert.equal(bad.json.code, 'err.badAccess');
+
+    const anonymous = await deployWith('private', { 'index.html': 'x' });
+    assert.equal(anonymous.status, 400);
+    assert.equal(anonymous.json.code, 'err.accessNeedsAccount');
+
+    // 로그인 없이 만든 사이트는 토큰이 있어도 제한할 수 없다(누구 기준인지 정할 계정이 없다).
+    const site = (await deployWith(undefined, { 'index.html': 'x' })).json;
+    const res = await setAccess(site.name, 'domain', { token: site.token });
+    assert.equal(res.status, 400);
+    assert.equal(res.json.code, 'err.accessNeedsAccount');
+    assert.equal((await setAccess(site.name, 'nope', { token: site.token })).json.code, 'err.badAccess');
+  });
+
+  test('SITE_ACCESS=domain 서버에서는 전체 공개를 고를 수 없다', async () => {
+    const wasPublic = (await deployWith('public', { 'index.html': 'was public' }, alice)).json;
+    const mine = (await deployWith('private', { 'index.html': 'mine' }, alice)).json;
+    config.siteAccess = 'domain';
+    try {
+      assert.deepEqual((await request('GET', '/api/config')).json.accessOptions, ['domain', 'private']);
+      const refused = await deployWith('public', { 'index.html': 'x' }, alice);
+      assert.equal(refused.status, 400);
+      assert.equal(refused.json.code, 'err.accessPublicOff');
+      assert.equal((await setAccess(mine.name, 'public', { cookie: alice })).json.code, 'err.accessPublicOff');
+
+      // 전체 공개로 만들어 둔 사이트도 이 모드에서는 도메인 제한으로 동작한다.
+      assert.equal((await view(wasPublic.name, '/')).status, 302);
+      assert.equal((await view(wasPublic.name, '/', bob)).text, 'was public');
+      // 비공개는 이 모드에서도 올린 사람만 볼 수 있다.
+      assert.equal((await view(mine.name, '/', bob)).status, 403);
+      assert.equal((await view(mine.name, '/', alice)).text, 'mine');
+    } finally {
+      config.siteAccess = 'public';
+    }
+  });
+});

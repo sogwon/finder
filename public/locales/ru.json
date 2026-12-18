@@ -13,10 +13,15 @@
   "drop.title": "Перетащите папку сюда",
   "drop.titleUpdate": "Перетащите папку с новой версией",
   "drop.titleLocked": "Войдите, чтобы опубликовать сайт",
-  "drop.sub": "Папка или ZIP-файл с HTML-файлами",
+  "drop.sub": "Папка, ZIP-файл или файлы HTML и Markdown (.md)",
   "drop.subLocked": "Войдите через аккаунт Google, затем перетащите папку или ZIP-файл",
   "drop.pickFolder": "Выбрать папку",
-  "drop.pickZip": "Выбрать ZIP-файл",
+  "drop.pickFile": "Выбрать файлы",
+  "access.label": "Доступ",
+  "access.public": "Всем",
+  "access.domain": "Только домен",
+  "access.private": "Только я",
+  "access.failedTitle": "Не удалось изменить доступ",
   "update.banner": "Обновление: {name}",
   "upload.checking": "Проверка файлов…",
   "upload.uploading": "Загрузка…",
@@ -118,5 +123,8 @@
   "err.appNeedsLogin": "Войдите, прежде чем развёртывать приложение.",
   "err.appsUnavailable": "Среда выполнения приложений (Docker) сейчас недоступна на этом сервере.",
   "err.appDown": "Приложение не отвечает. Повторите попытку чуть позже.",
-  "err.notApp": "Этот сайт не является приложением."
+  "err.notApp": "Этот сайт не является приложением.",
+  "err.badAccess": "Неизвестный уровень доступа. Используйте public, domain или private.",
+  "err.accessNeedsAccount": "Режимы «Только домен» и «Только я» доступны только для сайтов, привязанных к аккаунту Google.",
+  "err.accessPublicOff": "На этом сервере нельзя открыть сайт для всех."
 }

@@ -13,10 +13,15 @@
   "drop.title": "Upuść folder tutaj",
   "drop.titleUpdate": "Upuść folder z nową wersją",
   "drop.titleLocked": "Zaloguj się, aby opublikować witrynę",
-  "drop.sub": "Folder lub plik ZIP z plikami HTML",
+  "drop.sub": "Folder, plik ZIP lub pliki HTML i Markdown (.md)",
   "drop.subLocked": "Zaloguj się kontem Google, a potem upuść folder lub plik ZIP",
   "drop.pickFolder": "Wybierz folder",
-  "drop.pickZip": "Wybierz plik ZIP",
+  "drop.pickFile": "Wybierz pliki",
+  "access.label": "Widoczność",
+  "access.public": "Publiczna",
+  "access.domain": "Tylko domena",
+  "access.private": "Prywatna",
+  "access.failedTitle": "Nie udało się zmienić widoczności",
   "update.banner": "Aktualizacja: {name}",
   "upload.checking": "Sprawdzanie plików…",
   "upload.uploading": "Przesyłanie…",
@@ -118,5 +123,8 @@
   "err.appNeedsLogin": "Zaloguj się przed wdrożeniem aplikacji.",
   "err.appsUnavailable": "Środowisko uruchomieniowe aplikacji (Docker) jest obecnie niedostępne na tym serwerze.",
   "err.appDown": "Aplikacja nie odpowiada. Spróbuj ponownie za chwilę.",
-  "err.notApp": "Ta witryna nie jest aplikacją."
+  "err.notApp": "Ta witryna nie jest aplikacją.",
+  "err.badAccess": "Nieznana widoczność. Użyj public, domain lub private.",
+  "err.accessNeedsAccount": "Widoczność „Tylko domena” i „Prywatna” jest dostępna tylko dla witryn przypisanych do konta Google.",
+  "err.accessPublicOff": "Ten serwer nie pozwala na witryny publiczne."
 }

@@ -27,7 +27,7 @@ Fly.io, Render, Railway처럼 앱마다 `https://앱이름.플랫폼도메인` �
   | `TRUST_PROXY` | `1` |
   | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Google OAuth 클라이언트 |
   | `GOOGLE_ALLOWED_DOMAINS` | 로그인(=배포)을 허용할 조직 도메인. 예: `example.com` |
-  | `SITE_ACCESS` | `domain` (올린 계정과 같은 도메인만 열람) 또는 `public` |
+  | `SITE_ACCESS` | `domain`(전체 공개를 막고 기본은 도메인 제한) 또는 `public`(사이트마다 전체 공개·도메인 제한·비공개 선택) |
 
 - 컨테이너는 **3000번 포트**로 받습니다.
 - 인스턴스는 **1개**로 고정합니다(디스크를 공유하지 않으므로 여러 개로 늘리면 안 됩니다).

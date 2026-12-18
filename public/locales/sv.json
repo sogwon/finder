@@ -13,10 +13,15 @@
   "drop.title": "Släpp mappen här",
   "drop.titleUpdate": "Släpp mappen med den nya versionen",
   "drop.titleLocked": "Logga in för att publicera",
-  "drop.sub": "En mapp eller ZIP-fil med dina HTML-filer",
+  "drop.sub": "En mapp, en ZIP-fil eller HTML- och Markdown-filer (.md)",
   "drop.subLocked": "Logga in med ditt Google-konto och släpp sedan en mapp eller ZIP-fil",
   "drop.pickFolder": "Välj mapp",
-  "drop.pickZip": "Välj ZIP-fil",
+  "drop.pickFile": "Välj filer",
+  "access.label": "Synlighet",
+  "access.public": "Offentlig",
+  "access.domain": "Endast domänen",
+  "access.private": "Privat",
+  "access.failedTitle": "Det gick inte att ändra synligheten",
   "update.banner": "Uppdaterar {name}",
   "upload.checking": "Kontrollerar filer…",
   "upload.uploading": "Laddar upp…",
@@ -118,5 +123,8 @@
   "err.appNeedsLogin": "Logga in innan du distribuerar en app.",
   "err.appsUnavailable": "Appens körmiljö (Docker) är inte tillgänglig på den här servern just nu.",
   "err.appDown": "Appen svarar inte. Försök igen om en stund.",
-  "err.notApp": "Den här webbplatsen är ingen app."
+  "err.notApp": "Den här webbplatsen är ingen app.",
+  "err.badAccess": "Okänd synlighet. Använd public, domain eller private.",
+  "err.accessNeedsAccount": "Synligheten ”Endast domänen” och ”Privat” är bara tillgänglig för webbplatser som är kopplade till ett Google-konto.",
+  "err.accessPublicOff": "Offentliga webbplatser är inte tillåtna på den här servern."
 }

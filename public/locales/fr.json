@@ -13,10 +13,15 @@
   "drop.title": "Déposez votre dossier ici",
   "drop.titleUpdate": "Déposez le dossier contenant la nouvelle version",
   "drop.titleLocked": "Connectez-vous pour déployer",
-  "drop.sub": "Un dossier ou un fichier ZIP contenant vos fichiers HTML",
+  "drop.sub": "Un dossier, un fichier ZIP ou des fichiers HTML et Markdown (.md)",
   "drop.subLocked": "Connectez-vous avec votre compte Google, puis déposez un dossier ou un fichier ZIP",
   "drop.pickFolder": "Choisir un dossier",
-  "drop.pickZip": "Choisir un fichier ZIP",
+  "drop.pickFile": "Choisir des fichiers",
+  "access.label": "Visibilité",
+  "access.public": "Public",
+  "access.domain": "Domaine uniquement",
+  "access.private": "Privé",
+  "access.failedTitle": "Impossible de modifier la visibilité",
   "update.banner": "Mise à jour de {name}",
   "upload.checking": "Vérification des fichiers…",
   "upload.uploading": "Envoi…",
@@ -118,5 +123,8 @@
   "err.appNeedsLogin": "Connectez-vous avant de déployer une application.",
   "err.appsUnavailable": "L'environnement d'exécution des applications (Docker) n'est pas disponible sur ce serveur pour le moment.",
   "err.appDown": "L'application ne répond pas. Réessayez dans un instant.",
-  "err.notApp": "Ce site n'est pas une application."
+  "err.notApp": "Ce site n'est pas une application.",
+  "err.badAccess": "Visibilité inconnue. Utilisez public, domain ou private.",
+  "err.accessNeedsAccount": "Les visibilités « domaine uniquement » et « privé » ne sont disponibles que pour les sites associés à un compte Google.",
+  "err.accessPublicOff": "Les sites publics ne sont pas autorisés sur ce serveur."
 }

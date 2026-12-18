@@ -13,10 +13,15 @@
   "drop.title": "أفلِت مجلدك هنا",
   "drop.titleUpdate": "أفلِت المجلد الذي يحتوي على الإصدار الجديد",
   "drop.titleLocked": "سجّل الدخول للنشر",
-  "drop.sub": "مجلد أو ملف ZIP يحتوي على ملفات HTML",
+  "drop.sub": "مجلد أو ملف ZIP أو ملفات HTML وMarkdown (.md)",
   "drop.subLocked": "سجّل الدخول بحساب Google ثم أفلِت مجلدًا أو ملف ZIP",
   "drop.pickFolder": "اختيار مجلد",
-  "drop.pickZip": "اختيار ملف ZIP",
+  "drop.pickFile": "اختيار ملفات",
+  "access.label": "الظهور",
+  "access.public": "عام",
+  "access.domain": "النطاق فقط",
+  "access.private": "خاص",
+  "access.failedTitle": "تعذّر تغيير إعداد الظهور",
   "update.banner": "جارٍ تحديث {name}",
   "upload.checking": "جارٍ فحص الملفات…",
   "upload.uploading": "جارٍ الرفع…",
@@ -118,5 +123,8 @@
   "err.appNeedsLogin": "يُرجى تسجيل الدخول قبل نشر تطبيق.",
   "err.appsUnavailable": "بيئة تشغيل التطبيقات (Docker) غير متاحة على هذا الخادم حاليًا.",
   "err.appDown": "التطبيق لا يستجيب. يُرجى المحاولة مرة أخرى بعد قليل.",
-  "err.notApp": "هذا الموقع ليس تطبيقًا."
+  "err.notApp": "هذا الموقع ليس تطبيقًا.",
+  "err.badAccess": "إعداد ظهور غير معروف. استخدم public أو domain أو private.",
+  "err.accessNeedsAccount": "لا يتوفر خيارا «النطاق فقط» و«خاص» إلا للمواقع المسجّلة في حساب Google.",
+  "err.accessPublicOff": "لا يسمح هذا الخادم بالمواقع العامة."
 }

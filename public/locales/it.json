@@ -13,10 +13,15 @@
   "drop.title": "Trascina qui la tua cartella",
   "drop.titleUpdate": "Trascina la cartella con la nuova versione",
   "drop.titleLocked": "Accedi per pubblicare",
-  "drop.sub": "Una cartella o un file ZIP con i tuoi file HTML",
+  "drop.sub": "Una cartella, un file ZIP o file HTML e Markdown (.md)",
   "drop.subLocked": "Accedi con il tuo account Google, poi trascina una cartella o un file ZIP",
   "drop.pickFolder": "Scegli cartella",
-  "drop.pickZip": "Scegli file ZIP",
+  "drop.pickFile": "Scegli file",
+  "access.label": "Visibilità",
+  "access.public": "Pubblico",
+  "access.domain": "Solo dominio",
+  "access.private": "Privato",
+  "access.failedTitle": "Impossibile modificare la visibilità",
   "update.banner": "Aggiornamento di {name}",
   "upload.checking": "Controllo dei file…",
   "upload.uploading": "Caricamento…",
@@ -118,5 +123,8 @@
   "err.appNeedsLogin": "Accedi prima di distribuire un'app.",
   "err.appsUnavailable": "L'ambiente di esecuzione delle app (Docker) non è al momento disponibile su questo server.",
   "err.appDown": "L'app non risponde. Riprova tra poco.",
-  "err.notApp": "Questo sito non è un'app."
+  "err.notApp": "Questo sito non è un'app.",
+  "err.badAccess": "Visibilità sconosciuta. Usa public, domain o private.",
+  "err.accessNeedsAccount": "Le visibilità «Solo dominio» e «Privato» sono disponibili solo per i siti registrati a un account Google.",
+  "err.accessPublicOff": "Su questo server i siti pubblici non sono consentiti."
 }

@@ -13,10 +13,15 @@
   "drop.title": "Přetáhněte složku sem",
   "drop.titleUpdate": "Přetáhněte složku s novou verzí",
   "drop.titleLocked": "Pro publikování se přihlaste",
-  "drop.sub": "Složka nebo soubor ZIP se soubory HTML",
+  "drop.sub": "Složka, soubor ZIP nebo soubory HTML a Markdown (.md)",
   "drop.subLocked": "Přihlaste se účtem Google a pak přetáhněte složku nebo soubor ZIP",
   "drop.pickFolder": "Vybrat složku",
-  "drop.pickZip": "Vybrat soubor ZIP",
+  "drop.pickFile": "Vybrat soubory",
+  "access.label": "Viditelnost",
+  "access.public": "Veřejné",
+  "access.domain": "Jen doména",
+  "access.private": "Soukromé",
+  "access.failedTitle": "Viditelnost se nepodařilo změnit",
   "update.banner": "Aktualizace: {name}",
   "upload.checking": "Kontrola souborů…",
   "upload.uploading": "Nahrávání…",
@@ -118,5 +123,8 @@
   "err.appNeedsLogin": "Před nasazením aplikace se přihlaste.",
   "err.appsUnavailable": "Běhové prostředí aplikací (Docker) teď na tomto serveru není k dispozici.",
   "err.appDown": "Aplikace neodpovídá. Zkuste to za chvíli znovu.",
-  "err.notApp": "Tento web není aplikace."
+  "err.notApp": "Tento web není aplikace.",
+  "err.badAccess": "Neznámá viditelnost. Použijte public, domain nebo private.",
+  "err.accessNeedsAccount": "Viditelnost „Jen doména“ a „Soukromé“ je dostupná jen pro weby přiřazené k účtu Google.",
+  "err.accessPublicOff": "Tento server nepovoluje veřejné weby."
 }

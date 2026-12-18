@@ -13,10 +13,15 @@
   "drop.title": "Sleep je map hierheen",
   "drop.titleUpdate": "Sleep de map met de nieuwe versie hierheen",
   "drop.titleLocked": "Log in om te publiceren",
-  "drop.sub": "Een map of ZIP-bestand met je HTML-bestanden",
+  "drop.sub": "Een map, een ZIP-bestand of HTML- en Markdown-bestanden (.md)",
   "drop.subLocked": "Log in met je Google-account en sleep daarna een map of ZIP-bestand hierheen",
   "drop.pickFolder": "Map kiezen",
-  "drop.pickZip": "ZIP-bestand kiezen",
+  "drop.pickFile": "Bestanden kiezen",
+  "access.label": "Zichtbaarheid",
+  "access.public": "Openbaar",
+  "access.domain": "Alleen domein",
+  "access.private": "Privé",
+  "access.failedTitle": "Zichtbaarheid kon niet worden gewijzigd",
   "update.banner": "{name} bijwerken",
   "upload.checking": "Bestanden controleren…",
   "upload.uploading": "Uploaden…",
@@ -118,5 +123,8 @@
   "err.appNeedsLogin": "Log in voordat je een app implementeert.",
   "err.appsUnavailable": "De app-runtime (Docker) is op deze server momenteel niet beschikbaar.",
   "err.appDown": "De app reageert niet. Probeer het zo opnieuw.",
-  "err.notApp": "Deze site is geen app."
+  "err.notApp": "Deze site is geen app.",
+  "err.badAccess": "Onbekende zichtbaarheid. Gebruik public, domain of private.",
+  "err.accessNeedsAccount": "\"Alleen domein\" en \"Privé\" zijn alleen beschikbaar voor sites die aan een Google-account zijn gekoppeld.",
+  "err.accessPublicOff": "Openbare sites zijn op deze server niet toegestaan."
 }

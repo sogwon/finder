@@ -13,10 +13,15 @@
   "drop.title": "將資料夾拖放到這裡",
   "drop.titleUpdate": "將新版本的資料夾拖放到這裡",
   "drop.titleLocked": "登入後即可部署",
-  "drop.sub": "包含 HTML 檔案的資料夾或 ZIP 檔",
+  "drop.sub": "資料夾、ZIP 檔案，或 HTML 與 Markdown（.md）檔案",
   "drop.subLocked": "使用 Google 帳號登入後，再拖入資料夾或 ZIP 檔",
   "drop.pickFolder": "選擇資料夾",
-  "drop.pickZip": "選擇 ZIP 檔",
+  "drop.pickFile": "選擇檔案",
+  "access.label": "可見範圍",
+  "access.public": "公開",
+  "access.domain": "僅限網域內",
+  "access.private": "私人",
+  "access.failedTitle": "無法變更可見範圍",
   "update.banner": "正在更新 {name}",
   "upload.checking": "正在檢查檔案…",
   "upload.uploading": "上傳中…",
@@ -118,5 +123,8 @@
   "err.appNeedsLogin": "部署應用程式前請先登入。",
   "err.appsUnavailable": "此伺服器目前無法使用應用程式執行環境(Docker)。",
   "err.appDown": "應用程式沒有回應。請稍後再試。",
-  "err.notApp": "此網站不是應用程式。"
+  "err.notApp": "此網站不是應用程式。",
+  "err.badAccess": "未知的可見範圍。請使用 public、domain 或 private。",
+  "err.accessNeedsAccount": "僅限網域內與私人只適用於已連結 Google 帳戶的網站。",
+  "err.accessPublicOff": "此伺服器不允許公開網站。"
 }

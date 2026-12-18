@@ -13,10 +13,15 @@
   "drop.title": "Klasörünüzü buraya bırakın",
   "drop.titleUpdate": "Yeni sürümün bulunduğu klasörü bırakın",
   "drop.titleLocked": "Yayınlamak için oturum açın",
-  "drop.sub": "HTML dosyalarınızı içeren bir klasör veya ZIP dosyası",
+  "drop.sub": "Bir klasör, ZIP dosyası veya HTML ve Markdown (.md) dosyaları",
   "drop.subLocked": "Google hesabınızla oturum açın, ardından bir klasör veya ZIP dosyası bırakın",
   "drop.pickFolder": "Klasör seç",
-  "drop.pickZip": "ZIP dosyası seç",
+  "drop.pickFile": "Dosya seç",
+  "access.label": "Görünürlük",
+  "access.public": "Herkese açık",
+  "access.domain": "Yalnızca alan adı",
+  "access.private": "Gizli",
+  "access.failedTitle": "Görünürlük değiştirilemedi",
   "update.banner": "{name} güncelleniyor",
   "upload.checking": "Dosyalar kontrol ediliyor…",
   "upload.uploading": "Yükleniyor…",
@@ -118,5 +123,8 @@
   "err.appNeedsLogin": "Uygulama dağıtmadan önce lütfen oturum açın.",
   "err.appsUnavailable": "Uygulama çalışma ortamı (Docker) şu anda bu sunucuda kullanılamıyor.",
   "err.appDown": "Uygulama yanıt vermiyor. Lütfen biraz sonra tekrar deneyin.",
-  "err.notApp": "Bu site bir uygulama değil."
+  "err.notApp": "Bu site bir uygulama değil.",
+  "err.badAccess": "Bilinmeyen görünürlük. public, domain veya private kullanın.",
+  "err.accessNeedsAccount": "\"Yalnızca alan adı\" ve \"Gizli\" yalnızca bir Google hesabına kayıtlı siteler için kullanılabilir.",
+  "err.accessPublicOff": "Bu sunucuda herkese açık sitelere izin verilmiyor."
 }
