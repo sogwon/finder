@@ -13,10 +13,15 @@
   "drop.title": "Letakkan folder Anda di sini",
   "drop.titleUpdate": "Letakkan folder berisi versi baru",
   "drop.titleLocked": "Masuk untuk men-deploy",
-  "drop.sub": "Folder atau file ZIP yang berisi file HTML Anda",
+  "drop.sub": "Folder, file ZIP, atau file HTML dan Markdown (.md)",
   "drop.subLocked": "Masuk dengan akun Google Anda, lalu letakkan folder atau file ZIP",
   "drop.pickFolder": "Pilih folder",
-  "drop.pickZip": "Pilih file ZIP",
+  "drop.pickFile": "Pilih file",
+  "access.label": "Visibilitas",
+  "access.public": "Publik",
+  "access.domain": "Hanya domain",
+  "access.private": "Pribadi",
+  "access.failedTitle": "Tidak dapat mengubah visibilitas",
   "update.banner": "Memperbarui {name}",
   "upload.checking": "Memeriksa file…",
   "upload.uploading": "Mengunggah…",
@@ -107,5 +112,8 @@
   "err.zipCorrupt": "File ZIP rusak atau bukan ZIP yang valid.",
   "err.zip64": "File ZIP64 tidak didukung. Silakan kompres ulang sebagai ZIP standar.",
   "err.zipEncrypted": "File ZIP yang dilindungi kata sandi tidak dapat di-deploy.",
-  "err.zipMethod": "Metode kompresi tidak didukung: {path}"
+  "err.zipMethod": "Metode kompresi tidak didukung: {path}",
+  "err.badAccess": "Visibilitas tidak dikenal. Gunakan public, domain, atau private.",
+  "err.accessNeedsAccount": "Visibilitas hanya domain dan pribadi hanya tersedia untuk situs yang terdaftar ke akun Google.",
+  "err.accessPublicOff": "Server ini tidak mengizinkan situs publik."
 }

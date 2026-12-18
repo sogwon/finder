@@ -13,10 +13,15 @@
   "drop.title": "Thả thư mục vào đây",
   "drop.titleUpdate": "Thả thư mục chứa phiên bản mới",
   "drop.titleLocked": "Đăng nhập để triển khai",
-  "drop.sub": "Thư mục hoặc tệp ZIP chứa các tệp HTML của bạn",
+  "drop.sub": "Một thư mục, tệp ZIP hoặc các tệp HTML và Markdown (.md)",
   "drop.subLocked": "Đăng nhập bằng tài khoản Google, sau đó thả thư mục hoặc tệp ZIP",
   "drop.pickFolder": "Chọn thư mục",
-  "drop.pickZip": "Chọn tệp ZIP",
+  "drop.pickFile": "Chọn tệp",
+  "access.label": "Phạm vi hiển thị",
+  "access.public": "Công khai",
+  "access.domain": "Chỉ trong miền",
+  "access.private": "Riêng tư",
+  "access.failedTitle": "Không thể thay đổi phạm vi hiển thị",
   "update.banner": "Đang cập nhật {name}",
   "upload.checking": "Đang kiểm tra tệp…",
   "upload.uploading": "Đang tải lên…",
@@ -107,5 +112,8 @@
   "err.zipCorrupt": "Tệp ZIP bị hỏng hoặc không phải ZIP hợp lệ.",
   "err.zip64": "Không hỗ trợ tệp ZIP64. Vui lòng nén lại thành ZIP thông thường.",
   "err.zipEncrypted": "Không thể triển khai tệp ZIP có mật khẩu bảo vệ.",
-  "err.zipMethod": "Phương thức nén không được hỗ trợ: {path}"
+  "err.zipMethod": "Phương thức nén không được hỗ trợ: {path}",
+  "err.badAccess": "Phạm vi hiển thị không xác định. Hãy dùng public, domain hoặc private.",
+  "err.accessNeedsAccount": "Chỉ trong miền và riêng tư chỉ dùng được cho trang đã đăng ký với tài khoản Google.",
+  "err.accessPublicOff": "Máy chủ này không cho phép trang công khai."
 }

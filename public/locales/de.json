@@ -13,10 +13,15 @@
   "drop.title": "Ordner hier ablegen",
   "drop.titleUpdate": "Ordner mit der neuen Version ablegen",
   "drop.titleLocked": "Zum Bereitstellen anmelden",
-  "drop.sub": "Ein Ordner oder eine ZIP-Datei mit Ihren HTML-Dateien",
+  "drop.sub": "Ein Ordner, eine ZIP-Datei oder HTML- und Markdown-Dateien (.md)",
   "drop.subLocked": "Melden Sie sich mit Ihrem Google-Konto an und legen Sie dann einen Ordner oder eine ZIP-Datei ab",
   "drop.pickFolder": "Ordner auswählen",
-  "drop.pickZip": "ZIP-Datei auswählen",
+  "drop.pickFile": "Dateien auswählen",
+  "access.label": "Sichtbarkeit",
+  "access.public": "Öffentlich",
+  "access.domain": "Nur Domain",
+  "access.private": "Privat",
+  "access.failedTitle": "Sichtbarkeit konnte nicht geändert werden",
   "update.banner": "{name} wird aktualisiert",
   "upload.checking": "Dateien werden geprüft…",
   "upload.uploading": "Wird hochgeladen…",
@@ -107,5 +112,8 @@
   "err.zipCorrupt": "Die ZIP-Datei ist beschädigt oder keine gültige ZIP-Datei.",
   "err.zip64": "ZIP64-Dateien werden nicht unterstützt. Bitte komprimieren Sie erneut als Standard-ZIP.",
   "err.zipEncrypted": "Passwortgeschützte ZIP-Dateien können nicht bereitgestellt werden.",
-  "err.zipMethod": "Nicht unterstütztes Komprimierungsverfahren: {path}"
+  "err.zipMethod": "Nicht unterstütztes Komprimierungsverfahren: {path}",
+  "err.badAccess": "Unbekannte Sichtbarkeit. Verwenden Sie public, domain oder private.",
+  "err.accessNeedsAccount": "„Nur Domain“ und „Privat“ sind nur für Websites verfügbar, die mit einem Google-Konto verknüpft sind.",
+  "err.accessPublicOff": "Öffentliche Websites sind auf diesem Server nicht erlaubt."
 }

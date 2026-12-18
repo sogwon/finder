@@ -13,10 +13,15 @@
   "drop.title": "Solte sua pasta aqui",
   "drop.titleUpdate": "Solte a pasta com a nova versão",
   "drop.titleLocked": "Faça login para implantar",
-  "drop.sub": "Uma pasta ou um arquivo ZIP com seus arquivos HTML",
+  "drop.sub": "Uma pasta, um arquivo ZIP ou arquivos HTML e Markdown (.md)",
   "drop.subLocked": "Faça login com sua conta do Google e depois solte uma pasta ou um arquivo ZIP",
   "drop.pickFolder": "Escolher pasta",
-  "drop.pickZip": "Escolher arquivo ZIP",
+  "drop.pickFile": "Escolher arquivos",
+  "access.label": "Visibilidade",
+  "access.public": "Público",
+  "access.domain": "Somente o domínio",
+  "access.private": "Privado",
+  "access.failedTitle": "Não foi possível alterar a visibilidade",
   "update.banner": "Atualizando {name}",
   "upload.checking": "Verificando arquivos…",
   "upload.uploading": "Enviando…",
@@ -107,5 +112,8 @@
   "err.zipCorrupt": "O arquivo ZIP está corrompido ou não é um ZIP válido.",
   "err.zip64": "Não há suporte para arquivos ZIP64. Compacte novamente como ZIP padrão.",
   "err.zipEncrypted": "Arquivos ZIP protegidos por senha não podem ser implantados.",
-  "err.zipMethod": "Método de compactação não suportado: {path}"
+  "err.zipMethod": "Método de compactação não suportado: {path}",
+  "err.badAccess": "Visibilidade desconhecida. Use public, domain ou private.",
+  "err.accessNeedsAccount": "As opções \"somente o domínio\" e \"privado\" só estão disponíveis para sites registrados em uma conta Google.",
+  "err.accessPublicOff": "Este servidor não permite sites públicos."
 }

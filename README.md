@@ -15,7 +15,7 @@ There is no server to prepare and no deployment config to write: drop the folder
 
 ## How it works
 
-1. **Drop** — Drag your build folder or ZIP file anywhere in the window. You can also pick it with a button.
+1. **Drop** — Drag your build folder, a ZIP file, or HTML and Markdown (`.md`) files anywhere in the window. You can also pick them with a button. When signed in, choose who can see the site first: **Public**, **Domain only** or **Private**.
 2. **Get an address** — When the upload finishes, you get an address of the form `domain/name/`. Example: `localhost:3000/sunny-otter-42/`
 3. **Update** — In the "My sites" list, click **Update** and drop a new folder to replace everything at the same address. When you no longer need the site, **Delete** it.
 
@@ -23,17 +23,18 @@ There is no server to prepare and no deployment config to write: drop the folder
 
 | Feature | Description |
 | --- | --- |
-| Drag-and-drop deploys | Folders, multiple files and ZIP files are supported. When you upload a whole folder, the top-level folder is stripped automatically |
+| Drag-and-drop deploys | Folders, multiple files, ZIP files and single HTML or Markdown files are supported. When you upload a whole folder, the top-level folder is stripped automatically |
+| Markdown rendering | `.md` files open as formatted documents with syntax-highlighted code blocks. Tables, task lists, strikethrough, reference links and GitHub alerts (`> [!NOTE]`) are supported |
 | An address per site | Each site automatically gets a readable name like `sunny-otter-42` |
 | Zero-downtime updates | The new version is swapped in all at once after it has been fully received, so visitors never see a half-uploaded site |
-| Automatic start page | Even without an `index.html`, if there is only one HTML file, that file becomes the start page |
+| Automatic start page | Even without an `index.html`, the start page is the only HTML file, or else `index.md` / `README.md`, or else the only Markdown file |
 | Google sign-in | Register sites to your account and manage them from any browser |
-| Restricted viewing | You can limit a site to accounts in the same organization (domain) as the account that uploaded it |
+| Per-site visibility | Each site is **Public**, **Domain only** (accounts in the uploader's organization) or **Private** (only the uploader). Change it at any time in "My sites" |
 | 30 languages | The UI, guide pages and error messages appear in the visitor's language |
 | Automatic expiry | Sites are deleted after 3 years by default. Updating a site restarts the clock |
 | Command-line deploys | Upload a ZIP with a single `curl` command |
 
-The basics of static hosting are covered too. finder supports extensionless URLs (`/name/about` → `about.html`), a site's own `404.html`, cache validation (ETag) and range requests for seeking in video, and it automatically leaves files such as `.git`, `node_modules` and `.DS_Store` out of the deploy.
+The basics of static hosting are covered too. finder supports extensionless URLs (`/name/about` → `about.html`, then `about.md`), a site's own `404.html`, cache validation (ETag) and range requests for seeking in video, and it automatically leaves files such as `.git`, `node_modules` and `.DS_Store` out of the deploy.
 
 ## Quick start
 
@@ -73,9 +74,22 @@ Once you sign in, it works like this.
 - "My sites" shows only the sites registered to the signed-in account.
 - Sites created before signing in are registered to the account the moment you sign in from the same browser.
 
+### Per-site visibility
+
+With Google sign-in turned on, every site registered to an account has its own visibility. Pick it under the drop area before deploying, and change it later with the selector in "My sites". Updating a site keeps its visibility.
+
+| Visibility | Who can view |
+| --- | --- |
+| Public | Anyone who knows the address |
+| Domain only | Accounts in the same domain as the account that uploaded the site |
+| Private | Only the account that uploaded the site |
+
+- Domain only and Private need a site registered to an account. Sites deployed without signing in are always public.
+- Server-wide `SITE_ACCESS=domain` turns Public off: new sites default to Domain only, and sites set to Public are treated as Domain only.
+
 ### Restricted viewing (`SITE_ACCESS=domain`)
 
-Opening a deployed site goes through Google sign-in, and only accounts in the same domain as the account that uploaded the site can view it.
+Opening a deployed site goes through Google sign-in, and only accounts in the same domain as the account that uploaded the site can view it (or only the uploader, for sites set to Private).
 
 - The domain is the Google Workspace organization. A site uploaded by `alice@example.com` can be viewed only by accounts in the `example.com` organization.
 - Personal Gmail accounts are treated as a single domain, `gmail.com`. A site uploaded from a Gmail account can be viewed by every Gmail user.
@@ -95,6 +109,8 @@ Opening a deployed site goes through Google sign-in, and only accounts in the sa
 If you use a build tool, set its base path to a relative path (Vite `base: './'`, Create React App `"homepage": "."`, and so on).
 
 **The default limits** are 30MB and 5,000 files per site. You can change them in the settings.
+
+**Markdown files** are rendered when a browser opens them. A script that loads a `.md` file with `fetch` still gets the original text, and you can always add `?raw` to the address to see it. HTML written inside Markdown is shown as text, not run, and rendered pages never run scripts. Markdown files larger than 5MB are served as plain text.
 
 ## Languages
 
@@ -129,7 +145,7 @@ To add a language, add it to the list in `lib/languages.js` and create `public/l
 | `GOOGLE_CLIENT_SECRET` | (none) | Google OAuth client secret |
 | `GOOGLE_ALLOWED_DOMAINS` | (none) | Workspace domains allowed to sign in (comma-separated). If empty, any Google account |
 | `REQUIRE_LOGIN` | (none) | If `1`, you must sign in to create a new site |
-| `SITE_ACCESS` | `public` | If `domain`, only accounts in the same domain as the uploading account can view |
+| `SITE_ACCESS` | `public` | Default visibility for new sites. If `domain`, Public is not allowed and sites default to Domain only |
 
 ## Putting it on the internet
 
@@ -167,6 +183,10 @@ curl -X POST --data-binary @site.zip http://localhost:3000/api/sites
 # Update
 curl -X PUT --data-binary @site.zip -H "Authorization: Bearer <token>" http://localhost:3000/api/sites/<name>
 
+# Change visibility (public | domain | private; domain and private need a site registered to an account)
+curl -X PATCH -H "Authorization: Bearer <token>" -H "Content-Type: application/json" \
+  -d '{"access":"private"}' http://localhost:3000/api/sites/<name>
+
 # Delete
 curl -X DELETE -H "Authorization: Bearer <token>" http://localhost:3000/api/sites/<name>
 ```
@@ -175,13 +195,13 @@ In a mode where sign-in is required, you cannot create a new site from the comma
 
 | Method | Path | Description |
 | --- | --- | --- |
-| `POST` | `/api/deploys` | Start a deploy. For an update, send the body `{"site": "<name>"}` plus the token |
+| `POST` | `/api/deploys` | Start a deploy. For a new site, `{"access": "public" \| "domain" \| "private"}` sets its visibility. For an update, send the body `{"site": "<name>"}` plus the token |
 | `PUT` | `/api/deploys/:id/files?path=<path>` | Upload a single file (the body is the file content) |
 | `PUT` | `/api/deploys/:id/zip` | Upload a ZIP |
 | `POST` | `/api/deploys/:id/publish` | Publish. Returns `token` for a new site |
 | `DELETE` | `/api/deploys/:id` | Cancel a deploy |
-| `POST` | `/api/sites` | Create a new site from a ZIP in one step |
-| `GET` `PUT` `DELETE` | `/api/sites/:name` | Get / update from a ZIP / delete |
+| `POST` | `/api/sites?access=<visibility>` | Create a new site from a ZIP in one step |
+| `GET` `PUT` `PATCH` `DELETE` | `/api/sites/:name` | Get / update from a ZIP / change visibility (`{"access": "…"}`) / delete |
 | `GET` | `/api/sites` | List the signed-in account's sites |
 | `POST` | `/api/sites/:name/claim` | Register a site to the signed-in account |
 | `GET` | `/api/me` | The signed-in user |
@@ -194,11 +214,11 @@ In a mode where sign-in is required, you cannot create a new site from the comma
 
 ## How it's built
 
-- **No dependencies** — Only Node.js built-in modules are used. ZIP extraction, static file serving, OAuth sign-in and localization are all implemented in-house.
+- **No dependencies** — Only Node.js built-in modules are used. ZIP extraction, static file serving, Markdown rendering, syntax highlighting, OAuth sign-in and localization are all implemented in-house.
 - **File-based storage** — No database: site files and metadata live in the `DATA_DIR` folder. Copying the folder is your backup.
 - **Atomic publishing** — Uploads are collected in a temporary folder, and the whole folder is moved into place on publish.
 - **Server-rendered localization** — The server fills in the strings in the visitor's language before sending the page, so there is no flicker as the language switches. Numbers, sizes and dates are formatted with the browser's `Intl`.
-- **146 automated tests** — They cover upload validation, permissions, the sign-in flow, restricted viewing and rendering in all 30 languages.
+- **170 automated tests** — They cover upload validation, permissions, the sign-in flow, per-site visibility, Markdown rendering and rendering in all 30 languages.
 
 ```
 server.js                  Routing (upload screen / API / sites), page rendering, startup
@@ -208,6 +228,9 @@ lib/i18n.js                Language selection, string lookup
 lib/languages.js           List of supported languages
 lib/zip.js                 ZIP extraction (streaming, path and size validation)
 lib/static.js              Static file responses
+lib/markdown.js            Markdown → HTML (escapes raw HTML, filters link schemes)
+lib/highlight.js           Syntax highlighting for code blocks (server-side, no scripts)
+lib/mdpage.js              Rendered Markdown page: styling, CSP, caching
 lib/paths.js               Upload/request path validation
 lib/names.js               Site name generation
 public/                    Upload screen (the server fills index.html with strings per language)

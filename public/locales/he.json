@@ -13,10 +13,15 @@
   "drop.title": "גררו את התיקייה לכאן",
   "drop.titleUpdate": "גררו את התיקייה עם הגרסה החדשה",
   "drop.titleLocked": "היכנסו כדי לפרסם",
-  "drop.sub": "תיקייה או קובץ ZIP עם קובצי ה-HTML שלכם",
+  "drop.sub": "תיקייה, קובץ ZIP או קובצי HTML ו-Markdown (.md)",
   "drop.subLocked": "היכנסו עם חשבון Google ואז גררו תיקייה או קובץ ZIP",
   "drop.pickFolder": "בחירת תיקייה",
-  "drop.pickZip": "בחירת קובץ ZIP",
+  "drop.pickFile": "בחירת קבצים",
+  "access.label": "נראות",
+  "access.public": "ציבורי",
+  "access.domain": "הדומיין בלבד",
+  "access.private": "פרטי",
+  "access.failedTitle": "לא ניתן היה לשנות את הנראות",
   "update.banner": "מעדכנים את {name}",
   "upload.checking": "בודקים את הקבצים…",
   "upload.uploading": "מעלים…",
@@ -107,5 +112,8 @@
   "err.zipCorrupt": "קובץ ה-ZIP פגום או שאינו קובץ ZIP תקין.",
   "err.zip64": "קובצי ZIP64 לא נתמכים. דחסו מחדש כקובץ ZIP רגיל.",
   "err.zipEncrypted": "אי אפשר לפרסם קובצי ZIP שמוגנים בסיסמה.",
-  "err.zipMethod": "שיטת הדחיסה לא נתמכת: {path}"
+  "err.zipMethod": "שיטת הדחיסה לא נתמכת: {path}",
+  "err.badAccess": "נראות לא מוכרת. יש להשתמש ב-public, domain או private.",
+  "err.accessNeedsAccount": "האפשרויות \"הדומיין בלבד\" ו\"פרטי\" זמינות רק לאתרים שרשומים לחשבון Google.",
+  "err.accessPublicOff": "השרת הזה לא מאפשר אתרים ציבוריים."
 }

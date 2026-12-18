@@ -13,10 +13,15 @@
   "drop.title": "将文件夹拖放到此处",
   "drop.titleUpdate": "将新版本的文件夹拖放到此处",
   "drop.titleLocked": "登录后即可部署",
-  "drop.sub": "包含 HTML 文件的文件夹或 ZIP 文件",
+  "drop.sub": "文件夹、ZIP 文件，或 HTML 和 Markdown（.md）文件",
   "drop.subLocked": "使用 Google 账号登录后，再拖入文件夹或 ZIP 文件",
   "drop.pickFolder": "选择文件夹",
-  "drop.pickZip": "选择 ZIP 文件",
+  "drop.pickFile": "选择文件",
+  "access.label": "可见范围",
+  "access.public": "公开",
+  "access.domain": "仅限域内",
+  "access.private": "私密",
+  "access.failedTitle": "无法更改可见范围",
   "update.banner": "正在更新 {name}",
   "upload.checking": "正在检查文件…",
   "upload.uploading": "正在上传…",
@@ -107,5 +112,8 @@
   "err.zipCorrupt": "ZIP 文件已损坏或不是有效的 ZIP 格式。",
   "err.zip64": "不支持 ZIP64 格式，请重新压缩为标准 ZIP。",
   "err.zipEncrypted": "无法部署带密码保护的 ZIP 文件。",
-  "err.zipMethod": "不支持的压缩方式：{path}"
+  "err.zipMethod": "不支持的压缩方式：{path}",
+  "err.badAccess": "未知的可见范围。请使用 public、domain 或 private。",
+  "err.accessNeedsAccount": "仅限域内和私密只适用于已关联 Google 账号的网站。",
+  "err.accessPublicOff": "此服务器不允许公开网站。"
 }

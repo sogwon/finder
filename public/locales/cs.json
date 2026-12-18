@@ -13,10 +13,15 @@
   "drop.title": "Přetáhněte složku sem",
   "drop.titleUpdate": "Přetáhněte složku s novou verzí",
   "drop.titleLocked": "Pro publikování se přihlaste",
-  "drop.sub": "Složka nebo soubor ZIP se soubory HTML",
+  "drop.sub": "Složka, soubor ZIP nebo soubory HTML a Markdown (.md)",
   "drop.subLocked": "Přihlaste se účtem Google a pak přetáhněte složku nebo soubor ZIP",
   "drop.pickFolder": "Vybrat složku",
-  "drop.pickZip": "Vybrat soubor ZIP",
+  "drop.pickFile": "Vybrat soubory",
+  "access.label": "Viditelnost",
+  "access.public": "Veřejné",
+  "access.domain": "Jen doména",
+  "access.private": "Soukromé",
+  "access.failedTitle": "Viditelnost se nepodařilo změnit",
   "update.banner": "Aktualizace: {name}",
   "upload.checking": "Kontrola souborů…",
   "upload.uploading": "Nahrávání…",
@@ -107,5 +112,8 @@
   "err.zipCorrupt": "Soubor ZIP je poškozený nebo neplatný.",
   "err.zip64": "Soubory ZIP64 nejsou podporovány. Zkomprimujte je znovu jako běžný ZIP.",
   "err.zipEncrypted": "Soubory ZIP chráněné heslem nelze publikovat.",
-  "err.zipMethod": "Nepodporovaná metoda komprese: {path}"
+  "err.zipMethod": "Nepodporovaná metoda komprese: {path}",
+  "err.badAccess": "Neznámá viditelnost. Použijte public, domain nebo private.",
+  "err.accessNeedsAccount": "Viditelnost „Jen doména“ a „Soukromé“ je dostupná jen pro weby přiřazené k účtu Google.",
+  "err.accessPublicOff": "Tento server nepovoluje veřejné weby."
 }

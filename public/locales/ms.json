@@ -13,10 +13,15 @@
   "drop.title": "Lepaskan folder anda di sini",
   "drop.titleUpdate": "Lepaskan folder dengan versi baharu",
   "drop.titleLocked": "Log masuk untuk menerbitkan",
-  "drop.sub": "Folder atau fail ZIP yang mengandungi fail HTML anda",
+  "drop.sub": "Folder, fail ZIP atau fail HTML dan Markdown (.md)",
   "drop.subLocked": "Log masuk dengan akaun Google anda, kemudian lepaskan folder atau fail ZIP",
   "drop.pickFolder": "Pilih folder",
-  "drop.pickZip": "Pilih fail ZIP",
+  "drop.pickFile": "Pilih fail",
+  "access.label": "Keterlihatan",
+  "access.public": "Awam",
+  "access.domain": "Domain sahaja",
+  "access.private": "Peribadi",
+  "access.failedTitle": "Tidak dapat menukar keterlihatan",
   "update.banner": "Mengemas kini {name}",
   "upload.checking": "Menyemak fail…",
   "upload.uploading": "Memuat naik…",
@@ -107,5 +112,8 @@
   "err.zipCorrupt": "Fail ZIP rosak atau bukan ZIP yang sah.",
   "err.zip64": "Fail ZIP64 tidak disokong. Sila mampatkan semula sebagai ZIP biasa.",
   "err.zipEncrypted": "Fail ZIP yang dilindungi kata laluan tidak boleh diterbitkan.",
-  "err.zipMethod": "Kaedah pemampatan tidak disokong: {path}"
+  "err.zipMethod": "Kaedah pemampatan tidak disokong: {path}",
+  "err.badAccess": "Keterlihatan tidak diketahui. Gunakan public, domain atau private.",
+  "err.accessNeedsAccount": "Keterlihatan domain sahaja dan peribadi hanya tersedia untuk tapak yang didaftarkan kepada akaun Google.",
+  "err.accessPublicOff": "Pelayan ini tidak membenarkan tapak awam."
 }

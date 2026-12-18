@@ -13,10 +13,15 @@
   "drop.title": "Drop your folder here",
   "drop.titleUpdate": "Drop the folder with the new version",
   "drop.titleLocked": "Sign in to deploy",
-  "drop.sub": "A folder or ZIP file containing your HTML files",
+  "drop.sub": "A folder, a ZIP file, or HTML and Markdown (.md) files",
   "drop.subLocked": "Sign in with your Google account, then drop a folder or ZIP file",
   "drop.pickFolder": "Choose folder",
-  "drop.pickZip": "Choose ZIP file",
+  "drop.pickFile": "Choose files",
+  "access.label": "Visibility",
+  "access.public": "Public",
+  "access.domain": "Domain only",
+  "access.private": "Private",
+  "access.failedTitle": "Couldn't change visibility",
   "update.banner": "Updating {name}",
   "upload.checking": "Checking files…",
   "upload.uploading": "Uploading…",
@@ -107,5 +112,8 @@
   "err.zipCorrupt": "The ZIP file is damaged or not a valid ZIP.",
   "err.zip64": "ZIP64 files aren't supported. Please compress again as a standard ZIP.",
   "err.zipEncrypted": "Password-protected ZIP files can't be deployed.",
-  "err.zipMethod": "Unsupported compression method: {path}"
+  "err.zipMethod": "Unsupported compression method: {path}",
+  "err.badAccess": "Unknown visibility. Use public, domain or private.",
+  "err.accessNeedsAccount": "Domain-only and private visibility are available only for sites registered to a Google account.",
+  "err.accessPublicOff": "Public sites are not allowed on this server."
 }

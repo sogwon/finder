@@ -13,10 +13,15 @@
   "drop.title": "Trageți folderul aici",
   "drop.titleUpdate": "Trageți aici folderul cu noua versiune",
   "drop.titleLocked": "Conectați-vă pentru a publica",
-  "drop.sub": "Un folder sau un fișier ZIP care conține fișierele HTML",
+  "drop.sub": "Un folder, un fișier ZIP sau fișiere HTML și Markdown (.md)",
   "drop.subLocked": "Conectați-vă cu contul Google, apoi trageți un folder sau un fișier ZIP",
   "drop.pickFolder": "Alegeți un folder",
-  "drop.pickZip": "Alegeți un fișier ZIP",
+  "drop.pickFile": "Alege fișiere",
+  "access.label": "Vizibilitate",
+  "access.public": "Public",
+  "access.domain": "Doar domeniul",
+  "access.private": "Privat",
+  "access.failedTitle": "Vizibilitatea nu a putut fi schimbată",
   "update.banner": "Se actualizează {name}",
   "upload.checking": "Se verifică fișierele…",
   "upload.uploading": "Se încarcă…",
@@ -107,5 +112,8 @@
   "err.zipCorrupt": "Fișierul ZIP este deteriorat sau nu este un ZIP valid.",
   "err.zip64": "Fișierele ZIP64 nu sunt acceptate. Comprimați din nou ca ZIP standard.",
   "err.zipEncrypted": "Fișierele ZIP protejate cu parolă nu pot fi publicate.",
-  "err.zipMethod": "Metodă de comprimare neacceptată: {path}"
+  "err.zipMethod": "Metodă de comprimare neacceptată: {path}",
+  "err.badAccess": "Vizibilitate necunoscută. Folosește public, domain sau private.",
+  "err.accessNeedsAccount": "Vizibilitatea „Doar domeniul” și „Privat” este disponibilă doar pentru site-urile înregistrate într-un cont Google.",
+  "err.accessPublicOff": "Acest server nu permite site-uri publice."
 }

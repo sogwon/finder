@@ -13,10 +13,15 @@
   "drop.title": "Suelte su carpeta aquí",
   "drop.titleUpdate": "Suelte la carpeta con la nueva versión",
   "drop.titleLocked": "Inicie sesión para desplegar",
-  "drop.sub": "Una carpeta o un archivo ZIP con sus archivos HTML",
+  "drop.sub": "Una carpeta, un archivo ZIP o archivos HTML y Markdown (.md)",
   "drop.subLocked": "Inicie sesión con su cuenta de Google y luego suelte una carpeta o un archivo ZIP",
   "drop.pickFolder": "Elegir carpeta",
-  "drop.pickZip": "Elegir archivo ZIP",
+  "drop.pickFile": "Elegir archivos",
+  "access.label": "Visibilidad",
+  "access.public": "Pública",
+  "access.domain": "Solo el dominio",
+  "access.private": "Privada",
+  "access.failedTitle": "No se pudo cambiar la visibilidad",
   "update.banner": "Actualizando {name}",
   "upload.checking": "Verificando archivos…",
   "upload.uploading": "Subiendo…",
@@ -107,5 +112,8 @@
   "err.zipCorrupt": "El archivo ZIP está dañado o no es un ZIP válido.",
   "err.zip64": "No se admiten archivos ZIP64. Vuelva a comprimir como ZIP estándar.",
   "err.zipEncrypted": "No se pueden desplegar archivos ZIP protegidos con contraseña.",
-  "err.zipMethod": "Método de compresión no admitido: {path}"
+  "err.zipMethod": "Método de compresión no admitido: {path}",
+  "err.badAccess": "Visibilidad desconocida. Usa public, domain o private.",
+  "err.accessNeedsAccount": "Las opciones «solo el dominio» y «privada» solo están disponibles para sitios registrados en una cuenta de Google.",
+  "err.accessPublicOff": "Este servidor no permite sitios públicos."
 }

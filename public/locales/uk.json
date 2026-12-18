@@ -13,10 +13,15 @@
   "drop.title": "Перетягніть папку сюди",
   "drop.titleUpdate": "Перетягніть папку з новою версією",
   "drop.titleLocked": "Увійдіть, щоб опублікувати сайт",
-  "drop.sub": "Папка або ZIP-файл із HTML-файлами",
+  "drop.sub": "Папка, ZIP-файл або файли HTML і Markdown (.md)",
   "drop.subLocked": "Увійдіть через обліковий запис Google, а потім перетягніть папку або ZIP-файл",
   "drop.pickFolder": "Вибрати папку",
-  "drop.pickZip": "Вибрати ZIP-файл",
+  "drop.pickFile": "Вибрати файли",
+  "access.label": "Доступ",
+  "access.public": "Усім",
+  "access.domain": "Лише домен",
+  "access.private": "Лише я",
+  "access.failedTitle": "Не вдалося змінити доступ",
   "update.banner": "Оновлення: {name}",
   "upload.checking": "Перевірка файлів…",
   "upload.uploading": "Завантаження…",
@@ -107,5 +112,8 @@
   "err.zipCorrupt": "ZIP-файл пошкоджений або має неправильний формат.",
   "err.zip64": "Формат ZIP64 не підтримується. Стисніть файли знову у звичайний ZIP.",
   "err.zipEncrypted": "ZIP-файли з паролем публікувати не можна.",
-  "err.zipMethod": "Непідтримуваний метод стиснення: {path}"
+  "err.zipMethod": "Непідтримуваний метод стиснення: {path}",
+  "err.badAccess": "Невідомий рівень доступу. Використовуйте public, domain або private.",
+  "err.accessNeedsAccount": "Режими «Лише домен» і «Лише я» доступні тільки для сайтів, прив’язаних до облікового запису Google.",
+  "err.accessPublicOff": "На цьому сервері не можна відкрити сайт для всіх."
 }

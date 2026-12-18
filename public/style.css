@@ -83,6 +83,21 @@ body {
 }
 .lang-select:hover { border-color: var(--ink); color: var(--ink); }
 .lang-select option { background: var(--surface); color: var(--ink); }
+.access-select {
+  min-height: 34px;
+  padding: 0 8px;
+  background: transparent;
+  color: var(--ink);
+  border: 1.5px solid var(--line);
+  border-radius: 9px;
+  font: 500 13.5px var(--sans);
+  cursor: pointer;
+}
+.access-select:hover { border-color: var(--ink); }
+.access-select:disabled { opacity: .5; cursor: default; }
+.access-select option { background: var(--surface); color: var(--ink); }
+.access-pick { display: inline-flex; align-items: center; gap: 8px; margin-top: 16px; color: var(--muted); font-size: 14px; }
+.access-pick[hidden] { display: none; }
 .account { min-width: 0; }
 .account-user { display: flex; align-items: center; gap: 4px; min-width: 0; color: var(--muted); font-size: 14px; }
 .account-email { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -241,7 +256,7 @@ body.dragging .dz-icon { color: var(--accent); }
 }
 .site-link:hover { color: var(--accent); }
 .site-meta { margin: 2px 0 0; color: var(--muted); font-size: 13.5px; }
-.site-actions { display: flex; gap: 8px; }
+.site-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 
 /* ---- 사용 방법 ---- */
 

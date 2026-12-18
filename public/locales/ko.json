@@ -13,10 +13,15 @@
   "drop.title": "여기에 폴더를 끌어다 놓으세요",
   "drop.titleUpdate": "새 버전이 담긴 폴더를 놓으세요",
   "drop.titleLocked": "로그인하면 배포할 수 있습니다",
-  "drop.sub": "HTML 파일이 들어 있는 폴더 또는 ZIP 파일",
+  "drop.sub": "폴더, ZIP 파일, 또는 HTML·마크다운(.md) 파일",
   "drop.subLocked": "Google 계정으로 로그인한 뒤 폴더나 ZIP 파일을 놓으세요",
   "drop.pickFolder": "폴더 선택",
-  "drop.pickZip": "ZIP 파일 선택",
+  "drop.pickFile": "파일 선택",
+  "access.label": "공개 범위",
+  "access.public": "전체 공개",
+  "access.domain": "도메인 제한",
+  "access.private": "비공개",
+  "access.failedTitle": "공개 범위를 바꾸지 못했습니다",
   "update.banner": "{name} 업데이트",
   "upload.checking": "파일을 확인하는 중…",
   "upload.uploading": "업로드 중…",
@@ -107,5 +112,8 @@
   "err.zipCorrupt": "ZIP 파일이 손상되었거나 올바른 형식이 아닙니다.",
   "err.zip64": "ZIP64 형식은 지원하지 않습니다. 일반 ZIP으로 다시 압축해 주세요.",
   "err.zipEncrypted": "암호가 걸린 ZIP은 배포할 수 없습니다.",
-  "err.zipMethod": "지원하지 않는 압축 방식입니다: {path}"
+  "err.zipMethod": "지원하지 않는 압축 방식입니다: {path}",
+  "err.badAccess": "알 수 없는 공개 범위입니다. public, domain, private 중 하나를 쓰세요.",
+  "err.accessNeedsAccount": "도메인 제한과 비공개는 Google 계정에 등록된 사이트에서만 쓸 수 있습니다.",
+  "err.accessPublicOff": "이 서버에서는 전체 공개를 쓸 수 없습니다."
 }

@@ -13,10 +13,15 @@
   "drop.title": "Húzza ide a mappát",
   "drop.titleUpdate": "Húzza ide az új verzió mappáját",
   "drop.titleLocked": "A közzétételhez jelentkezzen be",
-  "drop.sub": "HTML-fájlokat tartalmazó mappa vagy ZIP-fájl",
+  "drop.sub": "Egy mappa, egy ZIP-fájl vagy HTML- és Markdown-fájlok (.md)",
   "drop.subLocked": "Jelentkezzen be Google-fiókjával, majd húzzon ide egy mappát vagy ZIP-fájlt",
   "drop.pickFolder": "Mappa kiválasztása",
-  "drop.pickZip": "ZIP-fájl kiválasztása",
+  "drop.pickFile": "Fájlok kiválasztása",
+  "access.label": "Láthatóság",
+  "access.public": "Nyilvános",
+  "access.domain": "Csak a domain",
+  "access.private": "Privát",
+  "access.failedTitle": "Nem sikerült módosítani a láthatóságot",
   "update.banner": "Frissítés: {name}",
   "upload.checking": "Fájlok ellenőrzése…",
   "upload.uploading": "Feltöltés…",
@@ -107,5 +112,8 @@
   "err.zipCorrupt": "A ZIP-fájl sérült vagy érvénytelen.",
   "err.zip64": "A ZIP64-fájlok nem támogatottak. Tömörítse újra szabványos ZIP-fájlként.",
   "err.zipEncrypted": "Jelszóval védett ZIP-fájl nem tehető közzé.",
-  "err.zipMethod": "Nem támogatott tömörítési mód: {path}"
+  "err.zipMethod": "Nem támogatott tömörítési mód: {path}",
+  "err.badAccess": "Ismeretlen láthatóság. Használja a public, domain vagy private értéket.",
+  "err.accessNeedsAccount": "A „Csak a domain” és a „Privát” láthatóság csak Google-fiókhoz rendelt webhelyeknél érhető el.",
+  "err.accessPublicOff": "Ez a szerver nem engedélyez nyilvános webhelyeket."
 }

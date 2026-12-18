@@ -9,8 +9,9 @@ const { loadConfig } = require('./lib/config');
 const { HttpError } = require('./lib/errors');
 const { LANGUAGES, pickLanguage, translate, messagesFor, direction } = require('./lib/i18n');
 const { toSegments, isIgnored } = require('./lib/paths');
-const { resolveFile, sendFile } = require('./lib/static');
-const { Store } = require('./lib/store');
+const { sendMarkdown, wantsRendered } = require('./lib/mdpage');
+const { resolveFile, sendFile, isMarkdown } = require('./lib/static');
+const { Store, ACCESS_LEVELS } = require('./lib/store');
 
 const PUBLIC_DIR = path.join(__dirname, 'public');
 const HOME_FILE = path.join(PUBLIC_DIR, 'index.html');
@@ -142,6 +143,7 @@ function createApp(config) {
     hasIndex: site.hasIndex,
     home: site.home ?? null, // index.html 대신 첫 화면으로 쓰는 파일
     claimed: Boolean(site.owner), // 계정에 연결된 사이트인지
+    access: accessOf(site), // 'public' | 'domain' | 'private'
   });
 
   function checkRateLimit(req) {
@@ -167,6 +169,7 @@ function createApp(config) {
     throw new HttpError(403, token ? 'err.badToken' : 'err.forbidden');
   }
 
+  // SITE_ACCESS=domain이면 서버 전체에서 전체 공개를 막고, 사이트는 기본으로 도메인 제한이 된다.
   const restricted = () => config.siteAccess === 'domain';
   // 접근 제한 모드에서는 사이트마다 소유 계정이 있어야 하므로 배포에도 로그인이 필요하다.
   const loginRequired = () => Boolean(config.requireLogin) || restricted();
@@ -184,10 +187,38 @@ function createApp(config) {
     return site.ownerEmail ? site.ownerEmail.split('@').pop().toLowerCase() : null;
   }
 
-  /** 접근 제한 모드에서 who({ sub, domain })가 사이트를 볼 수 있는지. */
-  function canView(site, who) {
+  /** 이 서버에서 고를 수 있는 공개 범위. 도메인 제한·비공개는 Google 로그인이 있어야 한다. */
+  function accessOptions() {
+    if (!auth.enabled) return ['public'];
+    return restricted() ? ['domain', 'private'] : ['public', 'domain', 'private'];
+  }
+
+  /**
+   * 사이트의 실제 공개 범위. 따로 정하지 않은 사이트는 서버 기본값을 따르고,
+   * 서버가 전체 공개를 막아 두었으면(SITE_ACCESS=domain) 전체 공개로 정한 사이트도 도메인 제한이 된다.
+   */
+  function accessOf(site) {
+    const access = ACCESS_LEVELS.has(site.access) ? site.access : restricted() ? 'domain' : 'public';
+    return access === 'public' && restricted() ? 'domain' : access;
+  }
+
+  /**
+   * 새로 정하려는 공개 범위를 확인한다. 값이 없으면 null(서버 기본값).
+   * hasOwner: 계정에 연결된 사이트인지. 도메인 제한·비공개는 소유 계정을 기준으로 판단하므로 꼭 필요하다.
+   */
+  function checkAccess(access, hasOwner) {
+    if (access === undefined || access === null || access === '') return null;
+    if (!ACCESS_LEVELS.has(access)) throw new HttpError(400, 'err.badAccess');
+    if (access === 'public' && restricted()) throw new HttpError(400, 'err.accessPublicOff');
+    if (access !== 'public' && (!auth.enabled || !hasOwner)) throw new HttpError(400, 'err.accessNeedsAccount');
+    return access;
+  }
+
+  /** who({ sub, domain })가 공개 범위가 access인 사이트를 볼 수 있는지. */
+  function canView(site, who, access) {
     if (!site.owner) return false;
     if (who.sub === site.owner) return true;
+    if (access === 'private') return false;
     const domain = ownerDomain(site);
     return Boolean(domain) && who.domain === domain;
   }
@@ -218,11 +249,12 @@ function createApp(config) {
     sendJson(res, deploy.siteName ? 200 : 201, { ...publicSite(site), ...(token ? { token } : {}) });
   }
 
-  /** ZIP 하나로 생성/업데이트를 한 번에 끝낸다(curl용). */
-  async function deployZip(req, res, siteName) {
+  /** ZIP 하나로 생성/업데이트를 한 번에 끝낸다(curl용). 새 사이트는 ?access=로 공개 범위를 정할 수 있다. */
+  async function deployZip(req, res, siteName, query) {
     const owner = siteName ? null : creator(req);
+    const access = siteName ? null : checkAccess(query.get('access'), Boolean(owner));
     checkRateLimit(req);
-    const deploy = await store.createDeploy({ siteName, owner });
+    const deploy = await store.createDeploy({ siteName, owner, access });
     try {
       await store.putZip(deploy, req);
       await publishResponse(res, deploy);
@@ -244,6 +276,7 @@ function createApp(config) {
         googleLogin: auth.enabled,
         loginRequired: loginRequired(),
         siteAccess: restricted() ? 'domain' : 'public',
+        accessOptions: accessOptions(),
       });
     }
 
@@ -256,8 +289,10 @@ function createApp(config) {
       const body = await readJson(req);
       const site = body.site ? ownedSite(req, body.site) : null;
       const owner = site ? null : creator(req);
+      // 공개 범위는 새 사이트를 만들 때만 정한다. 업데이트는 원래 범위를 그대로 둔다.
+      const access = site ? null : checkAccess(body.access, Boolean(owner));
       checkRateLimit(req);
-      const deploy = await store.createDeploy({ siteName: site?.name ?? null, owner });
+      const deploy = await store.createDeploy({ siteName: site?.name ?? null, owner, access });
       return sendJson(res, 201, { id: deploy.id });
     }
 
@@ -295,7 +330,7 @@ function createApp(config) {
     }
 
     if (pathname === '/api/sites' && method === 'POST') {
-      return deployZip(req, res, null);
+      return deployZip(req, res, null, query);
     }
 
     if (pathname === '/api/sites' && method === 'GET') {
@@ -317,7 +352,15 @@ function createApp(config) {
     match = /^\/api\/sites\/([^/]+)$/.exec(pathname);
     if (match) {
       if (method === 'GET') return sendJson(res, 200, publicSite(ownedSite(req, match[1])));
-      if (method === 'PUT') return deployZip(req, res, ownedSite(req, match[1]).name);
+      if (method === 'PUT') return deployZip(req, res, ownedSite(req, match[1]).name, query);
+      // 공개 범위 바꾸기: { "access": "public" | "domain" | "private" }
+      if (method === 'PATCH') {
+        const site = ownedSite(req, match[1]);
+        const body = await readJson(req);
+        const access = checkAccess(body.access, Boolean(site.owner));
+        if (!access) throw new HttpError(400, 'err.badAccess');
+        return sendJson(res, 200, publicSite(await store.setAccess(site.name, access)));
+      }
       if (method === 'DELETE') {
         await store.deleteSite(ownedSite(req, match[1]).name);
         res.writeHead(204);
@@ -329,7 +372,7 @@ function createApp(config) {
   }
 
   /** 사이트 파일을 서빙한다. rest는 사이트 이름 뒤의 경로("/css/a.css"), 없으면 undefined. */
-  async function serveSite(req, res, site, rest, search, lang, t) {
+  async function serveSite(req, res, site, rest, search, query, lang, t) {
     if (req.method !== 'GET' && req.method !== 'HEAD') {
       res.writeHead(405, { Allow: 'GET, HEAD' });
       return res.end();
@@ -342,10 +385,13 @@ function createApp(config) {
     }
 
     let headers = SITE_HEADERS;
-    if (restricted()) {
+    const access = accessOf(site);
+    if (access !== 'public') {
       headers = PRIVATE_SITE_HEADERS;
+      // 로그인 설정을 나중에 끈 서버: 누구인지 확인할 방법이 없으므로 아무도 볼 수 없다.
+      if (!auth.enabled) return sendPage(req, res, 403, lang, t('page.denied.title'), t('page.loginOff.body'));
       const user = auth.user(req);
-      if (!user || !canView(site, user)) {
+      if (!user || !canView(site, user, access)) {
         // 이미지·스크립트 같은 하위 요청은 로그인 화면으로 보내 봐야 의미가 없다.
         const dest = req.headers['sec-fetch-dest'];
         if (dest && dest !== 'document') {
@@ -360,7 +406,7 @@ function createApp(config) {
         const domain = ownerDomain(site);
         const reason = !site.owner
           ? t('page.denied.unowned')
-          : domain
+          : domain && access === 'domain'
             ? t('page.denied.domain', { domain, email: user.email })
             : t('page.denied.ownerOnly', { email: user.email });
         return sendPage(req, res, 403, lang, t('page.denied.title'), reason, {
@@ -370,22 +416,30 @@ function createApp(config) {
       }
     }
 
+    // 마크다운 파일은 브라우저로 열면 HTML 문서로 렌더링하고, 스크립트가 읽어 갈 때는 원문을 준다.
+    const send = async ({ file, stat }, status = 200) => {
+      if (!isMarkdown(file)) return sendFile(req, res, file, stat, { status, headers });
+      const mdHeaders = { ...headers, Vary: 'Sec-Fetch-Dest, Accept' };
+      if (wantsRendered(req, query) && await sendMarkdown(req, res, file, stat, { status, headers: mdHeaders })) return;
+      return sendFile(req, res, file, stat, { status, headers: mdHeaders });
+    };
+
     const root = store.siteRoot(site);
-    const found = await resolveFile(root, rest);
+    // index.html이 없는 사이트: 하나뿐인 HTML 파일이나 README.md 등을 첫 화면으로 보여 준다.
+    if (site.home && /^\/+$/.test(rest)) {
+      const home = await resolveFile(root, `/${encodeURIComponent(site.home)}`);
+      if (home?.file) return send(home);
+    }
+
+    const found = await resolveFile(root, rest, { markdown: true });
     if (found?.redirect) {
       res.writeHead(301, { Location: base + found.redirect + search });
       return res.end();
     }
-    if (found) return sendFile(req, res, found.file, found.stat, { headers });
-
-    // index.html이 없는 사이트: 하나뿐인 HTML 파일을 첫 화면으로 보여 준다.
-    if (site.home && /^\/+$/.test(rest)) {
-      const home = await resolveFile(root, `/${encodeURIComponent(site.home)}`);
-      if (home?.file) return sendFile(req, res, home.file, home.stat, { headers });
-    }
+    if (found) return send(found);
 
     const custom = await resolveFile(root, '/404.html');
-    if (custom?.file) return sendFile(req, res, custom.file, custom.stat, { status: 404, headers });
+    if (custom?.file) return send(custom, 404);
     return sendPage(req, res, 404, lang, t('page.notFound.title'), t('page.notFound.site'));
   }
 
@@ -489,7 +543,7 @@ function createApp(config) {
     const match = /^\/([a-z0-9][a-z0-9-]*)(\/.*)?$/.exec(pathname);
     const name = match && !RESERVED.has(match[1]) ? match[1] : null;
     const site = name ? store.getSite(name) : null;
-    if (site) return serveSite(req, res, site, match[2], search, lang, t);
+    if (site) return serveSite(req, res, site, match[2], search, query, lang, t);
     return serveApp(req, res, pathname, lang, t, Boolean(name));
   }
 
@@ -577,7 +631,9 @@ async function main() {
     const mode = config.requireLogin || config.siteAccess === 'domain' ? '배포하려면 필수' : '선택';
     console.log(`  로그인        Google (${mode})${domains.length ? ` · 허용 도메인: ${domains.join(', ')}` : ''}`);
     console.log(`  리디렉션 URI  ${auth.redirectUri}  (Google Cloud 콘솔에 등록)`);
-    console.log(`  사이트 열람   ${config.siteAccess === 'domain' ? '로그인 필요 · 올린 계정과 같은 도메인만' : '누구나 (SITE_ACCESS=domain으로 제한 가능)'}`);
+    console.log(`  사이트 열람   ${config.siteAccess === 'domain'
+      ? '사이트별 도메인 제한·비공개 (전체 공개는 막힘)'
+      : '사이트별 전체 공개·도메인 제한·비공개 (기본: 전체 공개)'}`);
   } else {
     console.log('  로그인        사용 안 함 (.env에 GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET을 넣으면 켜짐)');
   }

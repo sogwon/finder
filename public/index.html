@@ -52,8 +52,12 @@
         <p class="dz-sub" id="idle-sub">{{drop.sub}}</p>
         <div class="actions" id="idle-actions">
           <button type="button" class="btn btn-primary" id="pick-folder">{{drop.pickFolder}}</button>
-          <button type="button" class="btn" id="pick-zip">{{drop.pickZip}}</button>
+          <button type="button" class="btn" id="pick-file">{{drop.pickFile}}</button>
         </div>
+        <label class="access-pick" id="access-pick" hidden>
+          <span>{{access.label}}</span>
+          <select class="access-select" id="access-select" autocomplete="off"></select>
+        </label>
         <div class="actions" id="idle-login" hidden>
           <a class="btn btn-primary" href="/auth/google">{{auth.signIn}}</a>
         </div>
@@ -100,7 +104,8 @@
       </div>
 
       <input type="file" id="input-folder" webkitdirectory multiple hidden>
-      <input type="file" id="input-zip" accept=".zip,application/zip,application/x-zip-compressed" hidden>
+      <input type="file" id="input-file" multiple
+        accept=".zip,.html,.htm,.md,.markdown,application/zip,application/x-zip-compressed,text/html,text/markdown" hidden>
     </section>
 
     <p class="limits" id="limits"></p>

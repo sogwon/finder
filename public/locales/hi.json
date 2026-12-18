@@ -13,10 +13,15 @@
   "drop.title": "अपना फ़ोल्डर यहां ड्रॉप करें",
   "drop.titleUpdate": "नए वर्शन वाला फ़ोल्डर ड्रॉप करें",
   "drop.titleLocked": "डिप्लॉय करने के लिए साइन इन करें",
-  "drop.sub": "आपकी HTML फ़ाइलों वाला फ़ोल्डर या ZIP फ़ाइल",
+  "drop.sub": "एक फ़ोल्डर, ZIP फ़ाइल, या HTML और Markdown (.md) फ़ाइलें",
   "drop.subLocked": "अपने Google खाते से साइन इन करें, फिर फ़ोल्डर या ZIP फ़ाइल ड्रॉप करें",
   "drop.pickFolder": "फ़ोल्डर चुनें",
-  "drop.pickZip": "ZIP फ़ाइल चुनें",
+  "drop.pickFile": "फ़ाइलें चुनें",
+  "access.label": "दृश्यता",
+  "access.public": "सार्वजनिक",
+  "access.domain": "केवल डोमेन",
+  "access.private": "निजी",
+  "access.failedTitle": "दृश्यता नहीं बदली जा सकी",
   "update.banner": "{name} को अपडेट किया जा रहा है",
   "upload.checking": "फ़ाइलें जांची जा रही हैं…",
   "upload.uploading": "अपलोड हो रहा है…",
@@ -107,5 +112,8 @@
   "err.zipCorrupt": "ZIP फ़ाइल खराब है या मान्य ZIP नहीं है।",
   "err.zip64": "ZIP64 फ़ाइलें काम नहीं करतीं। कृपया सामान्य ZIP के रूप में दोबारा कंप्रेस करें।",
   "err.zipEncrypted": "पासवर्ड से सुरक्षित ZIP फ़ाइलें डिप्लॉय नहीं की जा सकतीं।",
-  "err.zipMethod": "कंप्रेशन का यह तरीका काम नहीं करता: {path}"
+  "err.zipMethod": "कंप्रेशन का यह तरीका काम नहीं करता: {path}",
+  "err.badAccess": "अज्ञात दृश्यता। public, domain या private का उपयोग करें।",
+  "err.accessNeedsAccount": "केवल डोमेन और निजी दृश्यता सिर्फ़ Google खाते से जुड़ी साइटों के लिए उपलब्ध है।",
+  "err.accessPublicOff": "इस सर्वर पर सार्वजनिक साइटों की अनुमति नहीं है।"
 }

@@ -13,10 +13,15 @@
   "drop.title": "Slip din mappe her",
   "drop.titleUpdate": "Slip mappen med den nye version",
   "drop.titleLocked": "Log ind for at udgive",
-  "drop.sub": "En mappe eller ZIP-fil med dine HTML-filer",
+  "drop.sub": "En mappe, en ZIP-fil eller HTML- og Markdown-filer (.md)",
   "drop.subLocked": "Log ind med din Google-konto, og slip derefter en mappe eller ZIP-fil",
   "drop.pickFolder": "Vælg mappe",
-  "drop.pickZip": "Vælg ZIP-fil",
+  "drop.pickFile": "Vælg filer",
+  "access.label": "Synlighed",
+  "access.public": "Offentlig",
+  "access.domain": "Kun domænet",
+  "access.private": "Privat",
+  "access.failedTitle": "Synligheden kunne ikke ændres",
   "update.banner": "Opdaterer {name}",
   "upload.checking": "Kontrollerer filer…",
   "upload.uploading": "Uploader…",
@@ -107,5 +112,8 @@
   "err.zipCorrupt": "ZIP-filen er beskadiget eller ikke en gyldig ZIP-fil.",
   "err.zip64": "ZIP64-filer understøttes ikke. Komprimer igen som en almindelig ZIP-fil.",
   "err.zipEncrypted": "Adgangskodebeskyttede ZIP-filer kan ikke udgives.",
-  "err.zipMethod": "Komprimeringsmetoden understøttes ikke: {path}"
+  "err.zipMethod": "Komprimeringsmetoden understøttes ikke: {path}",
+  "err.badAccess": "Ukendt synlighed. Brug public, domain eller private.",
+  "err.accessNeedsAccount": "Synligheden \"Kun domænet\" og \"Privat\" er kun tilgængelig for websteder, der er knyttet til en Google-konto.",
+  "err.accessPublicOff": "Offentlige websteder er ikke tilladt på denne server."
 }

@@ -13,10 +13,15 @@
   "drop.title": "ここにフォルダをドロップ",
   "drop.titleUpdate": "新しいバージョンのフォルダをドロップ",
   "drop.titleLocked": "ログインするとデプロイできます",
-  "drop.sub": "HTML ファイルを含むフォルダまたは ZIP ファイル",
+  "drop.sub": "フォルダ、ZIP ファイル、または HTML・Markdown(.md)ファイル",
   "drop.subLocked": "Google アカウントでログインしてから、フォルダまたは ZIP ファイルをドロップしてください",
   "drop.pickFolder": "フォルダを選択",
-  "drop.pickZip": "ZIP ファイルを選択",
+  "drop.pickFile": "ファイルを選択",
+  "access.label": "公開範囲",
+  "access.public": "全体に公開",
+  "access.domain": "ドメイン限定",
+  "access.private": "非公開",
+  "access.failedTitle": "公開範囲を変更できませんでした",
   "update.banner": "{name} を更新",
   "upload.checking": "ファイルを確認中…",
   "upload.uploading": "アップロード中…",
@@ -107,5 +112,8 @@
   "err.zipCorrupt": "ZIP ファイルが破損しているか、正しい ZIP 形式ではありません。",
   "err.zip64": "ZIP64 形式には対応していません。通常の ZIP で圧縮し直してください。",
   "err.zipEncrypted": "パスワード付きの ZIP ファイルはデプロイできません。",
-  "err.zipMethod": "対応していない圧縮方式です: {path}"
+  "err.zipMethod": "対応していない圧縮方式です: {path}",
+  "err.badAccess": "不明な公開範囲です。public、domain、private のいずれかを指定してください。",
+  "err.accessNeedsAccount": "ドメイン限定と非公開は、Google アカウントに登録されたサイトでのみ使えます。",
+  "err.accessPublicOff": "このサーバーでは全体に公開できません。"
 }

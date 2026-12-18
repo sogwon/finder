@@ -13,10 +13,15 @@
   "drop.title": "Slipp mappen din her",
   "drop.titleUpdate": "Slipp mappen med den nye versjonen",
   "drop.titleLocked": "Logg inn for å publisere",
-  "drop.sub": "En mappe eller ZIP-fil med HTML-filene dine",
+  "drop.sub": "En mappe, en ZIP-fil eller HTML- og Markdown-filer (.md)",
   "drop.subLocked": "Logg inn med Google-kontoen din, og slipp deretter en mappe eller ZIP-fil",
   "drop.pickFolder": "Velg mappe",
-  "drop.pickZip": "Velg ZIP-fil",
+  "drop.pickFile": "Velg filer",
+  "access.label": "Synlighet",
+  "access.public": "Offentlig",
+  "access.domain": "Bare domenet",
+  "access.private": "Privat",
+  "access.failedTitle": "Kunne ikke endre synligheten",
   "update.banner": "Oppdaterer {name}",
   "upload.checking": "Kontrollerer filer…",
   "upload.uploading": "Laster opp…",
@@ -107,5 +112,8 @@
   "err.zipCorrupt": "ZIP-filen er skadet eller ikke en gyldig ZIP-fil.",
   "err.zip64": "ZIP64-filer støttes ikke. Komprimer på nytt som en vanlig ZIP-fil.",
   "err.zipEncrypted": "Passordbeskyttede ZIP-filer kan ikke publiseres.",
-  "err.zipMethod": "Komprimeringsmetoden støttes ikke: {path}"
+  "err.zipMethod": "Komprimeringsmetoden støttes ikke: {path}",
+  "err.badAccess": "Ukjent synlighet. Bruk public, domain eller private.",
+  "err.accessNeedsAccount": "Synligheten «Bare domenet» og «Privat» er bare tilgjengelig for nettsteder som er knyttet til en Google-konto.",
+  "err.accessPublicOff": "Offentlige nettsteder er ikke tillatt på denne serveren."
 }
