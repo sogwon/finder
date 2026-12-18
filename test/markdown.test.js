@@ -12,6 +12,7 @@ const { renderMarkdown } = require('../lib/markdown');
 const { highlight } = require('../lib/highlight');
 
 const md = (text) => renderMarkdown(text).html;
+const { highlightMarkdownSource, splitHtmlLines } = require('../lib/mdsource');
 
 describe('마크다운 렌더링', () => {
   test('제목·문단·강조·코드 조각', () => {
@@ -202,8 +203,9 @@ describe('마크다운 사이트', () => {
     assert.match(page.text, /<label class="tab" for="view-rendered">/);
     assert.match(page.text, /<label class="tab" for="view-source">/);
     assert.match(page.text, /<a class="raw-link" href="\?raw">/);
-    assert.match(page.text, /<span class="line"># Notes<\/span><span class="line"><\/span><span class="line">```js<\/span>/);
-    assert.match(page.text, /<span class="line">&#60;script&#62;alert\(1\)&#60;\/script&#62;<\/span>/);
+    assert.match(page.text, /<span class="line"><span class="hl-k">#<\/span><span class="md-h"> Notes<\/span><\/span><span class="line"><\/span>/);
+    assert.match(page.text, /<span class="line"><span class="hl-k">```<\/span><span class="hl-t">js<\/span><\/span>/);
+    assert.match(page.text, /<span class="line">&#60;<span class="hl-t">script<\/span>&#62;alert\(1\)&#60;\/<span class="hl-t">script<\/span>&#62;<\/span>/);
     assert.match(page.headers.vary, /Accept-Language/);
 
     const korean = await request('GET', `/${site.name}/`, { ...browser, 'accept-language': 'ko' });
@@ -247,5 +249,35 @@ describe('마크다운 사이트', () => {
     // 원문과 렌더링 결과는 서로 다른 ETag를 쓴다.
     const raw = await request('GET', `/${site.name}/a.md?raw`, browser);
     assert.notEqual(raw.headers.etag, first.headers.etag);
+  });
+});
+
+describe('마크다운 원문 강조', () => {
+  test('여러 줄에 걸친 강조는 줄마다 닫고 다시 연다', () => {
+    assert.deepEqual(splitHtmlLines('a<span class="x">b\nc<span class="y">d\ne</span></span>f'),
+      ['a<span class="x">b</span>', '<span class="x">c<span class="y">d</span></span>', '<span class="x"><span class="y">e</span></span>f']);
+  });
+
+  test('제목·목록·인라인·코드 블록을 칠하고 줄 수를 지킨다', () => {
+    const source = '# Title\n\n- [x] `a|b` [doc](a.md) **bold** _em_\n> quote\n```js\n/* one\ntwo */\n```\n<b>x</b>\n';
+    const lines = highlightMarkdownSource(source);
+    assert.equal(lines.length, 9);
+    assert.equal(lines[0], '<span class="hl-k">#</span><span class="md-h"> Title</span>');
+    assert.match(lines[2], /<span class="hl-s">`a\|b`<\/span>/);
+    assert.match(lines[2], /<span class="hl-f">doc<\/span><span class="hl-k">\]\(<\/span><span class="hl-a">a\.md<\/span>/);
+    assert.match(lines[2], /<span class="md-b">.*bold.*<\/span>/);
+    assert.match(lines[2], /<span class="md-i">.*em.*<\/span>/);
+    assert.match(lines[3], /^<span class="hl-k">&#62; <\/span>quote$/);
+    assert.equal(lines[5], '<span class="hl-c">/* one</span>');
+    assert.equal(lines[6], '<span class="hl-c">two */</span>');
+    assert.match(lines[8], /&#60;<span class="hl-t">b<\/span>&#62;/);
+    for (const line of lines) assert.doesNotMatch(line.replace(/<\/?span[^>]*>/g, ''), /[<>]/);
+  });
+
+  test('글자 수는 그대로다(원문을 잃지 않는다)', () => {
+    const source = 'a *b* __c__ \\* <https://x.y> ~~~\n~~~py\nx = "1"\n~~~\n| a | b |\n|:-|-:|\n[r]: http://z';
+    const text = highlightMarkdownSource(source).map((line) => line.replace(/<[^>]+>/g, '')
+      .replace(/&#(\d+);/g, (m, code) => String.fromCharCode(code))).join('\n');
+    assert.equal(text, source);
   });
 });
