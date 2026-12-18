@@ -1,4 +1,11 @@
 :root {
+  /* 공개 범위 색: 전체 공개(초록) · 도메인 제한(파랑) · 비공개(보라) */
+  --access-public: #1f7a4d;
+  --access-public-soft: #e3f4ea;
+  --access-domain: #1266d6;
+  --access-domain-soft: #e5f0ff;
+  --access-private: #7a3fc4;
+  --access-private-soft: #f1e9fb;
   --bg: #f4f6fa;
   --surface: #ffffff;
   --ink: #12151b;
@@ -30,6 +37,12 @@
     --ok: #5fd39a;
     --warn-bg: #33290c;
     --warn-ink: #f1d27a;
+    --access-public: #5fd39a;
+    --access-public-soft: #12281d;
+    --access-domain: #5aa0ff;
+    --access-domain-soft: #11233f;
+    --access-private: #c39bff;
+    --access-private-soft: #251a38;
   }
 }
 
@@ -96,6 +109,29 @@ body {
 .access-select:hover { border-color: var(--ink); }
 .access-select:disabled { opacity: .5; cursor: default; }
 .access-select option { background: var(--surface); color: var(--ink); }
+[data-access="public"] { --access: var(--access-public); --access-soft: var(--access-public-soft); }
+[data-access="domain"] { --access: var(--access-domain); --access-soft: var(--access-domain-soft); }
+[data-access="private"] { --access: var(--access-private); --access-soft: var(--access-private-soft); }
+.access-select[data-access] { color: var(--access); background: var(--access-soft); border-color: var(--access); font-weight: 600; }
+.access-select[data-access]:hover { border-color: var(--access); filter: brightness(1.05); }
+.access-chip { display: inline-block; padding: 2px 10px; border-radius: 999px; border: 1.5px solid var(--access, var(--line)); background: var(--access-soft, transparent); color: var(--access, var(--ink)); font-weight: 600; font-size: 14px; }
+
+/* ---- 확인 팝업 ---- */
+
+.modal {
+  width: min(100% - 32px, 420px);
+  padding: 24px;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: 0 20px 60px rgb(0 0 0 / .25);
+}
+.modal::backdrop { background: rgb(10 14 20 / .45); }
+.modal h2 { margin: 0 0 8px; font-size: 19px; letter-spacing: -0.01em; }
+.modal-body, .modal-note { margin: 0; color: var(--muted); font-size: 14.5px; }
+.modal-change { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 16px 0 10px; }
+.modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 22px; }
 /* 드롭 박스 아래 한 줄: 왼쪽에 안내 문구, 오른쪽에 공개 범위(새 사이트를 고르는 대기 화면에서만). */
 .deploy-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 16px; margin-top: 12px; }
 .deploy-meta:has(.access-pick:not([hidden])) { justify-content: space-between; }

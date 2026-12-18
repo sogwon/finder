@@ -248,9 +248,35 @@
   // ---------------------------------------------------------- 공개 범위
 
   const ACCESS_LEVELS = ['public', 'domain', 'private'];
+  // 공개 범위별로 누가 볼 수 있는지 알려 주는 문구
+  const VIEWERS = { public: 'limits.publicView', domain: 'limits.domainOnly', private: 'limits.privateOnly' };
 
   /** 로그인한 계정의 사이트만 도메인 제한·비공개로 둘 수 있다. */
   const canChooseAccess = () => Boolean(user) && config.accessOptions.length > 1;
+
+  /** 선택된 공개 범위의 색을 입힌다(data-access). */
+  function paintAccess(select) {
+    select.dataset.access = select.value;
+  }
+
+  /** 공개 범위 확인 팝업. 바꾸기로 하면 true. */
+  function confirmAccessChange(name, from, to) {
+    const dialog = $('access-dialog');
+    const [before, after = ''] = t('access.confirmBody').split('{name}');
+    const bold = element('b', '', name);
+    bold.dir = 'ltr';
+    $('access-dialog-body').replaceChildren(before, bold, after);
+    for (const [id, level] of [['access-dialog-from', from], ['access-dialog-to', to]]) {
+      $(id).textContent = t(`access.${level}`);
+      $(id).dataset.access = level;
+    }
+    $('access-dialog-note').textContent = t(VIEWERS[to]);
+    dialog.returnValue = '';
+    dialog.showModal();
+    return new Promise((resolve) => {
+      dialog.addEventListener('close', () => resolve(dialog.returnValue === 'ok'), { once: true });
+    });
+  }
 
   function accessSelectFor(current) {
     const select = element('select', 'access-select');
@@ -264,6 +290,7 @@
       option.disabled = !config.accessOptions.includes(level);
       select.append(option);
     }
+    paintAccess(select);
     return select;
   }
 
@@ -272,13 +299,14 @@
     const fallback = config.siteAccess === 'domain' ? 'domain' : 'public';
     const fresh = accessSelectFor(config.accessOptions.includes(previous) ? previous : fallback);
     accessSelect.replaceChildren(...fresh.children);
+    paintAccess(accessSelect);
   }
 
   /** 드롭 박스 아래 안내. 열람 범위는 공개 범위를 고를 수 있으면 고른 값을 따른다. */
   function renderLimits() {
     if (!config.loaded) return; // 서버 설정을 받기 전에는 비워 둔다
     const access = accessPick.hidden ? (config.siteAccess === 'domain' ? 'domain' : null) : accessSelect.value;
-    const viewers = { public: 'limits.publicView', domain: 'limits.domainOnly', private: 'limits.privateOnly' }[access];
+    const viewers = VIEWERS[access];
     $('limits').textContent = [
       login.required ? t('limits.loginRequired') : null,
       viewers ? t(viewers) : null,
@@ -286,7 +314,10 @@
       t('limits.maxSize', { size: formatBytes(config.maxBytes) }),
     ].filter(Boolean).join(' · ');
   }
-  accessSelect.addEventListener('change', renderLimits);
+  accessSelect.addEventListener('change', () => {
+    paintAccess(accessSelect);
+    renderLimits();
+  });
 
   // -------------------------------------------------------------- 배포
 
@@ -539,6 +570,11 @@
       select.addEventListener('change', async () => {
         const wanted = select.value;
         const before = site.access || 'public';
+        // 팝업에서 확인하기 전까지는 원래 값으로 둔다.
+        select.value = before;
+        if (!(await confirmAccessChange(site.name, before, wanted))) return;
+        select.value = wanted;
+        paintAccess(select);
         select.disabled = true;
         try {
           const info = await api('PATCH', `/api/sites/${site.name}`, { json: { access: wanted } });
@@ -546,6 +582,7 @@
           accountSites = accountSites.map((other) => (other.name === info.name ? { ...other, ...info } : other));
         } catch (error) {
           select.value = before;
+          paintAccess(select);
           showError(error.message, t('access.failedTitle'));
         } finally {
           select.disabled = Boolean(job);
