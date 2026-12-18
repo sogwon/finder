@@ -385,7 +385,7 @@
     const access = accessPick.hidden ? (config.siteAccess === 'domain' ? 'domain' : null) : accessSelect.value;
     const viewers = VIEWERS[access];
     $('limits').textContent = [
-      login.required ? t('limits.loginRequired') : null,
+      login.required && !user ? t('limits.loginRequired') : null, // 로그인한 뒤에는 필요 없는 안내
       viewers ? t(viewers) : null,
       formatRetention(config.ttlHours),
       t('limits.maxSize', { size: formatBytes(config.maxBytes) }),
