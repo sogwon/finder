@@ -49,6 +49,8 @@ const escapeHtml = (text) => String(text).replace(/[&<>"']/g, (ch) => `&#${ch.ch
 function safeNext(next) {
   if (typeof next !== 'string' || next.length > 2000) return '/';
   if (!next.startsWith('/') || next.startsWith('//') || next.includes('\\')) return '/';
+  // 브라우저는 주소의 탭·줄바꿈을 지우고 해석하므로 "/\t/evil.com"이 "//evil.com"이 된다.
+  if (/[\u0000-\u001f\u007f]/.test(next)) return '/';
   if (next.startsWith('/api/') || next.startsWith('/auth/')) return '/';
   return next;
 }

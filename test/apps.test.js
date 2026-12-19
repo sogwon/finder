@@ -12,8 +12,8 @@ const { after, before, describe, test } = require('node:test');
 
 const { createApp } = require('../server');
 const { detectApp, nodeDockerfile } = require('../lib/apps');
-const { Docker, demux } = require('../lib/docker');
-const { stripCookies, rewriteLocation } = require('../lib/proxy');
+const { Docker, demux, BUILD_LOG_KEEP, BUILD_OUTPUT_LIMIT } = require('../lib/docker');
+const { stripCookies, rewriteLocation, responseHeaders, forwardHeaders } = require('../lib/proxy');
 const { packDirectory } = require('../lib/tar');
 
 // ------------------------------------------------------------- Docker 없이
@@ -96,6 +96,90 @@ describe('tar 묶기', () => {
     } finally {
       await fsp.rm(dir, { recursive: true, force: true });
       await fsp.rm(out, { recursive: true, force: true });
+    }
+  });
+});
+
+describe('프록시 보안', () => {
+  const options = { prefix: '/my-app', cookieNames: new Set(['finder_session']) };
+  const fromApp = (headers, path = '/sw.js') => responseHeaders({ headers }, { ...options, path });
+
+  test('서비스 워커 범위는 앱 경로 안으로만 넓힐 수 있다', () => {
+    for (const value of ['/', '/other-site/', '/my-appx/', '../', '/my-app/../', 'https://evil.example/my-app/', '//evil.example/']) {
+      assert.equal(fromApp({ 'service-worker-allowed': value })['service-worker-allowed'], undefined, value);
+    }
+    for (const [value, path] of [['/my-app/', '/sw.js'], ['/my-app/docs/', '/sw.js'], ['../', '/static/sw.js'], ['./', '/sw.js']]) {
+      assert.equal(fromApp({ 'service-worker-allowed': value }, path)['service-worker-allowed'], value, value);
+    }
+  });
+
+  test('앱은 도메인 전체의 사이트 데이터를 지울 수 없다', () => {
+    const headers = fromApp({ 'clear-site-data': '"cookies", "storage"', 'content-type': 'text/html' });
+    assert.equal(headers['clear-site-data'], undefined);
+    assert.equal(headers['content-type'], 'text/html');
+  });
+
+  test('밑줄 헤더로 finder가 붙이는 헤더를 위조할 수 없다', () => {
+    const req = {
+      headers: { 'x_finder_user_email': 'spoof@example.com', 'x-finder-user-email': 'spoof@example.com', 'x-custom': '1', host: 'h' },
+      socket: { remoteAddress: '127.0.0.1' },
+    };
+    const headers = forwardHeaders(req, { ...options, trustProxy: false, protocol: 'http', userEmail: null });
+    assert.equal(headers['x_finder_user_email'], undefined);
+    assert.equal(headers['x-finder-user-email'], undefined);
+    assert.equal(headers['x-custom'], '1');
+    const signedIn = forwardHeaders(req, { ...options, trustProxy: false, protocol: 'http', userEmail: 'real@example.com' });
+    assert.equal(signedIn['x-finder-user-email'], 'real@example.com');
+  });
+});
+
+describe('빌드 로그', () => {
+  /** /build에 output 바이트만큼 로그를 흘려보내는 가짜 Docker 소켓. */
+  async function fakeDocker(output) {
+    const socketPath = path.join(os.tmpdir(), `finder-fake-docker-${crypto.randomBytes(4).toString('hex')}.sock`);
+    const server = http.createServer((req, res) => {
+      req.resume();
+      req.on('end', () => {
+        res.writeHead(200, { 'content-type': 'application/json' });
+        const line = `${JSON.stringify({ stream: `${'x'.repeat(1000)}\n` })}\n`;
+        let sent = 0;
+        const pump = () => {
+          while (sent < output) {
+            sent += line.length;
+            if (!res.write(line)) return res.once('drain', pump);
+          }
+          res.end(`${JSON.stringify({ stream: 'LAST LINE\n' })}\n`);
+        };
+        res.on('close', () => { sent = Infinity; });
+        pump();
+      });
+    });
+    await new Promise((resolve) => server.listen(socketPath, resolve));
+    return { docker: new Docker(socketPath), close: () => new Promise((resolve) => server.close(resolve)) };
+  }
+
+  test('긴 빌드 로그는 마지막 부분만 남긴다', async () => {
+    const { docker, close } = await fakeDocker(5 * 1024 * 1024);
+    try {
+      const result = await docker.build('t', Buffer.alloc(1024), { timeoutMs: 30 * 1000 });
+      assert.equal(result.ok, true);
+      assert.ok(result.log.length <= BUILD_LOG_KEEP, `${result.log.length}`);
+      assert.match(result.log, /LAST LINE\n$/);
+    } finally {
+      await close();
+    }
+  });
+
+  test('출력이 한도를 넘으면 빌드를 멈춘다', async () => {
+    const { docker, close } = await fakeDocker(BUILD_OUTPUT_LIMIT + 10 * 1024 * 1024);
+    try {
+      const before = process.memoryUsage().rss;
+      const result = await docker.build('t', Buffer.alloc(1024), { timeoutMs: 30 * 1000 });
+      assert.equal(result.ok, false);
+      assert.match(result.log, /빌드 출력이 너무 많아/);
+      assert.ok(process.memoryUsage().rss - before < BUILD_OUTPUT_LIMIT, 'output must not be buffered');
+    } finally {
+      await close();
     }
   });
 });

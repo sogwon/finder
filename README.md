@@ -135,6 +135,7 @@ For Node.js projects without a Dockerfile, finder builds on `node:22-alpine`: it
 - The app receives paths with the site prefix removed: a request to `/name/api/users` arrives as `/api/users`. The prefix is in the `BASE_PATH` environment variable (`/name`) and the `X-Forwarded-Prefix` header. Links and assets in HTML you render must include it (`${process.env.BASE_PATH}/style.css`) or be relative. Redirects to `/login` are rewritten to `/name/login` for you.
 - Keep no state on local disk. The container is replaced on every update and may be stopped when idle; files written inside it are lost.
 - WebSocket connections are passed through.
+- Because apps share one origin, finder filters a few things at the edge: a `Service-Worker-Allowed` header is kept only if it stays inside the app's own path (`/name/`), `Clear-Site-Data` is removed, and request headers with `_` in their name are not passed on (as nginx does), so `X_Finder_User_Email` can't impersonate the real header.
 - For sites that are Domain only or Private (see [Per-site visibility](#per-site-visibility)), finder checks the visitor before the request reaches the app and sends their address in the `X-Finder-User-Email` header, so the app can trust it without its own sign-in.
 
 **Lifecycle.**

@@ -482,7 +482,9 @@ describe('같은 도메인 계정만 사이트 열람 (SITE_ACCESS=domain)', () 
   });
 
   test('로그인 후 돌아갈 주소로 외부 사이트나 API를 끼워 넣을 수 없다', async () => {
-    for (const target of ['https://evil.example/', '//evil.example/x', '/\\evil.example', '/api/sites', '/auth/logout']) {
+    // 브라우저는 주소 속 탭·줄바꿈을 지우므로 "/\t/evil.example"은 "//evil.example"이 된다.
+    for (const target of ['https://evil.example/', '//evil.example/x', '/\\evil.example', '/api/sites', '/auth/logout',
+      '/\t/evil.example', '/\n/evil.example', '/\r\n/evil.example']) {
       const start = await request('GET', `/auth/google?return=${encodeURIComponent(target)}`);
       const state = new URL(start.headers.location).searchParams.get('state');
       const callback = await request('GET', `/auth/google/callback?code=alice&state=${state}`, { cookie: cookieHeader(start), page: false });
