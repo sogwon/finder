@@ -110,7 +110,7 @@ If you use a build tool, set its base path to a relative path (Vite `base: './'`
 
 **The default limits** are 30MB and 5,000 files per site. You can change them in the settings.
 
-**Markdown files** are rendered when a browser opens them. A script that loads a `.md` file with `fetch` still gets the original text, and you can always add `?raw` to the address to see it. HTML written inside Markdown is shown as text, not run, and rendered pages never run scripts. Markdown files larger than 5MB are served as plain text.
+**Markdown files** are rendered when a browser opens them. A script that loads a `.md` file with `fetch` still gets the original text, and you can always add `?raw` to the address to see it. HTML written inside Markdown is shown as text, not run, and rendered pages never run scripts. Markdown files larger than 1MB are served as plain text, and a single paragraph longer than 20,000 characters is shown without inline formatting (links, bold and so on), so that no document can keep the server busy for long.
 
 ## Running Node.js apps
 
@@ -142,7 +142,8 @@ For Node.js projects without a Dockerfile, finder builds on `node:22-alpine`: it
 
 - *Deploy* — The deploy finishes only once the new container answers HTTP. If the build fails or the app exits or never answers, the deploy fails with the build or app log, and the previous version keeps serving.
 - *Scale to zero* — After `APP_IDLE_MINUTES` (15) without requests the container is stopped; the next request starts it again (a cold start of a second or two). Set `0` to keep apps always on.
-- *Limits* — Each app gets `APP_MEMORY_MB` (512) of memory, `APP_CPUS` (0.5) CPU and at most 256 processes, with all Linux capabilities dropped.
+- *Limits* — Each app gets `APP_MEMORY_MB` (512) of memory, `APP_CPUS` (0.5) CPU, at most 256 processes and a `/tmp` of `APP_TMP_MB` (64) MB, with all Linux capabilities dropped. At most `APP_MAX_RUNNING` (20) apps run at once; starting another stops the one that has been idle longest. With `APP_READONLY=1` the app's files are read-only and only `/tmp` is writable.
+- *Builds* — run one at a time (`APP_BUILD_CONCURRENCY`) with `APP_BUILD_CPUS` (1) CPU and no swap. An uploaded Dockerfile can't build from, or copy out of, another site's image.
 - *Logs* — `GET /api/sites/<name>/logs` returns the app's recent output.
 - *Delete or expire* — Removes the container and image as well.
 
@@ -192,6 +193,12 @@ To add a language, add it to the list in `lib/languages.js` and create `public/l
 | `APP_BUILD_MINUTES` | `10` | Build time limit |
 | `APP_START_SECONDS` | `60` | How long a new container has to start answering HTTP |
 | `APP_NAMESPACE` | `finder` | Prefix for container and image names, if several finder servers share one Docker |
+| `APP_MAX_RUNNING` | `20` | Apps running at once. Starting one more stops the one idle longest. `0` means no limit |
+| `APP_TMP_MB` | `64` | Size of each app's `/tmp` (held in memory) |
+| `APP_READONLY` | (none) | If `1`, an app's files are read-only and only `/tmp` is writable |
+| `APP_BUILD_CONCURRENCY` | `1` | Builds that may run at the same time |
+| `APP_BUILD_CPUS` | `1` | CPUs per build |
+| `APP_BUILD_CGROUP_PARENT` | (none) | cgroup (e.g. a systemd slice) to put build containers in, to cap their processes (see DEPLOY.md) |
 
 ## Putting it on the internet
 
@@ -224,6 +231,8 @@ So run it in a way that **only people you trust can upload**. We recommend restr
 
 - Turn it on only where every uploader is trusted. When Google sign-in is configured, deploying an app always requires sign-in.
 - Apps run in containers with memory, CPU and process limits and no Linux capabilities, but a container is not a strong security boundary. Apps can reach the network, including each other and anything the Docker host can reach.
+- **Build steps are less restricted than running apps.** The `RUN` steps of an uploaded Dockerfile run as root with Docker's default capabilities and no process limit; finder only caps their memory, CPU and how many builds run at once. To cap processes too (a fork bomb in a build), put builds in a cgroup with a task limit (`APP_BUILD_CGROUP_PARENT`, see DEPLOY.md).
+- An app's disk writes outside `/tmp` are not capped unless `APP_READONLY=1` is set, so keep an eye on disk space.
 - finder's sign-in cookies are removed from requests before they reach an app, and an app cannot overwrite them.
 - finder needs access to the Docker socket, which amounts to root on that machine. Run it on a machine dedicated to finder.
 

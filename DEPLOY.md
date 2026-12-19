@@ -98,7 +98,22 @@ finder가 Docker를 직접 다루므로 **방법 B(내 리눅스 서버)에서�
 알아 둘 점:
 
 - Docker 소켓에 접근할 수 있으면 호스트의 root와 같습니다. **finder 전용 서버**에서, **믿을 수 있는 사람만 올릴 수 있게**(`GOOGLE_ALLOWED_DOMAINS`) 운영하세요.
-- 앱 하나가 기본 메모리 512MB, CPU 0.5개를 씁니다(`APP_MEMORY_MB`, `APP_CPUS`). 15분간 요청이 없으면 멈추므로(`APP_IDLE_MINUTES`) 동시에 떠 있는 앱 수만큼만 자원이 필요합니다.
+- 앱 하나가 기본 메모리 512MB, CPU 0.5개를 씁니다(`APP_MEMORY_MB`, `APP_CPUS`). 15분간 요청이 없으면 멈추므로(`APP_IDLE_MINUTES`) 동시에 떠 있는 앱 수만큼만 자원이 필요합니다. 동시에 떠 있는 앱은 최대 20개이고(`APP_MAX_RUNNING`), 넘으면 가장 오래 쉰 앱부터 멈춥니다.
+- **빌드의 프로세스 수 제한(권장).** Dockerfile의 `RUN` 단계는 root로 돌고 프로세스 수 제한이 없어서, fork 폭탄 같은 빌드가 서버를 멈출 수 있습니다. systemd를 쓰는 서버라면 슬라이스를 하나 만들어 빌드를 그 안에 넣으세요.
+
+  ```bash
+  # /etc/systemd/system/finder-build.slice
+  sudo tee /etc/systemd/system/finder-build.slice >/dev/null <<'UNIT'
+  [Slice]
+  TasksMax=512
+  CPUQuota=200%
+  MemoryMax=2G
+  UNIT
+  sudo systemctl daemon-reload && sudo systemctl start finder-build.slice
+  ```
+
+  그리고 `.env`에 `APP_BUILD_CGROUP_PARENT=finder-build.slice`를 넣습니다. Docker가 systemd cgroup 드라이버를 쓸 때(`docker info`의 `Cgroup Driver: systemd`) 동작합니다.
+- 앱이 `/tmp` 밖에 쓰는 파일은 크기 제한이 없습니다. 디스크 사용량을 가끔 확인하거나 `APP_READONLY=1`로 앱 파일 시스템을 읽기 전용으로 만드세요(쓰기는 `/tmp` 64MB만 가능).
 - 이미지와 컨테이너 이름은 `finder-app`으로 시작합니다. `docker image prune -a`로 앱 이미지가 지워져도, finder가 저장해 둔 원본으로 다음 요청 때 다시 빌드합니다.
 - npm 레지스트리에 접속할 수 있어야 빌드됩니다. 사내 레지스트리를 쓴다면 앱 폴더에 `.npmrc`를 넣으세요.
 

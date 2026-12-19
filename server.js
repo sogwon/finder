@@ -480,6 +480,8 @@ function createApp(config, { docker = null } = {}) {
     protocol: config.baseUrl.protocol.replace(/:$/, ''),
     // 도메인 제한·비공개 사이트에서만, finder가 확인한 방문자 이메일을 앱에 알려 준다.
     userEmail: viewer?.email ?? null,
+    // 로그인한 사람만 볼 수 있는 앱의 응답은 공유 캐시에 남지 않게 한다.
+    privateCache: Boolean(viewer),
   });
 
   /** 앱 사이트 요청을 컨테이너로 넘긴다. 멈춰 있으면 깨운다. */

@@ -273,6 +273,52 @@ describe('마크다운 렌더링 보안', () => {
   });
 });
 
+describe('마크다운 처리 시간', () => {
+  // 점검에서 처리 시간이 입력 크기의 제곱 이상으로 늘던 입력들. 이제는 크기에 비례해야 한다.
+  const N = 200 * 1024;
+  const rep = (s) => s.repeat(Math.ceil(N / s.length)).slice(0, N);
+  const inputs = {
+    'brackets': rep('['),
+    'bracket-a': rep('[a'),
+    'image-brackets': rep('![[a]'),
+    'link-open': rep('[a]('),
+    'table-sep-spaces': `a|b\n|-${' '.repeat(N)}x`,
+    'trailing-spaces': `a${' '.repeat(N)}x`,
+    'source-spaces': `${' '.repeat(N)}x`,
+    'strong': rep('**a '),
+    'underscore-strong': rep('__a '),
+    'em': rep('*a '),
+    'del': rep('~~a '),
+    'quotes': rep('>'),
+    'yaml-key-spaces': `\`\`\`yaml\na${' '.repeat(N)}x: y\n\`\`\``,
+    'ini-key-spaces': `\`\`\`ini\na${' '.repeat(N)}x = y\n\`\`\``,
+    'bash-vars': `\`\`\`bash\n${rep('${')}\n\`\`\``,
+    'rust-raw': `\`\`\`rust\n${rep('r#"')}\n\`\`\``,
+  };
+  for (const [name, text] of Object.entries(inputs)) {
+    test(`${name} (200KB)는 금방 끝난다`, () => {
+      const started = Date.now();
+      md(text);
+      highlightMarkdownSource(text);
+      assert.ok(Date.now() - started < 1500, `${name}: ${Date.now() - started}ms`);
+    });
+  }
+
+  test('아주 긴 문단은 인라인 문법 없이 글자 그대로 보여 준다', () => {
+    const long = `**bold** ${'x '.repeat(15000)}`;
+    const html = md(long);
+    assert.doesNotMatch(html, /<strong>/);
+    assert.match(html, /\*\*bold\*\*/);
+    assert.match(md('**bold** short'), /<strong>bold<\/strong>/);
+  });
+
+  test('표 구분 줄은 정규식 없이도 같은 규칙으로 알아본다', () => {
+    assert.match(md('a | b\n--- | :-:\n1 | 2'), /<table>/);
+    assert.match(md("| a | b |\n|:--|--:|\n| 1 | 2 |"), /<th style="text-align:left">a<\/th><th style="text-align:right">b/);
+    assert.doesNotMatch(md('a | b\n--- | x\n1 | 2'), /<table>/);
+  });
+});
+
 describe('마크다운 원문 강조', () => {
   test('여러 줄에 걸친 강조는 줄마다 닫고 다시 연다', () => {
     assert.deepEqual(splitHtmlLines('a<span class="x">b\nc<span class="y">d\ne</span></span>f'),

@@ -11,9 +11,10 @@ const path = require('node:path');
 const { after, before, describe, test } = require('node:test');
 
 const { createApp } = require('../server');
-const { detectApp, nodeDockerfile } = require('../lib/apps');
+const { AppRuntime, detectApp, nodeDockerfile } = require('../lib/apps');
+const { checkDockerfile } = require('../lib/dockerfile');
 const { Docker, demux, BUILD_LOG_KEEP, BUILD_OUTPUT_LIMIT } = require('../lib/docker');
-const { stripCookies, rewriteLocation, responseHeaders, forwardHeaders } = require('../lib/proxy');
+const { stripCookies, rewriteLocation, responseHeaders, forwardHeaders, privateCacheControl } = require('../lib/proxy');
 const { packDirectory } = require('../lib/tar');
 
 // ------------------------------------------------------------- Docker 없이
@@ -119,6 +120,18 @@ describe('프록시 보안', () => {
     assert.equal(headers['content-type'], 'text/html');
   });
 
+  test('로그인한 사람만 볼 수 있는 앱의 응답은 공유 캐시에 남지 않는다', () => {
+    assert.equal(privateCacheControl('public, s-maxage=600, max-age=60'), 'private, max-age=60');
+    assert.equal(privateCacheControl(undefined), 'private, no-cache');
+    assert.equal(privateCacheControl('no-store'), 'no-store');
+    const restricted = fromApp({ 'cache-control': 'public, max-age=3600', vary: 'Accept' });
+    assert.equal(restricted['cache-control'], 'public, max-age=3600'); // 공개 사이트는 그대로
+    const headers = responseHeaders({ headers: { 'cache-control': 'public, max-age=3600', vary: 'Accept' } },
+      { ...options, path: '/', privateCache: true });
+    assert.equal(headers['cache-control'], 'private, max-age=3600');
+    assert.equal(headers.vary, 'Accept, Cookie');
+  });
+
   test('밑줄 헤더로 finder가 붙이는 헤더를 위조할 수 없다', () => {
     const req = {
       headers: { 'x_finder_user_email': 'spoof@example.com', 'x-finder-user-email': 'spoof@example.com', 'x-custom': '1', host: 'h' },
@@ -130,6 +143,109 @@ describe('프록시 보안', () => {
     assert.equal(headers['x-custom'], '1');
     const signedIn = forwardHeaders(req, { ...options, trustProxy: false, protocol: 'http', userEmail: 'real@example.com' });
     assert.equal(signedIn['x-finder-user-email'], 'real@example.com');
+  });
+});
+
+describe('Dockerfile 검사', () => {
+  test('일반 이미지·단계 이름·변수 기본값은 허용한다', () => {
+    for (const text of [
+      'FROM node:22-alpine\nRUN echo hi',
+      'ARG V=22\nFROM node:${V}-alpine',
+      'FROM node:22 AS build\nRUN x\nFROM nginx\nCOPY --from=build /a /b',
+      'FROM node:22\nFROM nginx\nCOPY --from=0 /a /b',
+      'FROM scratch',
+      'FROM alpine\nCOPY --from=nginx:latest /etc/nginx /x',
+    ]) assert.equal(checkDockerfile(text, 'finder'), null, text);
+  });
+
+  test('다른 앱의 이미지나 이미지 ID는 어떤 형태로 써도 거부한다', () => {
+    for (const text of [
+      'FROM finder-app/victim:abc',
+      'from FINDER-APP/victim:abc',
+      'FROM docker.io/finder-app/victim:abc',
+      'FROM 2653',
+      'FROM sha256:2653abcd',
+      'ARG X=finder-app/v:1\nFROM $X',
+      'FROM ${NOPE:-finder-app/v:1}',
+      'FROM $NOPE',
+      'FROM alpine\nCOPY --from=finder-app/v:1 /a /b',
+      'FROM alpine\nCOPY --from=abcd1234 /a /b',
+      'FROM \\\n  finder-app/v:1',
+      '# escape=`\nFROM `\n finder-app/v:1',
+      'FROM \\\n# comment\n finder-app/v:1',
+      'FROM --platform=linux/amd64 finder-app/v:1',
+      'FROM alpine\nRUN --mount=type=bind,from=finder-app/v:1,target=/x ls',
+      'FROM alpine\nARG S=finder-app/v:1\nCOPY --from=$S /a /b',
+    ]) assert.notEqual(checkDockerfile(text, 'finder'), null, text);
+  });
+});
+
+describe('앱 런타임 제한', () => {
+  const runtimeOptions = {
+    namespace: 'unit', nodeImage: 'node:22-alpine', memoryMb: 64, cpus: 0.5, idleMs: 0,
+    buildTimeoutMs: 1000, startTimeoutMs: 1000, buildConcurrency: 1, maxRunning: 2,
+  };
+
+  test('빌드는 정한 수만큼만 동시에 진행한다', async () => {
+    let active = 0;
+    let peak = 0;
+    const docker = {
+      build: async () => {
+        active++;
+        peak = Math.max(peak, active);
+        await new Promise((resolve) => setTimeout(resolve, 30));
+        active--;
+        return { ok: true, log: '' };
+      },
+    };
+    const dir = await fsp.mkdtemp(path.join(os.tmpdir(), 'finder-build-'));
+    try {
+      await fsp.writeFile(path.join(dir, 'server.js'), '');
+      const runtime = new AppRuntime({ apps: runtimeOptions }, docker);
+      const app = { type: 'node', command: ['node', 'server.js'] };
+      await Promise.all(['a', 'b', 'c', 'd'].map((name) => runtime.build(name, 'x'.repeat(32), dir, app)));
+      assert.equal(peak, 1);
+    } finally {
+      await fsp.rm(dir, { recursive: true, force: true });
+    }
+  });
+
+  test('다른 앱 이미지를 쓰는 Dockerfile은 빌드하기 전에 거부한다', async () => {
+    const dir = await fsp.mkdtemp(path.join(os.tmpdir(), 'finder-build-'));
+    try {
+      await fsp.writeFile(path.join(dir, 'Dockerfile'), 'FROM unit-app/victim:0123\n');
+      const runtime = new AppRuntime({ apps: runtimeOptions }, { build: () => assert.fail('빌드하면 안 된다') });
+      await assert.rejects(runtime.build('a', 'x'.repeat(32), dir, { type: 'dockerfile' }),
+        (err) => err.key === 'err.appBuild' && /unit-app/.test(err.detail));
+    } finally {
+      await fsp.rm(dir, { recursive: true, force: true });
+    }
+  });
+
+  test('동시에 실행 중인 앱이 한도에 이르면 가장 오래 쉰 앱을 멈춘다', async () => {
+    const stopped = [];
+    const runtime = new AppRuntime({ apps: runtimeOptions }, { stopContainer: async (name) => { stopped.push(name); } });
+    const now = Date.now();
+    const make = (name, lastUsed, active = 0) => Object.assign(runtime.track({ name, app: { deployId: `${name}`.padEnd(32, '0') } }),
+      { address: '127.0.0.1:1', lastUsed, active });
+    const old = make('old', now - 5000);
+    make('busy', now - 9000, 1); // 처리 중인 요청이 있으면 멈추지 않는다
+    const fresh = runtime.newInstance({ name: 'new', app: { deployId: '1'.repeat(32) } });
+    await runtime.makeRoom(fresh);
+    assert.deepEqual(stopped, [old.container]);
+    assert.equal(old.address, null);
+
+    // 모두 바쁘면 새 앱을 띄우지 않는다.
+    make('busy2', now, 1);
+    await assert.rejects(runtime.makeRoom(fresh), (err) => err.status === 503);
+  });
+
+  test('컨테이너는 /tmp 크기가 정해지고, 설정하면 파일 시스템이 읽기 전용이다', () => {
+    const runtime = new AppRuntime({ apps: { ...runtimeOptions, tmpMb: 32, readonlyRoot: true } }, {});
+    const spec = runtime.containerSpec(runtime.newInstance({ name: 'a', app: { deployId: '0'.repeat(32) } }));
+    assert.equal(spec.HostConfig.Tmpfs['/tmp'], 'rw,nosuid,nodev,size=32m');
+    assert.equal(spec.HostConfig.ReadonlyRootfs, true);
+    assert.ok(spec.Env.includes('npm_config_cache=/tmp/.npm'));
   });
 });
 
@@ -482,6 +598,43 @@ describe('앱 실행 (Docker)', { timeout: 10 * 60 * 1000 }, async () => {
     assert.equal((await request('GET', `/${site.name}/`)).text, 'now static');
     await new Promise((resolve) => setTimeout(resolve, 500));
     assert.equal((await containersOf(site.name)).length, 0);
+  });
+
+  test('빌드에는 CPU 제한이, 앱에는 크기가 정해진 /tmp가 적용된다', { skip }, async () => {
+    const probe = `FROM ${NODE_IMAGE}
+RUN echo "quota=$(cat /sys/fs/cgroup/cpu/cpu.cfs_quota_us 2>/dev/null || cat /sys/fs/cgroup/cpu.max)"
+WORKDIR /app
+COPY . .
+CMD ["node", "server.js"]
+`;
+    const server = `require('node:http').createServer((q, s) => {
+  const fs = require('node:fs');
+  let big = 'ok';
+  try { fs.writeFileSync('/tmp/big', Buffer.alloc(80 * 1024 * 1024)); big = 'wrote'; } catch (e) { big = e.code; }
+  s.end(JSON.stringify({ tmp: require('node:child_process').execSync('df -m /tmp | tail -1').toString(), big }));
+}).listen(process.env.PORT);`;
+    const res = await deployFiles({ Dockerfile: probe, 'server.js': server });
+    assert.equal(res.status, 201, res.text);
+    const hit = await request('GET', `/${res.json.name}/`);
+    assert.equal(hit.json.big, 'ENOSPC'); // /tmp는 64MB
+    await request('DELETE', `/api/sites/${res.json.name}`, { token: res.json.token });
+
+    // 빌드 로그로 CPU 제한(cpuquota)을 확인한다.
+    const failing = await deployFiles({ Dockerfile: `${probe}RUN false\n`, 'server.js': server });
+    assert.equal(failing.status, 422, failing.text);
+    assert.match(failing.json.log, /quota=(100000|100000 100000)\b/);
+  });
+
+  test('다른 앱의 이미지를 FROM으로 쓰는 Dockerfile은 거부한다', { skip }, async () => {
+    const victim = await deployFiles(nodeApp({ v: 'victim' }));
+    assert.equal(victim.status, 201, victim.text);
+    const image = (await docker.listImages([`finder.ns=${namespace}`, `finder.site=${victim.json.name}`]))[0];
+    for (const from of [image.RepoTags[0], image.Id.replace('sha256:', '').slice(0, 8)]) {
+      const res = await deployFiles({ Dockerfile: `FROM ${from}\nCMD ["cat", "/app/version.json"]\n` });
+      assert.equal(res.status, 422, `${from}: ${res.text}`);
+      assert.match(res.json.log, /다른 앱 이미지/);
+    }
+    await request('DELETE', `/api/sites/${victim.json.name}`, { token: victim.json.token });
   });
 
   test('삭제하면 컨테이너와 이미지를 지운다', { skip }, async () => {
