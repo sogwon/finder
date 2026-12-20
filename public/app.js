@@ -666,6 +666,9 @@
     $('account-email').textContent = user ? user.email : '';
   }
 
+  // 이 화면에서 이미 계정 등록을 물어본 사이트(거절했으면 새로 열 때까지 다시 묻지 않는다).
+  const claimAsked = new Set();
+
   /** 목록을 서버 상태와 맞춘다(만료·삭제된 사이트 제거, 계정 사이트 불러오기). */
   async function refreshSites() {
     if (user) {
@@ -683,12 +686,7 @@
     const sites = localSites();
     const checked = await Promise.all(sites.map(async (site) => {
       try {
-        let info = await api('GET', `/api/sites/${site.name}`, { token: site.token });
-        // 로그인했으면 이 브라우저에서 로그인 없이 만든 사이트를 지금 계정에 등록한다.
-        if (user && !info.claimed) {
-          info = await api('POST', `/api/sites/${site.name}/claim`, { token: site.token });
-          accountSites = [...accountSites.filter((other) => other.name !== info.name), info];
-        }
+        const info = await api('GET', `/api/sites/${site.name}`, { token: site.token });
         // 어느 계정에든 등록된 사이트는 그 계정으로 로그인해야만 보인다.
         if (login.available && info.claimed) return null;
         return { ...site, ...info };
@@ -696,6 +694,22 @@
         return error.status === 404 || error.status === 403 ? null : site;
       }
     }));
+    // 로그인했으면 이 브라우저에서 로그인 없이 만든 사이트를 지금 계정에 등록할지 묻는다.
+    // 목록은 같은 주소의 다른 사이트 스크립트도 바꿀 수 있으므로, 묻지 않고 등록하지 않는다.
+    const unclaimed = user ? checked.filter((site) => site && !site.claimed && !claimAsked.has(site.name)) : [];
+    if (unclaimed.length) {
+      unclaimed.forEach((site) => claimAsked.add(site.name));
+      const names = unclaimed.map((site) => `• ${site.name}`).join('\n');
+      if (confirm(t('sites.claimConfirm', { email: user.email, names }))) {
+        for (const site of unclaimed) {
+          try {
+            const info = await api('POST', `/api/sites/${site.name}/claim`, { token: site.token });
+            accountSites = [...accountSites.filter((other) => other.name !== info.name), info];
+            checked[checked.indexOf(site)] = null; // 계정 목록으로 옮겨 간다(토큰은 이제 쓸 수 없다)
+          } catch { /* 다음에 다시 확인한다 */ }
+        }
+      }
+    }
     // 확인하는 동안 새로 배포된 사이트를 덮어쓰지 않도록 다시 읽어서 합친다.
     const byName = new Map(checked.filter(Boolean).map((site) => [site.name, site]));
     const gone = new Set(sites.filter((_, index) => !checked[index]).map((site) => site.name));

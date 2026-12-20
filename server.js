@@ -288,7 +288,7 @@ function createApp(config, { docker = null } = {}) {
     const owner = siteName ? null : creator(req);
     const access = siteName ? null : checkAccess(query.get('access'), Boolean(owner));
     checkRateLimit(req);
-    const deploy = await store.createDeploy({ siteName, owner, access });
+    const deploy = await store.createDeploy({ siteName, owner, access, requester: auth.apiUser(req) });
     try {
       await store.putZip(deploy, req);
       await publishResponse(res, deploy);
@@ -335,7 +335,7 @@ function createApp(config, { docker = null } = {}) {
       // 공개 범위는 새 사이트를 만들 때만 정한다. 업데이트는 원래 범위를 그대로 둔다.
       const access = site ? null : checkAccess(body.access, Boolean(owner));
       checkRateLimit(req);
-      const deploy = await store.createDeploy({ siteName: site?.name ?? null, owner, access });
+      const deploy = await store.createDeploy({ siteName: site?.name ?? null, owner, access, requester: auth.apiUser(req) });
       return sendJson(res, 201, { id: deploy.id });
     }
 
@@ -382,7 +382,7 @@ function createApp(config, { docker = null } = {}) {
       return sendJson(res, 200, { sites: store.sitesOwnedBy(user.sub).map(publicSite) });
     }
 
-    // 로그인 없이 만든 사이트를 계정에 연결한다. 사이트 토큰과 로그인이 모두 필요하다.
+    // 로그인 없이 만든 사이트를 계정에 연결한다. 사이트 토큰과 로그인이 모두 필요하고, 연결하면 토큰은 폐기된다.
     match = /^\/api\/sites\/([^/]+)\/claim$/.exec(pathname);
     if (match && method === 'POST') {
       const user = auth.apiUser(req);
