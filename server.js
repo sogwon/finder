@@ -21,7 +21,9 @@ const HOME_FILE = path.join(PUBLIC_DIR, 'index.html');
 
 // 업로드된 사이트는 업로드 화면과 같은 출처(도메인/이름/)에서 열린다. 사이트의 스크립트가
 // 업로드 화면이나 API 응답을 프레임·팝업으로 띄워 그 안에서 요청을 보내지 못하도록,
-// 사이트 콘텐츠가 아닌 모든 응답에 이 헤더를 붙인다.
+// 사이트 콘텐츠가 아닌 모든 응답에 이 헤더를 붙인다. 사이트 문서가 같은 COOP를 가지면
+// 팝업과 분리되지 않으므로, 앱 응답의 COOP는 proxy에서 지우고 페이지 토큰은 같은 출처에서
+// 시작된 탐색에 싣지 않는다(renderHome).
 const GUARD_HEADERS = {
   'X-Frame-Options': 'DENY',
   'Cross-Origin-Opener-Policy': 'same-origin',
@@ -41,7 +43,10 @@ const RESERVED = new Set(['api', 'auth', 'locales']);
 const BAD_PATH_CODES = new Set(['EEXIST', 'ENOTDIR', 'EISDIR', 'ENAMETOOLONG', 'EINVAL', 'ERR_FS_EISDIR']);
 const ABORT_CODES = new Set(['ERR_STREAM_PREMATURE_CLOSE', 'ECONNRESET', 'EPIPE']);
 // 앱으로 넘기지 않는(앱이 덮어쓸 수도 없는) finder의 로그인 쿠키.
-const FINDER_COOKIES = new Set(['finder_session', 'finder_login', '__Host-finder_session', '__Host-finder_login']);
+const FINDER_COOKIES = new Set([
+  'finder_session', 'finder_login', 'finder_handoff',
+  '__Host-finder_session', '__Host-finder_login', '__Host-finder_handoff',
+]);
 
 const escapeHtml = (text) => String(text).replace(/[&<>"']/g, (ch) => `&#${ch.charCodeAt(0)};`);
 
@@ -70,6 +75,23 @@ function sendJson(res, status, data) {
 function redirect(res, location, cookies = []) {
   res.writeHead(302, { Location: location, 'Set-Cookie': cookies, 'Cache-Control': 'no-store' });
   res.end();
+}
+
+// 서비스 워커 스크립트 요청에 돌려주는 스크립트. 이미 등록된 워커도 브라우저가 업데이트를
+// 확인할 때 이것으로 바뀌어, 아무 요청도 가로채지 않고 스스로 등록을 해제한다.
+const SERVICE_WORKER_KILLER = [
+  "self.addEventListener('install', () => self.skipWaiting());",
+  "self.addEventListener('activate', (event) => event.waitUntil(self.registration.unregister()));",
+  '',
+].join('\n');
+
+function sendServiceWorkerKiller(req, res) {
+  res.writeHead(200, {
+    'Content-Type': 'text/javascript; charset=utf-8',
+    'Content-Length': Buffer.byteLength(SERVICE_WORKER_KILLER),
+    'Cache-Control': 'no-store',
+  });
+  res.end(req.method === 'HEAD' ? undefined : SERVICE_WORKER_KILLER);
 }
 
 /** 간단한 안내 페이지. link를 주면 { href, label } 버튼을 함께 보여 준다. */
@@ -291,6 +313,14 @@ function createApp(config, { docker = null } = {}) {
         apps: Boolean(apps),
         accessOptions: accessOptions(),
       });
+    }
+
+    // 업로드 화면이 같은 출처 안에서 자기 자신을 다시 열기 직전에 부른다(renderHome 참고).
+    if (pathname === '/api/page-handoff' && method === 'POST') {
+      if (!auth.apiUser(req)) throw new HttpError(401, 'err.needAuth');
+      const { nonce, cookie } = auth.issueHandoff(req);
+      res.setHeader('Set-Cookie', [cookie]);
+      return sendJson(res, 200, { handoff: nonce });
     }
 
     if (pathname === '/api/me' && method === 'GET') {
@@ -577,20 +607,27 @@ function createApp(config, { docker = null } = {}) {
   /**
    * 업로드 화면. 고른 언어의 문구를 채워서 내려보낸다.
    *
-   * 이 응답에는 로그인한 사람의 페이지 토큰이 들어 있으므로, 주소창으로 직접 여는
-   * 경우(Sec-Fetch-Dest: document)에만 토큰을 싣고 스크립트의 fetch에는 응답하지 않는다.
-   * 같은 출처에서 도는 업로드된 사이트의 스크립트가 토큰을 읽어 가지 못하게 하기 위해서다.
+   * 이 응답에는 로그인한 사람의 페이지 토큰이 들어 있으므로, 문서로 여는 경우
+   * (Sec-Fetch-Dest: document)에만 토큰을 싣고 스크립트의 fetch에는 응답하지 않는다.
+   * 또 같은 출처에서 시작된 탐색(Sec-Fetch-Site: same-origin)에는 토큰을 싣지 않는다.
+   * 업로드된 사이트의 스크립트가 window.open('/')이나 링크로 연 창에서 토큰을 읽어 가지
+   * 못하게 하기 위해서다. 주소창·북마크(none)나 Google 로그인에서 돌아오는 경우(cross-site)에는
+   * 싣고, 업로드 화면이 스스로 다시 여는 경우는 일회용 handoff 값(/api/page-handoff)으로 허용한다.
    */
   async function renderHome(req, res, lang) {
     const dest = req.headers['sec-fetch-dest'];
     if (dest !== undefined && dest !== 'document') throw new HttpError(403, 'err.crossOrigin');
+    const fetchSite = req.headers['sec-fetch-site'];
+    const given = new URL(req.url, 'http://x').searchParams.get('h');
+    const handoff = auth.enabled && fetchSite === 'same-origin' && auth.checkHandoff(req, given);
+    const withToken = dest === 'document' && fetchSite !== undefined && (fetchSite !== 'same-origin' || handoff);
 
     const messages = messagesFor(lang);
     const boot = {
       lang,
       // 안내 페이지 문구(page.*)는 서버에서만 쓴다.
       messages: Object.fromEntries(Object.entries(messages).filter(([key]) => !key.startsWith('page.'))),
-      pageToken: dest === 'document' ? auth.pageToken(req) : '',
+      pageToken: withToken ? auth.pageToken(req) : '',
     };
     const languageOptions = LANGUAGES
       .map(({ code, name }) => `<option value="${code}"${code === lang ? ' selected' : ''}>${escapeHtml(name)}</option>`)
@@ -611,7 +648,9 @@ function createApp(config, { docker = null } = {}) {
       'Content-Length': Buffer.byteLength(body),
       'Content-Language': lang,
       'Cache-Control': 'no-store',
-      Vary: 'Accept-Language, Cookie, Sec-Fetch-Dest',
+      Vary: 'Accept-Language, Cookie, Sec-Fetch-Dest, Sec-Fetch-Site',
+      // handoff 값은 한 번만 쓴다. 값이 맞지 않는 요청(사이트가 연 창 등)으로는 지우지 않는다.
+      ...(handoff ? { 'Set-Cookie': [auth.clearHandoffCookie()] } : {}),
     });
     res.end(req.method === 'HEAD' ? undefined : body);
   }
@@ -630,6 +669,9 @@ function createApp(config, { docker = null } = {}) {
 
   async function route(req, res) {
     if (!req.url.startsWith('/')) throw new HttpError(400, 'err.badRequest');
+    // 서비스 워커는 응답 헤더(COOP 등)를 마음대로 붙일 수 있어, 같은 출처의 업로드 화면을
+    // 지키는 장치를 우회할 수 있다. 그래서 어느 경로에서도 서비스 워커를 등록하지 못하게 한다.
+    if (req.headers['service-worker'] === 'script') return sendServiceWorkerKiller(req, res);
     // new URL()로 파싱하면 "//evil.com/x"가 호스트로 해석되므로 직접 나눈다.
     const queryStart = req.url.indexOf('?');
     const pathname = queryStart === -1 ? req.url : req.url.slice(0, queryStart);
@@ -765,4 +807,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { createApp };
+module.exports = { createApp, FINDER_COOKIES };

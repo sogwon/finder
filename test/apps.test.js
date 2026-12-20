@@ -10,7 +10,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { after, before, describe, test } = require('node:test');
 
-const { createApp } = require('../server');
+const { createApp, FINDER_COOKIES } = require('../server');
 const { AppRuntime, detectApp, nodeDockerfile } = require('../lib/apps');
 const { checkDockerfile } = require('../lib/dockerfile');
 const { Docker, demux, BUILD_LOG_KEEP, BUILD_OUTPUT_LIMIT } = require('../lib/docker');
@@ -111,6 +111,22 @@ describe('프록시 보안', () => {
     }
     for (const [value, path] of [['/my-app/', '/sw.js'], ['/my-app/docs/', '/sw.js'], ['../', '/static/sw.js'], ['./', '/sw.js']]) {
       assert.equal(fromApp({ 'service-worker-allowed': value }, path)['service-worker-allowed'], value, value);
+    }
+  });
+
+  test('finder의 handoff 쿠키는 앱으로 넘어가지 않고 앱이 덮어쓸 수도 없다', () => {
+    const names = FINDER_COOKIES;
+    const headers = responseHeaders({ headers: { 'set-cookie': ['finder_handoff=x; Path=/', '__Host-finder_handoff=x; Path=/', 'own=1'] } },
+      { ...options, cookieNames: names, path: '/' });
+    assert.deepEqual(headers['set-cookie'], ['own=1']);
+    assert.equal(stripCookies('a=1; finder_handoff=x; __Host-finder_handoff=y; b=2', names), 'a=1; b=2');
+  });
+
+  test('앱은 업로드 화면과 같은 COOP를 가질 수 없다(팝업으로 연 업로드 화면을 손대지 못하게)', () => {
+    for (const value of ['same-origin', 'same-origin-allow-popups', 'unsafe-none']) {
+      const headers = fromApp({ 'cross-origin-opener-policy': value, 'content-type': 'text/html' });
+      assert.equal(headers['cross-origin-opener-policy'], undefined, value);
+      assert.equal(headers['content-type'], 'text/html');
     }
   });
 

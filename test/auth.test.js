@@ -316,7 +316,7 @@ describe('계정에 연결된 사이트', () => {
     const bootOf = (html) => JSON.parse(/<script type="application\/json" id="boot">(.*?)<\/script>/s.exec(html)[1]);
 
     // 주소창으로 연 경우
-    const page = await request('GET', '/', { cookie: alice, page: false, headers: { 'sec-fetch-dest': 'document' } });
+    const page = await request('GET', '/', { cookie: alice, page: false, headers: { 'sec-fetch-dest': 'document', 'sec-fetch-site': 'none' } });
     assert.equal(page.status, 200);
     assert.equal(bootOf(page.text).pageToken, token);
     assert.equal(page.headers['cache-control'], 'no-store'); // 캐시에 남으면 스크립트가 꺼내 읽을 수 있다
@@ -333,8 +333,88 @@ describe('계정에 연결된 사이트', () => {
     const unknown = await request('GET', '/', { cookie: alice, page: false });
     assert.equal(bootOf(unknown.text).pageToken, '');
     // 로그인하지 않았으면 토큰이 없다
-    const anonymous = await request('GET', '/', { headers: { 'sec-fetch-dest': 'document' } });
+    const anonymous = await request('GET', '/', { headers: { 'sec-fetch-dest': 'document', 'sec-fetch-site': 'none' } });
     assert.equal(bootOf(anonymous.text).pageToken, '');
+  });
+
+  test('같은 출처에서 시작된 탐색(사이트가 window.open이나 링크로 연 창)에는 페이지 토큰을 싣지 않는다', async () => {
+    const token = app.auth.pageToken({ headers: { cookie: alice } });
+    const bootOf = (html) => JSON.parse(/<script type="application\/json" id="boot">(.*?)<\/script>/s.exec(html)[1]);
+    const open = (fetchSite, extra = {}) => request('GET', '/', {
+      cookie: extra.cookie ?? alice,
+      page: false,
+      headers: { 'sec-fetch-dest': 'document', ...(fetchSite ? { 'sec-fetch-site': fetchSite } : {}), ...(extra.headers || {}) },
+    });
+
+    // 사이트 스크립트가 연 팝업: 사용자가 클릭해서 연 경우(Sec-Fetch-User: ?1)도 마찬가지다
+    for (const headers of [{}, { 'sec-fetch-user': '?1' }]) {
+      const res = await open('same-origin', { headers });
+      assert.equal(res.status, 200);
+      assert.equal(bootOf(res.text).pageToken, '');
+      assert.doesNotMatch(res.text, new RegExp(token));
+    }
+    // 주소창·북마크(none), Google 로그인에서 돌아온 경우(cross-site), 하위 도메인(same-site)에는 싣는다
+    for (const fetchSite of ['none', 'cross-site', 'same-site']) {
+      assert.equal(bootOf((await open(fetchSite)).text).pageToken, token, fetchSite);
+    }
+    // Sec-Fetch-Site를 모르면 싣지 않는다
+    assert.equal(bootOf((await open(undefined)).text).pageToken, '');
+  });
+
+  test('업로드 화면은 일회용 handoff 값으로 같은 출처 안에서 자신을 다시 열 수 있다', async () => {
+    const token = app.auth.pageToken({ headers: { cookie: alice } });
+    const bootOf = (html) => JSON.parse(/<script type="application\/json" id="boot">(.*?)<\/script>/s.exec(html)[1]);
+    const handoffName = app.auth.handoffCookieName;
+    const reopen = (cookie, h) => request(`GET`, h === undefined ? '/' : `/?h=${encodeURIComponent(h)}`, {
+      cookie, page: false, headers: { 'sec-fetch-dest': 'document', 'sec-fetch-site': 'same-origin' },
+    });
+    const issue = async (cookie) => {
+      const res = await request('POST', '/api/page-handoff', { cookie, headers: { 'sec-fetch-site': 'same-origin' } });
+      assert.equal(res.status, 200);
+      assert.match(res.headers['set-cookie'][0], /HttpOnly/);
+      return { nonce: res.json.handoff, cookie: res.headers['set-cookie'][0].split(';')[0] };
+    };
+
+    // 페이지 토큰 없이(사이트 스크립트)는 받을 수 없다
+    const denied = await request('POST', '/api/page-handoff', { cookie: alice, page: false, headers: { 'sec-fetch-site': 'same-origin' } });
+    assert.equal(denied.status, 401);
+    assert.equal(denied.headers['set-cookie'], undefined);
+
+    const { nonce, cookie } = await issue(alice);
+    assert.ok(cookie.startsWith(`${handoffName}=`));
+    assert.ok(nonce.length > 20);
+    const both = `${alice}; ${cookie}`;
+
+    // 쿠키가 남아 있어도 값을 모르는 창(사이트가 연 팝업)은 토큰을 받지 못하고, 쿠키를 지우지도 못한다
+    for (const h of [undefined, '', 'wrong', `${nonce}x`]) {
+      const res = await reopen(both, h);
+      assert.equal(bootOf(res.text).pageToken, '', String(h));
+      assert.equal(res.headers['set-cookie'], undefined, String(h));
+    }
+    // 값을 아는 업로드 화면은 토큰을 받고, 쿠키는 그때 지워진다
+    const page = await reopen(both, nonce);
+    assert.equal(bootOf(page.text).pageToken, token);
+    assert.match(String(page.headers['set-cookie']), new RegExp(`${handoffName}=;.*Max-Age=0`));
+    // 쿠키 없이 값만으로는 안 된다
+    assert.equal(bootOf((await reopen(alice, nonce)).text).pageToken, '');
+    // 다른 사람의 세션에서 받은 값은 통하지 않는다
+    const fromBob = await issue(bob);
+    assert.equal(bootOf((await reopen(`${alice}; ${fromBob.cookie}`, fromBob.nonce)).text).pageToken, '');
+    // 스크립트가 만든 가짜 쿠키도 통하지 않는다
+    assert.equal(bootOf((await reopen(`${alice}; ${handoffName}=forged.x`, 'forged')).text).pageToken, '');
+  });
+
+  test('어느 경로에서도 서비스 워커를 등록할 수 없다(등록된 워커는 스스로 해제된다)', async () => {
+    const sw = { 'service-worker': 'script', 'sec-fetch-dest': 'serviceworker' };
+    for (const [url, opts] of [['/sw.js', { site: site.name }], ['/', { site: site.name }], ['/app.js', {}], ['/no-such-site-99/sw.js', {}]]) {
+      const res = await request('GET', url, { ...opts, headers: sw });
+      assert.equal(res.status, 200, url);
+      assert.match(res.headers['content-type'], /javascript/, url);
+      assert.match(res.text, /registration\.unregister\(\)/, url);
+      assert.doesNotMatch(res.text, /fetch/, url);
+    }
+    // 서비스 워커가 아닌 요청은 그대로 받는다
+    assert.equal((await request('GET', '/', { site: site.name })).text, 'alice v2');
   });
 
   test('API 응답과 안내 페이지는 프레임이나 팝업으로 붙잡을 수 없다', async () => {
