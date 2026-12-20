@@ -773,13 +773,29 @@
     flashCopied(event.currentTarget);
   });
 
+  // 같은 출처에서 업로드 화면을 다시 열면 서버가 페이지 토큰을 싣지 않는다(사이트 스크립트가
+  // 연 창과 구별할 수 없으므로). 로그인되어 있으면 먼저 handoff 쿠키를 받아 두고 다시 연다.
+  async function reopenHome() {
+    let handoff = '';
+    if (BOOT.pageToken) handoff = (await api('POST', '/api/page-handoff').catch(() => ({}))).handoff || '';
+    location.replace(handoff ? `/?h=${encodeURIComponent(handoff)}` : '/');
+  }
+
   // 언어를 바꾸면 선택을 쿠키에 남기고, 서버가 그 언어로 다시 그려 주도록 새로 연다.
   $('lang-select').addEventListener('change', (event) => {
     document.cookie = `finder_lang=${event.target.value}; Path=/; Max-Age=31536000; SameSite=Lax`;
-    location.replace(location.pathname);
+    reopenHome();
+  });
+  document.querySelector('.brand').addEventListener('click', (event) => {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    reopenHome();
   });
 
   // ---------------------------------------------------------------- 시작
+
+  // 다시 열 때 쓴 일회용 값은 주소에서 지운다.
+  if (new URLSearchParams(location.search).has('h')) history.replaceState(null, '', location.pathname);
 
   const loginError = new URLSearchParams(location.search).get('login_error');
   if (loginError) {

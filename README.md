@@ -135,7 +135,7 @@ For Node.js projects without a Dockerfile, finder builds on `node:22-alpine`: it
 - The app receives paths with the site prefix removed: a request to `/name/api/users` arrives as `/api/users`. The prefix is in the `BASE_PATH` environment variable (`/name`) and the `X-Forwarded-Prefix` header. Links and assets in HTML you render must include it (`${process.env.BASE_PATH}/style.css`) or be relative. Redirects to `/login` are rewritten to `/name/login` for you.
 - Keep no state on local disk. The container is replaced on every update and may be stopped when idle; files written inside it are lost.
 - WebSocket connections are passed through.
-- Because apps share one origin, finder filters a few things at the edge: a `Service-Worker-Allowed` header is kept only if it stays inside the app's own path (`/name/`), `Clear-Site-Data` is removed, and request headers with `_` in their name are not passed on (as nginx does), so `X_Finder_User_Email` can't impersonate the real header.
+- Because apps share one origin, finder filters a few things at the edge: apps cannot register service workers (see [Security](#security)), `Clear-Site-Data` and `Cross-Origin-Opener-Policy` are removed, and request headers with `_` in their name are not passed on (as nginx does), so `X_Finder_User_Email` can't impersonate the real header.
 - For sites that are Domain only or Private (see [Per-site visibility](#per-site-visibility)), finder checks the visitor before the request reaches the app and sends their address in the `X-Finder-User-Email` header, so the app can trust it without its own sign-in.
 
 **Lifecycle.**
@@ -213,8 +213,9 @@ The steps for both are in [DEPLOY.md](DEPLOY.md).
 
 Uploaded sites are served from the **same address** as the service (`domain/name/`). Scripts in a site run in the browser of whoever is viewing that site, so the following measures keep them from calling management functions with the visitor's sign-in.
 
-- **Page token** — The management API does not accept a session cookie alone as proof of sign-in; it also requires a token bound to the session. This token is sent only when the upload screen is opened directly from the address bar, and requests from a site's script via `fetch` or a frame are refused.
-- **Frame and popup blocking** — The upload screen and API responses are served so that another page cannot put them in a frame or control a window it opened as a popup.
+- **Page token** — The management API does not accept a session cookie alone as proof of sign-in; it also requires a token bound to the session. This token is sent only when the upload screen is opened from the address bar, a bookmark, or the return from Google sign-in. It is not sent when the screen is opened by a navigation that started on the same address (a site's link or `window.open`), and requests from a site's script via `fetch` or a frame are refused. When the upload screen reloads itself (for example, to change the language), it first asks the server for a short-lived, single-use value that must match an `HttpOnly` cookie, so the token comes back only for that reload.
+- **Frame and popup blocking** — The upload screen and API responses are served so that another page cannot put them in a frame or control a window it opened as a popup. An app's own `Cross-Origin-Opener-Policy` header is removed so that an app's response header cannot keep its page attached to an upload screen it opened.
+- **No service workers** — A service worker could add its own response headers to a site's pages and get around the protections above, so sites and apps cannot register one. Any request for a service-worker script gets a small script that unregisters itself, which also removes workers registered before this change the next time the browser checks for an update. Offline and installable (PWA) features of uploaded sites therefore do not work.
 - **Upload validation** — Paths that point outside the site folder, zip bombs, and uploads over the size or file-count limits are rejected.
 - The session cookie cannot be read by scripts (`HttpOnly`), and over HTTPS it is issued in a form that other hosts cannot overwrite (`__Host-`).
 
