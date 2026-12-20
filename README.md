@@ -72,7 +72,7 @@ Once you sign in, it works like this.
 
 - A site you deploy while signed in is registered to your account, so it shows up under "My sites" in any other browser as soon as you sign in.
 - "My sites" shows only the sites registered to the signed-in account.
-- Sites created before signing in are registered to the account the moment you sign in from the same browser.
+- Sites created before signing in can be registered to the account when you sign in from the same browser: the upload screen lists them and asks first. When a site is registered this way, its site token stops working; manage it by signing in to that account. (Sites registered before this rule was added keep their token.)
 
 ### Per-site visibility
 
@@ -230,7 +230,7 @@ So run it in a way that **only people you trust can upload**. We recommend restr
 
 **Apps (`APPS=1`) run uploaded code on your server**, so the bar is higher still.
 
-- Turn it on only where every uploader is trusted. When Google sign-in is configured, deploying an app always requires sign-in.
+- Turn it on only where every uploader is trusted. When Google sign-in is configured, deploying an app always requires sign-in, both for a new site and for an update, and the site must belong to an account. A site token alone cannot deploy an app.
 - Apps run in containers with memory, CPU and process limits and no Linux capabilities, but a container is not a strong security boundary. Apps can reach the network, including each other and anything the Docker host can reach.
 - **Build steps are less restricted than running apps.** The `RUN` steps of an uploaded Dockerfile run as root with Docker's default capabilities and no process limit; finder only caps their memory, CPU and how many builds run at once. To cap processes too (a fork bomb in a build), put builds in a cgroup with a task limit (`APP_BUILD_CGROUP_PARENT`, see DEPLOY.md).
 - An app's disk writes outside `/tmp` are not capped unless `APP_READONLY=1` is set, so keep an eye on disk space.
@@ -243,7 +243,7 @@ So run it in a way that **only people you trust can upload**. We recommend restr
 # New site (keep the token from the response)
 curl -X POST --data-binary @site.zip http://localhost:3000/api/sites
 
-# Update
+# Update (with Google sign-in configured, a token cannot deploy an app; use the upload screen while signed in)
 curl -X PUT --data-binary @site.zip -H "Authorization: Bearer <token>" http://localhost:3000/api/sites/<name>
 
 # Change visibility (public | domain | private; domain and private need a site registered to an account)
@@ -266,7 +266,7 @@ In a mode where sign-in is required, you cannot create a new site from the comma
 | `POST` | `/api/sites?access=<visibility>` | Create a new site from a ZIP in one step |
 | `GET` `PUT` `PATCH` `DELETE` | `/api/sites/:name` | Get / update from a ZIP / change visibility (`{"access": "…"}`) / delete |
 | `GET` | `/api/sites` | List the signed-in account's sites |
-| `POST` | `/api/sites/:name/claim` | Register a site to the signed-in account |
+| `POST` | `/api/sites/:name/claim` | Register a site to the signed-in account. Needs the site token, which stops working afterwards |
 | `GET` | `/api/sites/:name/logs?lines=200` | Recent output of an app site |
 | `GET` | `/api/me` | The signed-in user |
 | `GET` | `/auth/google?return=<path>` | Start Google sign-in |

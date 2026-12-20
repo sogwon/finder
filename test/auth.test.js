@@ -9,6 +9,7 @@ const path = require('node:path');
 const { after, before, describe, test } = require('node:test');
 
 const { createApp } = require('../server');
+const { HttpError } = require('../lib/errors');
 const { Auth } = require('../lib/auth');
 
 // Google 토큰 엔드포인트를 흉내 내는 서버. 인가 코드가 곧 "누가 로그인했는지"를 뜻한다.
@@ -444,8 +445,47 @@ describe('계정에 연결된 사이트', () => {
     const names = (await request('GET', '/api/sites', { cookie: alice })).json.sites.map((item) => item.name);
     assert.ok(names.includes(anonymous.name));
 
-    // 이미 연결된 사이트는 토큰이 있어도 다른 계정으로 옮길 수 없다.
-    assert.equal((await request('POST', `/api/sites/${anonymous.name}/claim`, { cookie: bob, token: anonymous.token })).status, 409);
+    // 연결하면 토큰은 폐기된다: 토큰만으로는 다른 계정으로 옮기거나 고치거나 지울 수 없다.
+    assert.equal((await request('POST', `/api/sites/${anonymous.name}/claim`, { cookie: bob, token: anonymous.token })).status, 403);
+    assert.equal((await deploy({ 'index.html': 'hijack' }, { token: anonymous.token, site: anonymous.name })).status, 403);
+    const json = { 'content-type': 'application/json' };
+    assert.equal((await request('PATCH', `/api/sites/${anonymous.name}`, { token: anonymous.token, headers: json, body: '{"access":"domain"}' })).status, 403);
+    assert.equal((await request('DELETE', `/api/sites/${anonymous.name}`, { token: anonymous.token })).status, 403);
+    assert.equal((await request('GET', '/', { site: anonymous.name })).text, 'anon');
+    // 다른 계정에 이미 연결된 사이트는 (유효한 토큰이 있어도) 옮길 수 없다.
+    const alices = (await deploy({ 'index.html': 'alice-owned' }, { cookie: alice })).json;
+    assert.equal((await request('POST', `/api/sites/${alices.name}/claim`, { cookie: bob, token: alices.token })).status, 409);
+    // 주인이 자기 사이트를 다시 연결해도 토큰은 그대로다.
+    assert.equal((await request('POST', `/api/sites/${alices.name}/claim`, { cookie: alice, token: 'junk' })).status, 200);
+    assert.equal((await request('GET', `/api/sites/${alices.name}`, { token: alices.token })).status, 200);
+    // 계정 주인은 그대로 관리할 수 있다.
+    assert.equal((await deploy({ 'index.html': 'mine now' }, { cookie: alice, site: anonymous.name })).status, 200);
+    assert.equal((await request('GET', '/', { site: anonymous.name })).text, 'mine now');
+  });
+
+  test('주인이 있는 사이트라도 앱 배포는 요청한 사람 본인의 로그인이 필요하다', async () => {
+    const original = app.store.apps;
+    // 빌드까지 왔는지만 보면 되므로 실제 Docker 대신 표시만 남기고 멈추는 가짜를 쓴다.
+    app.store.apps = { build: async () => { throw new HttpError(418, 'err.badRequest'); } };
+    try {
+      const anonymous = (await deploy({ 'index.html': 'anon' })).json;
+      assert.equal((await request('POST', `/api/sites/${anonymous.name}/claim`, { cookie: alice, token: anonymous.token })).status, 200);
+      const appFiles = { Dockerfile: 'FROM node:22-alpine' };
+
+      // 토큰을 가진 익명 사용자(옛 토큰은 폐기되었으므로 403), 로그인하지 않은 새 사이트 → 빌드 전에 거부
+      assert.equal((await deploy(appFiles, { token: anonymous.token, site: anonymous.name })).status, 403);
+      const anonApp = await deploy(appFiles);
+      assert.equal(anonApp.status, 401, anonApp.text);
+      // 로그인한 주인 → 빌드 단계까지 간다
+      assert.equal((await deploy(appFiles, { cookie: alice, site: anonymous.name })).status, 418);
+
+      // 로그인 없이 만들어 아직 등록되지 않은 사이트는, 토큰만으로도 로그인한 채 토큰으로도 앱으로 바꿀 수 없다
+      const other = (await deploy({ 'index.html': 'other' })).json;
+      assert.equal((await deploy(appFiles, { token: other.token, site: other.name })).status, 401);
+      assert.equal((await deploy(appFiles, { cookie: bob, token: other.token, site: other.name })).status, 401);
+    } finally {
+      app.store.apps = original;
+    }
   });
 
   test('소유 계정은 사이트를 삭제할 수 있다', async () => {
