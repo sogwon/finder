@@ -1,5 +1,7 @@
 # finder
 
+English | [한국어](README.ko.md)
+
 **Drop a folder, get a website.**
 
 finder is a static site hosting server: drag a folder or ZIP file of HTML, CSS and JS into the browser, and it goes live at its own address in seconds. You host it yourself, so the files you upload never leave for an outside service, and Google sign-in lets you decide who can upload and who can view.
@@ -283,7 +285,6 @@ In a mode where sign-in is required, you cannot create a new site from the comma
 - **File-based storage** — No database: site files and metadata live in the `DATA_DIR` folder. Copying the folder is your backup.
 - **Atomic publishing** — Uploads are collected in a temporary folder, and the whole folder is moved into place on publish.
 - **Server-rendered localization** — The server fills in the strings in the visitor's language before sending the page, so there is no flicker as the language switches. Numbers, sizes and dates are formatted with the browser's `Intl`.
-- **193 automated tests** — They cover upload validation, permissions, the sign-in flow, per-site visibility, Markdown rendering, running apps and rendering in all 30 languages.
 
 ```
 server.js                  Routing (upload screen / API / sites), page rendering, startup
@@ -310,7 +311,7 @@ DEPLOY.md                  Production deployment steps
 - Absolute paths that start with a slash do not work inside a site.
 - Site names are generated automatically; you cannot choose your own.
 - ZIP64 (4GB or larger, or 65,535 or more entries) and password-protected ZIPs are not supported.
-- There are no redirect rules, response header settings, SPA fallback, build step or custom domains.
+- There are no redirect rules, response header settings, SPA fallback or custom domains.
 - It is designed for a single server with a local disk. Scaling out to multiple servers is not supported.
 
 ## License
