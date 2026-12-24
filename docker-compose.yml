@@ -12,6 +12,7 @@ services:
       GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:?.env에 GOOGLE_CLIENT_SECRET을 설정하세요}
       GOOGLE_ALLOWED_DOMAINS: ${GOOGLE_ALLOWED_DOMAINS:-}
       SITE_ACCESS: ${SITE_ACCESS:-domain}
+      REQUIRE_LOGIN: ${REQUIRE_LOGIN:-}
       SITE_TTL_HOURS: ${SITE_TTL_HOURS:-26280}
       MAX_SITE_MB: ${MAX_SITE_MB:-30}
       # --- 앱 실행: Node.js 앱을 Docker 컨테이너로 실행하려면 아래 주석을 푼다(DEPLOY.md 참고).
