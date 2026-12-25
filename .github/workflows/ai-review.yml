@@ -1,0 +1,64 @@
+name: ai-review
+
+# Before every merge, Claude runs a code review and a security review of the pull request
+# and posts the findings as comments. The person merging reads those findings and the diff.
+#
+# Needs one repository secret: CLAUDE_CODE_OAUTH_TOKEN (from `claude setup-token`)
+# or ANTHROPIC_API_KEY. Pull requests from forks are skipped, since they get no secrets.
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+  pull-requests: write
+  id-token: write
+
+concurrency:
+  group: ai-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    if: github.event.pull_request.draft == false && github.event.pull_request.head.repo.full_name == github.repository
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - kind: code
+            focus: |
+              Review for correctness: bugs, broken edge cases, missing or weak tests, and departures
+              from AGENTS.md (build and test commands, "Done means"). Skip style nits.
+          - kind: security
+            focus: |
+              Review for security only, following the "Security rules" in AGENTS.md and the Security
+              section of README.md: the page token and session checks, same-origin attacks from
+              uploaded sites, path traversal and archive limits, header and cookie filtering, the
+              app container limits, and secrets committed to the repository.
+    name: ${{ matrix.kind }} review
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
+      - uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          prompt: |
+            REPO: ${{ github.repository }}
+            PR NUMBER: ${{ github.event.pull_request.number }}
+
+            You are the ${{ matrix.kind }} reviewer for this pull request. Read AGENTS.md first.
+            ${{ matrix.focus }}
+            Read the diff with `gh pr diff`, and the surrounding code where you need it.
+            Report only findings you can point to in the code, each with the file, the line, and a
+            concrete failure scenario. Put each finding as an inline comment on its line.
+            Then post one summary comment with `gh pr comment` that starts with
+            "**AI ${{ matrix.kind }} review**" and lists the findings by severity, or says
+            "No findings." when there are none.
+          claude_args: |
+            --allowedTools "mcp__github_inline_comment__create_inline_comment,Bash(gh pr comment:*),Bash(gh pr diff:*),Bash(gh pr view:*),Read,Grep,Glob"
