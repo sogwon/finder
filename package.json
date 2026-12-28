@@ -9,7 +9,7 @@
     "test": "node --test"
   },
   "engines": {
-    "node": ">=20.15"
+    "node": ">=22"
   },
   "license": "MIT"
 }
