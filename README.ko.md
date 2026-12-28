@@ -36,7 +36,7 @@ finder는 HTML·CSS·JS 폴더나 ZIP 파일을 브라우저에 끌어다 놓으
 
 ## 빠른 시작
 
-Node.js 20.15 이상만 있으면 되고, 따로 설치할 패키지는 없습니다.
+Node.js 22 이상만 있으면 되고, 따로 설치할 패키지는 없습니다.
 
 ```bash
 git clone https://github.com/sogwon/finder.git

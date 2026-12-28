@@ -6,7 +6,7 @@ finder is a static-site hosting server: drop a folder or ZIP and it is published
 
 ## Build and test
 
-Node.js 20.15 or later. There is nothing to install or build.
+Node.js 22 or later (CI tests 22, 24 and 26: the Node.js versions that still get security fixes). There is nothing to install or build.
 
 ```sh
 npm test                          # all tests (node --test)
@@ -15,7 +15,7 @@ npm start                         # run locally on http://localhost:3000
 ```
 
 - Tests that need Docker (`APPS=1`, in `test/apps.test.js`) skip themselves when Docker or the Node image is missing. Say so when you report results, rather than counting them as passed.
-- CI (`.github/workflows/ci.yml`) runs the same commands on every push and pull request, on Node 20 and 22.
+- CI (`.github/workflows/ci.yml`) runs the same commands on every push and pull request, on Node 22, 24 and 26.
 
 ## Layout
 

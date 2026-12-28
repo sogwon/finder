@@ -40,7 +40,7 @@ The basics of static hosting are covered too. finder supports extensionless URLs
 
 ## Quick start
 
-All you need is Node.js 20.15 or later. There are no packages to install.
+All you need is Node.js 22 or later. There are no packages to install.
 
 ```bash
 npm start
