@@ -142,12 +142,12 @@ after(async () => {
 describe('사이트 이름', () => {
   const { ADJECTIVES, NOUNS, generateName, isValidName } = require('../lib/names');
 
-  test('형용사 100개 × 명사 200개 조합이다', () => {
-    assert.equal(new Set(ADJECTIVES).size, 100);
-    assert.equal(new Set(NOUNS).size, 200);
-    assert.equal(ADJECTIVES.length, 100);
-    assert.equal(NOUNS.length, 200);
-    for (const word of [...ADJECTIVES, ...NOUNS]) assert.match(word, /^[a-z]+$/);
+  test('형용사 500개 × 명사 500개 조합이다', () => {
+    assert.equal(ADJECTIVES.length, 500);
+    assert.equal(NOUNS.length, 500);
+    // 목록 안에서도, 두 목록 사이에서도 겹치지 않는다(gold-gold 같은 이름 방지).
+    assert.equal(new Set([...ADJECTIVES, ...NOUNS]).size, 1000);
+    for (const word of [...ADJECTIVES, ...NOUNS]) assert.match(word, /^[a-z]{3,8}$/);
   });
 
   test('만든 이름은 서브도메인으로 쓸 수 있다', () => {
