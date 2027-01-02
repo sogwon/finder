@@ -23,8 +23,9 @@ fi
 
 git fetch -q origin main || { log "GitHub에서 받아 오지 못했습니다. 다음에 다시 확인합니다"; exit 0; }
 target=$(git rev-parse FETCH_HEAD)
-current=$(cat "$STATE/deployed" 2>/dev/null || git rev-parse HEAD)
-[ "$target" != "$current" ] || exit 0
+# 되돌릴 커밋. 지난 배포가 도중에 끊겼으면 in-progress에 적힌 커밋(되돌릴 이미지와 짝)을 그대로 쓴다.
+current=$(cat "$STATE/in-progress" 2>/dev/null || git rev-parse HEAD)
+[ "$target" != "$current" ] || [ -e "$STATE/in-progress" ] || exit 0
 # 한 번 실패한 커밋은 다시 시도하지 않는다. 다시 해 보려면 failed 파일을 지운다.
 [ "$target" != "$(cat "$STATE/failed" 2>/dev/null || true)" ] || exit 0
 git merge-base --is-ancestor HEAD "$target" || { log "main의 이력이 바뀌어 배포하지 않습니다"; exit 1; }
@@ -42,10 +43,10 @@ container=$(docker compose ps -q finder)
 [ -n "$container" ] || { log "실행 중인 finder가 없어 배포하지 않습니다"; exit 1; }
 image=$(docker inspect -f '{{.Config.Image}}' "$container")
 rollback="${image%%:*}:rollback"
-# 지난 배포가 도중에 끊겼으면 되돌릴 이미지가 이미 표시되어 있으므로 덮어쓰지 않는다.
+# 끊긴 배포를 이어서 할 때는 되돌릴 이미지가 이미 표시되어 있으므로 덮어쓰지 않는다.
 if [ ! -e "$STATE/in-progress" ]; then
   docker tag "$(docker inspect -f '{{.Image}}' "$container")" "$rollback"
-  touch "$STATE/in-progress"
+  echo "$current" > "$STATE/in-progress"
 fi
 
 healthy() {
@@ -59,21 +60,17 @@ healthy() {
 
 log "${current:0:7} → ${target:0:7} 배포를 시작합니다"
 if git merge -q --ff-only "$target" && docker compose build -q finder && docker compose up -d && healthy; then
-  echo "$target" > "$STATE/deployed"
   rm -f "$STATE/in-progress" "$STATE/failed"
   log "${target:0:7} 배포를 마쳤습니다"
   exit 0
 fi
 
 log "${target:0:7} 배포에 실패해 ${current:0:7}(으)로 되돌립니다"
-echo "$target" > "$STATE/failed"
-git reset -q --hard "$current"
-docker tag "$rollback" "$image"
-docker compose up -d --no-build
-if healthy; then
+if git reset -q --hard "$current" && docker tag "$rollback" "$image" && docker compose up -d --no-build && healthy; then
   rm -f "$STATE/in-progress"
   log "되돌렸습니다. 새 커밋이 올라오면 다시 배포합니다"
 else
-  log "되돌린 뒤에도 응답하지 않습니다. docker compose logs finder를 확인하세요"
+  log "되돌리지 못했습니다. 서버에서 docker compose ps와 docker compose logs finder를 확인하세요"
 fi
+echo "$target" > "$STATE/failed"
 exit 1
