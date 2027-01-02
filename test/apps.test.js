@@ -19,10 +19,6 @@ const { Docker, demux, BUILD_LOG_KEEP, BUILD_OUTPUT_LIMIT } = require('../lib/do
 const { stripCookies, rewriteLocation, responseHeaders, forwardHeaders, privateCacheControl } = require('../lib/proxy');
 const { packDirectory } = require('../lib/tar');
 
-// node --expose-gc 없이도 gc()를 부를 수 있게 한다(메모리를 재는 테스트용).
-v8.setFlagsFromString('--expose-gc');
-const gc = vm.runInNewContext('gc');
-
 // ------------------------------------------------------------- Docker 없이
 
 describe('앱 판별', () => {
@@ -318,7 +314,8 @@ describe('빌드 로그', () => {
    * rss는 이미 버린 메모리까지 포함해 실행할 때마다 크게 달라지므로 쓰지 않는다.
    */
   function liveMemory() {
-    gc();
+    v8.setFlagsFromString('--expose-gc'); // node --expose-gc 없이도 gc를 쓸 수 있게 한다
+    vm.runInNewContext('gc')();
     const { heapUsed, external } = process.memoryUsage();
     return heapUsed + external;
   }
