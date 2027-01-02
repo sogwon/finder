@@ -117,6 +117,30 @@ finder가 Docker를 직접 다루므로 **방법 B(내 리눅스 서버)에서�
 - 이미지와 컨테이너 이름은 `finder-app`으로 시작합니다. `docker image prune -a`로 앱 이미지가 지워져도, finder가 저장해 둔 원본으로 다음 요청 때 다시 빌드합니다.
 - npm 레지스트리에 접속할 수 있어야 빌드됩니다. 사내 레지스트리를 쓴다면 앱 폴더에 `.npmrc`를 넣으세요.
 
+## 자동 배포 (방법 B, 선택)
+
+서버가 5분마다 `main`을 확인해, CI를 통과한 새 커밋이 있으면 그 버전으로 바꿉니다. 서버가 공개 저장소에서 직접 받아 오므로
+GitHub에 서버 키를 등록하거나 SSH 포트를 열 필요가 없습니다. `git clone`으로 받은 폴더여야 하고 `git`, `curl`, `python3`, `flock`이 필요합니다.
+
+```bash
+cd /root/finder       # 다른 폴더라면 finder-deploy.service의 FINDER_DIR도 고칩니다
+sudo install -m 755 deploy/auto-deploy.sh /usr/local/sbin/finder-deploy
+sudo install -m 644 deploy/finder-deploy.service deploy/finder-deploy.timer /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now finder-deploy.timer
+
+sudo systemctl start finder-deploy          # 기다리지 않고 지금 확인
+sudo journalctl -u finder-deploy -n 50      # 기록
+sudo systemctl disable --now finder-deploy.timer   # 끄기
+```
+
+- 교체하는 몇 초 동안 접속이 끊깁니다. 빌드에 실패하거나 새 버전이 응답하지 않으면 이전 버전으로 되돌리고, 그 커밋은 다시 시도하지 않습니다. 다시 시도하려면 `/var/lib/finder-deploy/failed`를 지웁니다.
+- 배포할 때 **그 시점의 `.env`가 적용**됩니다. `.env`는 되돌리지 않으므로, 고쳤다면 `sudo docker compose up -d`로 바로 적용해 확인해 두세요.
+- 서버에서 저장소 파일을 직접 고치면(예: 앱 실행을 켜려고 `docker-compose.yml`을 수정) 자동 배포가 멈춥니다. 그런 설정은 `docker-compose.override.yml`에 넣으세요.
+- `main`에 올릴 수 있는 사람은 이 서버에서 코드를 실행할 수 있는 셈입니다. 저장소 쓰기 권한을 제한하세요.
+- `deploy/auto-deploy.sh`가 바뀌어도 서버에 설치한 사본은 그대로입니다. 첫 번째 `install` 명령을 다시 실행하세요.
+- 저장소를 포크했다면 서비스 파일의 `Environment=`에 `FINDER_REPO=계정/저장소`를 더합니다.
+
 ## 운영 (방법 B 기준)
 
 ```bash

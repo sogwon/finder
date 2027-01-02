@@ -1,0 +1,12 @@
+[Unit]
+Description=Deploy finder when main has a new commit that passed CI
+Wants=network-online.target
+After=network-online.target docker.service
+
+[Service]
+Type=oneshot
+# finder를 받아 둔 폴더가 다르면 고친다.
+Environment=FINDER_DIR=/root/finder HOME=/root
+StateDirectory=finder-deploy
+ExecStart=/usr/local/sbin/finder-deploy
+TimeoutStartSec=20min

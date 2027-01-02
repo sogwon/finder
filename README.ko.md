@@ -50,7 +50,7 @@ npm start
 - Google 로그인 켜기: [Turning on Google sign-in](README.md#turning-on-google-sign-in)
 - 환경 변수 전체 목록: [Configuration](README.md#configuration)
 - 명령줄과 API: [Command line and API](README.md#command-line-and-api)
-- 인터넷에 공개하기: [DEPLOY.md](DEPLOY.md)
+- 인터넷에 공개하기: [DEPLOY.md](DEPLOY.md) (리눅스 서버에서는 CI를 통과한 `main`을 자동으로 배포하게 할 수 있습니다)
 
 ## 공개 범위와 보안
 
