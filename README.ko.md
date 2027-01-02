@@ -77,7 +77,7 @@ Google 로그인을 켜면 사이트마다 볼 수 있는 사람을 정할 수 �
 
 ### Hive Axyl을 거쳐 로그인하기 (선택)
 
-`AXYL_APP_ID`(앱 ID)와 `AXYL_CLIENT_ID`(보안 키의 Client ID)를 설정하면 Google 로그인을 [Hive Axyl](https://www.hiveaxyl.com)이 처리합니다. 사용자에게는 같은 Google 화면이 보이고, 계정이 Axyl 프로젝트의 플레이어로도 등록되어 Console에서 이용을 제한할 수 있습니다. 먼저 Axyl Console의 로그인 설정에서 **GOOGLE**을 켜고 finder와 **같은** Google 클라이언트 ID와 시크릿을 등록하세요.
+`AXYL_APP_ID`(앱 ID)와 `AXYL_CLIENT_ID`(보안 키의 Client ID)를 설정하면 Google 로그인을 [Hive Axyl](https://hiveplatform.ai/ko/hiveaxyl)이 처리합니다. 사용자에게는 같은 Google 화면이 보이고, 계정이 Axyl 프로젝트의 플레이어로도 등록되어 Console에서 이용을 제한할 수 있습니다. 먼저 Axyl Console의 로그인 설정에서 **GOOGLE**을 켜고 finder와 **같은** Google 클라이언트 ID와 시크릿을 등록하세요.
 
 - 계정은 계속 Google 계정으로 구분하므로, 켜거나 꺼도 사이트와 짧은 URL의 주인은 바뀌지 않습니다.
 - 사용자의 Google 로그인 결과가 Hive Axyl에 전달됩니다. 공개 서비스라면 개인정보 안내에 적어 두세요.

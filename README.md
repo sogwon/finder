@@ -80,7 +80,7 @@ Once you sign in, it works like this.
 
 #### Signing in through Hive Axyl (optional)
 
-finder can hand Google sign-in over to [Hive Axyl](https://www.hiveaxyl.com), so that each account also becomes a player in your Axyl project and can be blocked from its Console. Visitors still see the same Google screen.
+finder can hand Google sign-in over to [Hive Axyl](https://hiveplatform.ai/hiveaxyl), so that each account also becomes a player in your Axyl project and can be blocked from its Console. Visitors still see the same Google screen.
 
 1. In the Axyl Console, create a project, a Web app and a security key.
 2. Under the login settings, turn on **GOOGLE** and register the **same** Google client ID and secret that finder uses.
