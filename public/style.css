@@ -312,6 +312,27 @@ body.dragging .dz-icon { color: var(--accent); }
 .site-meta { margin: 2px 0 0; color: var(--muted); font-size: 13.5px; }
 .site-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 
+/* ---- 짧은 URL ---- */
+
+.links { margin-top: 56px; }
+.link-form { display: flex; flex-wrap: wrap; gap: 10px; }
+.link-input {
+  flex: 1 1 260px;
+  min-width: 0;
+  min-height: 42px;
+  padding: 0 14px;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+  font: 15px var(--mono);
+}
+.link-input:focus { outline: none; border-color: var(--accent); }
+.links .site-list { margin-top: 20px; }
+/* 긴 원래 주소는 한 줄만 보여 주고, 전체는 마우스를 올리면(title) 나온다. */
+.link-target { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+[dir="rtl"] .link-target { text-align: right; }
+
 /* ---- 사용 방법 ---- */
 
 .steps {

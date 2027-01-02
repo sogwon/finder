@@ -11,6 +11,7 @@ const { Docker } = require('./lib/docker');
 const { HttpError } = require('./lib/errors');
 const { axylUrl } = require('./lib/footer');
 const { LANGUAGES, languageMenu, browserLanguage, pickLanguage, translate, messagesFor, direction } = require('./lib/i18n');
+const { Links } = require('./lib/links');
 const { toSegments, isIgnored } = require('./lib/paths');
 const { sendMarkdown, wantsRendered } = require('./lib/mdpage');
 const { proxyRequest, proxyUpgrade } = require('./lib/proxy');
@@ -95,9 +96,17 @@ function sendServiceWorkerKiller(req, res) {
   res.end(req.method === 'HEAD' ? undefined : SERVICE_WORKER_KILLER);
 }
 
-/** 간단한 안내 페이지. link를 주면 { href, label } 버튼을 함께 보여 준다. */
+/**
+ * 간단한 안내 페이지. link를 주면 { href, label } 버튼을 함께 보여 준다.
+ * link.external이면 버튼 위에 주소 전체를 보여 주고, 어느 사이트인지 알아보도록 호스트를 굵게 쓴다.
+ */
 function sendPage(req, res, status, lang, title, message, link = null) {
-  const button = link ? `\n  <a class="button" href="${escapeHtml(link.href)}">${escapeHtml(link.label)}</a>` : '';
+  const external = link?.external ? new URL(link.href) : null;
+  const address = external
+    ? `\n  <p class="address" dir="ltr">${escapeHtml(`${external.protocol}//`)}<b>${escapeHtml(external.host)}</b>${escapeHtml(external.href.slice(external.origin.length))}</p>`
+    : '';
+  const rel = external ? ' rel="nofollow noreferrer"' : '';
+  const button = link ? `\n  <a class="button" href="${escapeHtml(link.href)}"${rel}>${escapeHtml(link.label)}</a>` : '';
   const body = `<!doctype html>
 <html lang="${lang}" dir="${direction(lang)}">
 <meta charset="utf-8">
@@ -111,15 +120,18 @@ function sendPage(req, res, status, lang, title, message, link = null) {
   .code { font: 600 13px ui-monospace, Consolas, monospace; letter-spacing: .12em; color: #1277ff; }
   h1 { margin: 12px 0 8px; font-size: 24px; }
   p { margin: 0; color: #626a78; line-height: 1.6; }
+  .address { margin-top: 20px; padding: 12px 16px; max-height: 40vh; overflow: auto; border-radius: 12px; background: #e6eaf1;
+    font: 14px/1.6 ui-monospace, Consolas, monospace; overflow-wrap: anywhere; text-align: left; }
+  .address b { color: #12151b; }
   .button { display: inline-block; margin-top: 24px; padding: 10px 18px; border-radius: 12px; background: #1277ff;
     color: #fff; font-weight: 600; text-decoration: none; }
   @media (prefers-color-scheme: dark) { body { background: #0f1216; color: #e9edf3; } p { color: #939baa; } .code { color: #5aa0ff; }
-    .button { background: #5aa0ff; color: #06172f; } }
+    .button { background: #5aa0ff; color: #06172f; } .address { background: #1d232c; } .address b { color: #e9edf3; } }
 </style>
 <main>
-  <div class="code">${status}</div>
+  <div class="code">${external ? 'finder' : status}</div>
   <h1>${escapeHtml(title)}</h1>
-  <p>${escapeHtml(message)}</p>${button}
+  <p>${escapeHtml(message)}</p>${address}${button}
 </main>
 </html>
 `;
@@ -161,6 +173,7 @@ function createApp(config, { docker = null } = {}) {
     ? new AppRuntime(config, docker ?? new Docker(config.apps.socketPath), { sourceDir: (site) => store.siteRoot(site) })
     : null;
   store = new Store(config, { apps });
+  const links = new Links(config, { isTaken: (code) => store.sites.has(code) });
   const auth = new Auth(config);
   const recentDeploys = new Map(); // IP → 최근 배포 시각들
 
@@ -179,6 +192,14 @@ function createApp(config, { docker = null } = {}) {
     claimed: Boolean(site.owner), // 계정에 연결된 사이트인지
     kind: site.kind ?? 'static', // 'static' | 'app'(서버에서 실행되는 앱)
     access: accessOf(site), // 'public' | 'domain' | 'private'
+  });
+
+  const publicLink = (link) => ({
+    code: link.code,
+    url: `${config.baseUrl.origin}/${link.code}`,
+    target: link.target,
+    createdAt: link.createdAt,
+    expiresAt: link.expiresAt,
   });
 
   function checkRateLimit(req) {
@@ -421,7 +442,88 @@ function createApp(config, { docker = null } = {}) {
       }
     }
 
+    // 짧은 URL. 다른 곳으로 보내는 주소는 악용하기 쉬우므로 로그인한 계정으로만 만들 수 있다.
+    match = /^\/api\/links(?:\/([^/]+))?$/.exec(pathname);
+    if (match) {
+      const user = auth.apiUser(req);
+      if (!user) throw new HttpError(401, 'err.loginRequired');
+      const [, code] = match;
+      if (!code && method === 'GET') {
+        return sendJson(res, 200, { links: links.ownedBy(user.sub).map(publicLink) });
+      }
+      if (!code && method === 'POST') {
+        const body = await readJson(req);
+        checkRateLimit(req);
+        return sendJson(res, 201, publicLink(await links.create(body.url, user)));
+      }
+      if (code && method === 'DELETE') {
+        if (links.get(code)?.owner !== user.sub) throw new HttpError(404, 'err.linkGone');
+        await links.delete(code);
+        res.writeHead(204);
+        return res.end();
+      }
+    }
+
     throw new HttpError(404, 'err.noApi');
+  }
+
+  /**
+   * 공개 범위에 따라 방문자를 들여보낸다. 볼 수 있으면 { access, viewer }, 아니면 로그인 화면이나
+   * 안내로 응답을 끝내고 null. item은 사이트나 짧은 URL, path는 로그인 후 돌아올 경로.
+   */
+  function admit(req, res, item, path, lang, t) {
+    const access = accessOf(item);
+    if (access === 'public') return { access, viewer: null };
+    // 로그인 설정을 나중에 끈 서버: 누구인지 확인할 방법이 없으므로 아무도 볼 수 없다.
+    if (!auth.enabled) {
+      sendPage(req, res, 403, lang, t('page.denied.title'), t('page.loginOff.body'));
+      return null;
+    }
+    const user = auth.user(req);
+    if (user && canView(item, user, access)) return { access, viewer: user };
+
+    // 이미지·스크립트 같은 하위 요청은 로그인 화면으로 보내 봐야 의미가 없다.
+    const dest = req.headers['sec-fetch-dest'];
+    if (dest && dest !== 'document') {
+      res.writeHead(401, { 'Cache-Control': 'no-store' });
+      res.end();
+      return null;
+    }
+    const here = safeNext(path);
+    if (!user) {
+      const { location, cookie } = auth.begin(here, lang);
+      redirect(res, location, [cookie]);
+      return null;
+    }
+    const domain = ownerDomain(item);
+    const reason = !item.owner
+      ? t('page.denied.unowned')
+      : domain && access === 'domain'
+        ? t('page.denied.domain', { domain, email: user.email })
+        : t('page.denied.ownerOnly', { email: user.email });
+    sendPage(req, res, 403, lang, t('page.denied.title'), reason, {
+      href: `/auth/google?return=${encodeURIComponent(here)}`,
+      label: t('page.denied.switch'),
+    });
+    return null;
+  }
+
+  /**
+   * 짧은 URL. 짧은 주소만 봐서는 어디로 가는지 알 수 없으므로(피싱) 바로 보내지 않고,
+   * 목적지를 보여 준 뒤 방문자가 버튼을 눌러야 이동한다.
+   */
+  function followLink(req, res, link, lang, t) {
+    if (req.method !== 'GET' && req.method !== 'HEAD') {
+      res.writeHead(405, { Allow: 'GET, HEAD' });
+      return res.end();
+    }
+    if (!admit(req, res, link, `/${link.code}`, lang, t)) return undefined;
+    res.setHeader('X-Robots-Tag', 'noindex');
+    return sendPage(req, res, 200, lang, t('page.link.title'), t('page.link.body'), {
+      href: link.target,
+      label: t('page.link.continue'),
+      external: true,
+    });
   }
 
   /** 사이트 파일을 서빙한다. rest는 사이트 이름 뒤의 경로("/css/a.css"), 없으면 undefined. */
@@ -440,39 +542,10 @@ function createApp(config, { docker = null } = {}) {
       return res.end();
     }
 
-    let headers = SITE_HEADERS;
-    let viewer = null;
-    const access = accessOf(site);
-    if (access !== 'public') {
-      headers = PRIVATE_SITE_HEADERS;
-      // 로그인 설정을 나중에 끈 서버: 누구인지 확인할 방법이 없으므로 아무도 볼 수 없다.
-      if (!auth.enabled) return sendPage(req, res, 403, lang, t('page.denied.title'), t('page.loginOff.body'));
-      const user = auth.user(req);
-      viewer = user;
-      if (!user || !canView(site, user, access)) {
-        // 이미지·스크립트 같은 하위 요청은 로그인 화면으로 보내 봐야 의미가 없다.
-        const dest = req.headers['sec-fetch-dest'];
-        if (dest && dest !== 'document') {
-          res.writeHead(401, { 'Cache-Control': 'no-store' });
-          return res.end();
-        }
-        const here = safeNext(base + rest + search);
-        if (!user) {
-          const { location, cookie } = auth.begin(here, lang);
-          return redirect(res, location, [cookie]);
-        }
-        const domain = ownerDomain(site);
-        const reason = !site.owner
-          ? t('page.denied.unowned')
-          : domain && access === 'domain'
-            ? t('page.denied.domain', { domain, email: user.email })
-            : t('page.denied.ownerOnly', { email: user.email });
-        return sendPage(req, res, 403, lang, t('page.denied.title'), reason, {
-          href: `/auth/google?return=${encodeURIComponent(here)}`,
-          label: t('page.denied.switch'),
-        });
-      }
-    }
+    const gate = admit(req, res, site, base + rest + search, lang, t);
+    if (!gate) return;
+    const { viewer } = gate;
+    const headers = gate.access === 'public' ? SITE_HEADERS : PRIVATE_SITE_HEADERS;
 
     if (isApp) return proxyApp(req, res, site, rest + search, viewer, lang, t);
     // 마크다운 파일은 브라우저로 열면 HTML 문서로 렌더링하고, 스크립트가 읽어 갈 때는 원문을 준다.
@@ -690,6 +763,9 @@ function createApp(config, { docker = null } = {}) {
     const name = match && !RESERVED.has(match[1]) ? match[1] : null;
     const site = name ? store.getSite(name) : null;
     if (site) return serveSite(req, res, site, match[2], search, query, lang, t);
+    // 짧은 URL: /x7k2pm (뒤에 다른 경로가 붙으면 짧은 URL로 보지 않는다)
+    const link = name && /^\/?$/.test(match[2] ?? '') ? links.get(name) : null;
+    if (link) return followLink(req, res, link, lang, t);
     return serveApp(req, res, pathname, lang, t, Boolean(name));
   }
 
@@ -741,7 +817,7 @@ function createApp(config, { docker = null } = {}) {
     });
   };
 
-  return { store, auth, apps, handler };
+  return { store, links, auth, apps, handler };
 }
 
 function listen(handler, port, host) {
@@ -761,9 +837,13 @@ async function main() {
   if (fs.existsSync(envFile)) process.loadEnvFile(envFile);
 
   const config = loadConfig();
-  const { store, auth, handler } = createApp(config);
+  const { store, links, auth, handler } = createApp(config);
   await store.init();
-  setInterval(() => store.sweep().catch((err) => console.error(err)), 60 * 1000).unref();
+  await links.init();
+  setInterval(() => {
+    store.sweep().catch((err) => console.error(err));
+    links.sweep().catch((err) => console.error(err));
+  }, 60 * 1000).unref();
 
   if (config.host) {
     await listen(handler, config.port, config.host);

@@ -32,6 +32,7 @@ There is no server to prepare and no deployment config to write: drop the folder
 | Automatic start page | Even without an `index.html`, the start page is the only HTML file, or else `index.md` / `README.md`, or else the only Markdown file |
 | Google sign-in | Register sites to your account and manage them from any browser |
 | Per-site visibility | Each site is **Public**, **Domain only** (accounts in the uploader's organization) or **Private** (only the uploader). Change it at any time in "My sites" |
+| Short links | Turn a long URL into `domain/x7k2pm`, which shows the destination and takes the visitor there. Needs Google sign-in (see [Short links](#short-links)) |
 | 31 languages | The UI, guide pages and error messages appear in the visitor's language |
 | Hive Axyl banner | The bottom of the upload screen shows a banner that links to the Hive Axyl page, in the visitor's language where one exists and otherwise in English |
 | Automatic expiry | Sites are deleted after 3 years by default. Updating a site restarts the clock |
@@ -99,6 +100,16 @@ Opening a deployed site goes through Google sign-in, and only accounts in the sa
 - A site uploaded from any other personal account that does not belong to an organization can be viewed only by the person who uploaded it.
 - Visitors who are not signed in are sent to Google sign-in and, once through, returned to the page they were trying to open.
 - In this mode, deploying requires sign-in as well.
+
+## Short links
+
+With Google sign-in turned on, signed-in users can enter a URL under "Short links" on the upload screen and get an address like `domain/x7k2pm`. Opening it shows a page with the full destination address, and the visitor goes there by pressing **Continue**. There is no automatic redirect, so a short link cannot hide where it leads.
+
+- Only `http://` and `https://` URLs are accepted, without a user name or password in them.
+- The code is picked at random. The destination cannot be changed afterwards; delete the link and create a new one.
+- Anyone who knows the short address can use it. With `SITE_ACCESS=domain`, only accounts in the same domain as the account that created the link can, after signing in.
+- Links are deleted after `SITE_TTL_HOURS`, counted from when they were created, and creating one counts toward `DEPLOYS_PER_HOUR`.
+- finder does not check whether a destination is safe. To remove someone else's link, delete `DATA_DIR/links/<code>.json` and restart the server; the file also records the account that created it.
 
 ## Things to know when building a site
 
@@ -177,10 +188,10 @@ To add a language, add it to the list in `lib/languages.js` and create `public/l
 | `HOST` | (none) | If left empty, reachable only from this computer. To expose it externally, use `0.0.0.0` |
 | `BASE_URL` | `http://localhost:PORT` | The service URL. Site addresses (`BASE_URL/name/`) and the sign-in redirect URI are built from this value |
 | `DATA_DIR` | `./data` | Where site files are stored |
-| `SITE_TTL_HOURS` | `26280` (3 years) | Retention period in hours. `0` means no expiry |
+| `SITE_TTL_HOURS` | `26280` (3 years) | Retention period of sites and short links, in hours. `0` means no expiry |
 | `MAX_SITE_MB` | `30` | Maximum size of a single site |
 | `MAX_FILES` | `5000` | Maximum number of files in a single site |
-| `DEPLOYS_PER_HOUR` | `120` | Deploys per hour per IP. `0` means no limit |
+| `DEPLOYS_PER_HOUR` | `120` | Deploys and new short links per hour per IP. `0` means no limit |
 | `TRUST_PROXY` | (none) | Set to `1` when running behind a reverse proxy |
 | `GOOGLE_CLIENT_ID` | (none) | Google OAuth client ID. Setting it together with the secret turns sign-in on |
 | `GOOGLE_CLIENT_SECRET` | (none) | Google OAuth client secret |
@@ -272,6 +283,8 @@ In a mode where sign-in is required, you cannot create a new site from the comma
 | `GET` | `/api/sites` | List the signed-in account's sites |
 | `POST` | `/api/sites/:name/claim` | Register a site to the signed-in account. Needs the site token, which stops working afterwards |
 | `GET` | `/api/sites/:name/logs?lines=200` | Recent output of an app site |
+| `GET` `POST` | `/api/links` | List the signed-in account's short links / create one (`{"url": "https://…"}`) |
+| `DELETE` | `/api/links/:code` | Delete a short link |
 | `GET` | `/api/me` | The signed-in user |
 | `GET` | `/auth/google?return=<path>` | Start Google sign-in |
 | `POST` | `/auth/logout` | Sign out |
@@ -291,6 +304,7 @@ In a mode where sign-in is required, you cannot create a new site from the comma
 ```
 server.js                  Routing (upload screen / API / sites), page rendering, startup
 lib/store.js               Site and deploy storage, publishing (atomic swap), expiry cleanup
+lib/links.js               Short links: URL validation, storage, expiry
 lib/auth.js                Google sign-in (OAuth + PKCE), session cookie, page token
 lib/i18n.js                Language selection, string lookup
 lib/footer.js              Hive Axyl banner link per language
@@ -314,7 +328,7 @@ DEPLOY.md                  Production deployment steps
 - Absolute paths that start with a slash do not work inside a site.
 - Site names are generated automatically; you cannot choose your own.
 - ZIP64 (4GB or larger, or 65,535 or more entries) and password-protected ZIPs are not supported.
-- There are no redirect rules, response header settings, SPA fallback or custom domains.
+- There are no redirect rules within a site, response header settings, SPA fallback or custom domains.
 - It is designed for a single server with a local disk. Scaling out to multiple servers is not supported.
 
 ## License

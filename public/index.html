@@ -121,6 +121,22 @@
       <ul class="site-list" id="site-list"></ul>
     </section>
 
+    <section class="links" id="links" hidden>
+      <div class="sites-head">
+        <h2>{{links.title}}</h2>
+        <p>{{links.lede}}</p>
+      </div>
+      <a class="btn" id="link-login" href="/auth/google" hidden>{{auth.signIn}}</a>
+      <form class="link-form" id="link-form" hidden>
+        <input class="link-input" id="link-input" type="text" inputmode="url" maxlength="4096" required dir="ltr"
+          placeholder="https://example.com/a/long/address" aria-label="{{links.inputLabel}}" aria-describedby="link-error"
+          autocomplete="off" autocapitalize="off" spellcheck="false">
+        <button type="submit" class="btn btn-primary" id="link-create">{{links.create}}</button>
+      </form>
+      <p class="modal-error" id="link-error" role="alert" hidden></p>
+      <ul class="site-list" id="link-list" hidden></ul>
+    </section>
+
     <section class="steps" aria-label="{{steps.label}}">
       <div><span>1</span><p><b>{{steps.1.title}}</b>{{steps.1.body}}</p></div>
       <div><span>2</span><p><b>{{steps.2.title}}</b>{{steps.2.body}}</p></div>

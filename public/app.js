@@ -26,6 +26,7 @@
   let user = null; // 로그인한 사용자 { email, name }
   let login = { available: false, required: false };
   let accountSites = []; // 로그인한 계정에 연결된 사이트(서버에서 받아 온다)
+  let links = []; // 로그인한 계정이 만든 짧은 URL
 
   class Cancelled extends Error {}
 
@@ -659,6 +660,96 @@
     $('site-list').replaceChildren(...sites.map(siteRow));
   }
 
+  // ----------------------------------------------------------- 짧은 URL
+
+  function linkRow(link) {
+    const row = element('li', 'site');
+    const main = element('div', 'site-main');
+    const anchor = element('a', 'site-link', displayUrl(link.url));
+    anchor.href = link.url;
+    anchor.target = '_blank';
+    anchor.rel = 'noopener';
+    anchor.dir = 'ltr';
+    const destination = element('p', 'site-meta link-target', displayUrl(link.target));
+    destination.dir = 'ltr';
+    destination.title = link.target;
+    main.append(anchor, destination, element('p', 'site-meta', formatExpiry(link.expiresAt)));
+
+    const copy = element('button', 'btn btn-small', t('common.copy'));
+    copy.type = 'button';
+    copy.addEventListener('click', async () => {
+      await copyText(link.url);
+      flashCopied(copy);
+    });
+    const remove = element('button', 'btn btn-small', t('sites.delete'));
+    remove.type = 'button';
+    remove.addEventListener('click', async () => {
+      if (!confirm(t('links.deleteConfirm', { url: displayUrl(link.url) }))) return;
+      remove.disabled = true;
+      showLinkError('');
+      try {
+        await api('DELETE', `/api/links/${link.code}`);
+      } catch (error) {
+        if (error.status !== 404) { // 이미 없는 것은 목록에서만 지운다
+          remove.disabled = false;
+          showLinkError(error.message);
+          return;
+        }
+      }
+      links = links.filter((other) => other.code !== link.code);
+      renderLinks();
+    });
+    const actions = element('div', 'site-actions');
+    actions.append(copy, remove);
+    row.append(main, actions);
+    return row;
+  }
+
+  function showLinkError(message) {
+    $('link-error').textContent = message;
+    $('link-error').hidden = !message;
+  }
+
+  /** 짧은 URL은 로그인한 계정으로만 만들 수 있으므로, 로그인이 없는 서버에서는 보이지 않는다. */
+  function renderLinks() {
+    $('links').hidden = !login.available;
+    $('link-login').hidden = Boolean(user);
+    $('link-form').hidden = !user;
+    $('link-list').hidden = !user || links.length === 0;
+    $('link-list').replaceChildren(...(user ? links.map(linkRow) : []));
+  }
+
+  async function refreshLinks() {
+    if (user) {
+      try {
+        ({ links } = await api('GET', '/api/links'));
+      } catch { /* 다음에 열 때 다시 불러온다 */ }
+    }
+    renderLinks();
+  }
+
+  $('link-form').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const input = $('link-input');
+    const button = $('link-create');
+    const typed = input.value.trim();
+    if (!typed || button.disabled) return;
+    button.disabled = true;
+    showLinkError('');
+    try {
+      // "example.com/page"처럼 앞부분 없이 적은 주소는 https로 본다.
+      const url = typed.includes('://') ? typed : `https://${typed}`;
+      const link = await api('POST', '/api/links', { json: { url } });
+      links = [link, ...links];
+      input.value = '';
+      renderLinks();
+    } catch (error) {
+      showLinkError(error.message);
+    } finally {
+      button.disabled = false;
+    }
+  });
+
   function renderAccount() {
     $('account').hidden = !login.available;
     $('account-login').hidden = Boolean(user);
@@ -679,6 +770,7 @@
           user = null;
           accountSites = [];
           renderAccount();
+          renderLinks();
         }
       }
     }
@@ -832,6 +924,7 @@
     config.accessOptions = Array.isArray(loaded.accessOptions) ? loaded.accessOptions : ['public'];
     renderAccessPick();
     renderAccount();
+    refreshLinks();
     if (dropzone.dataset.state === 'idle') showIdle();
     else renderLimits();
   }).catch(() => {}).then(refreshSites);
