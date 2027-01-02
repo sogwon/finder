@@ -15,13 +15,26 @@ const GOOGLE_ID = 'google-client';
 const AXYL = { appId: 'test.finder.web', clientId: 'axyl-client' };
 const ALICE = { sub: '1001', email: 'alice@example.com', email_verified: true, name: 'Alice', hd: 'example.com' };
 
-const jwt = (claims) => `e30.${Buffer.from(JSON.stringify(claims)).toString('base64url')}.sig`;
+const part = (value) => Buffer.from(JSON.stringify(value)).toString('base64url');
+const jwt = (claims) => `e30.${part(claims)}.sig`;
+const googleKey = crypto.generateKeyPairSync('rsa', { modulusLength: 2048 });
+const otherKey = crypto.generateKeyPairSync('rsa', { modulusLength: 2048 });
+
+/** Google처럼 서명한 ID 토큰. header와 key를 바꿔 위조한 토큰을 만든다. */
+function idToken(claims, { header = {}, key = googleKey.privateKey } = {}) {
+  const signed = `${part({ alg: 'RS256', kid: 'google-1', ...header })}.${part(claims)}`;
+  return `${signed}.${crypto.sign('RSA-SHA256', Buffer.from(signed), key).toString('base64url')}`;
+}
 const sha256 = (value) => crypto.createHash('sha256').update(value).digest('base64url');
 
 // Axyl API를 흉내 내는 서버. claims·login·token을 바꿔 여러 응답을 만든다.
 let calls;
 let fake;
+let nonce; // 로그인을 시작할 때 Google에 보낸 값
 const axylServer = http.createServer((req, res) => {
+  if (req.url === '/certs') {
+    return res.end(JSON.stringify({ keys: [{ ...googleKey.publicKey.export({ format: 'jwk' }), kid: 'google-1', alg: 'RS256' }] }));
+  }
   let raw = '';
   req.on('data', (chunk) => { raw += chunk; });
   req.on('end', () => {
@@ -31,7 +44,7 @@ const axylServer = http.createServer((req, res) => {
       '/auth/v1/provider/token': () => ({
         providerId: 'GOOGLE',
         providerUserId: fake.providerUserId ?? fake.claims.sub,
-        providerToken: jwt({ iss: 'https://accounts.google.com', aud: GOOGLE_ID, exp: Date.now() / 1000 + 600, ...fake.claims }),
+        providerToken: idToken({ iss: 'https://accounts.google.com', aud: GOOGLE_ID, exp: Date.now() / 1000 + 600, nonce, ...fake.claims }, fake.sign),
       }),
       '/auth/v1/provider/login': () => ({ playerId: 777, authorizationCode: 'axyl-code', isBlock: fake.isBlock }),
       '/token/v1/issue': () => ({ accessToken: jwt({ sub: fake.tokenSub }), refreshToken: null, expiresIn: 3600 }),
@@ -54,7 +67,7 @@ const config = {
   trustProxy: false,
   requireLogin: false,
   // tokenUrl로는 요청이 가지 않아야 한다.
-  google: { clientId: GOOGLE_ID, clientSecret: 'google-secret', authUrl: 'https://accounts.google.test/auth', tokenUrl: 'http://127.0.0.1:1/', allowedDomains: [] },
+  google: { clientId: GOOGLE_ID, clientSecret: 'google-secret', authUrl: 'https://accounts.google.test/auth', tokenUrl: 'http://127.0.0.1:1/', certsUrl: '', allowedDomains: [] },
   axyl: { ...AXYL, apiUrl: '' },
 };
 
@@ -75,6 +88,7 @@ const cookiesOf = (res) => Object.fromEntries((res.headers['set-cookie'] || [])
 async function login(extraCookie = '') {
   const start = await get('/auth/google');
   const authUrl = new URL(start.headers.location);
+  nonce = authUrl.searchParams.get('nonce');
   const cookie = Object.entries(cookiesOf(start)).map((pair) => pair.join('=')).join('; ');
   const res = await get(`/auth/google/callback?code=google-code&state=${authUrl.searchParams.get('state')}`, `${cookie}${extraCookie}`);
   return { authUrl, res, location: res.headers.location, cookies: cookiesOf(res) };
@@ -86,6 +100,7 @@ describe('Hive Axyl을 거치는 Google 로그인', () => {
   before(async () => {
     await new Promise((resolve) => axylServer.listen(0, '127.0.0.1', resolve));
     config.axyl.apiUrl = `http://127.0.0.1:${axylServer.address().port}`;
+    config.google.certsUrl = `${config.axyl.apiUrl}/certs`;
     dataDir = await fsp.mkdtemp(path.join(os.tmpdir(), 'finder-axyl-test-'));
     config.dataDir = dataDir;
     const app = createApp(config);
@@ -153,12 +168,33 @@ describe('Hive Axyl을 거치는 Google 로그인', () => {
       { providerUserId: '9999' }, // ID 토큰과 다른 계정
       { tokenSub: '778' }, // 로그인 응답과 다른 플레이어
       { claims: { ...ALICE, aud: 'someone-else' } },
+      { isBlock: undefined }, // 이용 제한 여부를 알 수 없음
+      { isBlock: null },
     ];
     for (const change of cases) {
       fake = { claims: ALICE, isBlock: false, tokenSub: '777', ...change };
       const { location, cookies } = await login();
       assert.equal(location, '/?login_error=exchange', JSON.stringify(change));
       assert.deepEqual(cookies, {});
+    }
+  });
+
+  test('Google이 서명하지 않았거나 이번 로그인의 것이 아닌 ID 토큰은 거절한다', async () => {
+    const cases = [
+      { sign: { key: otherKey.privateKey } }, // Axyl이 만들어 낸 토큰
+      { sign: { key: otherKey.privateKey, header: { kid: 'unknown' } } },
+      { sign: { header: { alg: 'none' } } },
+      { sign: { header: { alg: 'HS256' } } },
+      { claims: { ...ALICE, nonce: 'another-login' } },
+      { claims: { ...ALICE, nonce: undefined } },
+    ];
+    for (const change of cases) {
+      calls = [];
+      fake = { claims: ALICE, isBlock: false, tokenSub: '777', ...change };
+      const { location, cookies } = await login();
+      assert.equal(location, '/?login_error=exchange', JSON.stringify(change));
+      assert.deepEqual(cookies, {});
+      assert.equal(calls.length, 1); // Axyl 로그인까지 가지 않는다
     }
   });
 

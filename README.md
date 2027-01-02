@@ -88,6 +88,7 @@ finder can hand Google sign-in over to [Hive Axyl](https://www.hiveaxyl.com), so
 
 - Accounts are still identified by the Google account, so sites and short links keep their owners when you turn this on or off.
 - The visitor's Google sign-in result is sent to Hive Axyl. Mention this in your privacy notice if you run a public service.
+- finder checks Google's signature on the sign-in result itself, so a wrong response from Hive Axyl cannot sign someone in as another account.
 - While Hive Axyl is unavailable, nobody can sign in anew; people already signed in are not affected. To go back, clear both settings and restart.
 - A block set in the Console applies from the next sign-in. It does not end a session that is already open (up to 30 days).
 
