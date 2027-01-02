@@ -66,6 +66,7 @@
   "steps.2.body": "When the upload finishes, your site gets its own address.",
   "steps.3.title": "Update",
   "steps.3.body": "Drop a new folder onto the same address to update it any time.",
+  "footer.adNotice": "finder is free to use, supported by advertising. The following is an advertisement.",
   "footer.axyl": "AI-native full-stack platform for game development and live ops",
   "limits.loginRequired": "Google sign-in required to deploy",
   "limits.domainOnly": "Viewable only by accounts in the same domain",

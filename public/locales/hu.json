@@ -66,6 +66,7 @@
   "steps.2.body": "A feltöltés végén a webhely saját címet kap.",
   "steps.3.title": "Frissítés",
   "steps.3.body": "Bármikor frissítheti: húzzon egy új mappát ugyanarra a címre.",
+  "footer.adNotice": "A finder a hirdetéseknek köszönhetően ingyenes. Az alábbi tartalom hirdetés.",
   "footer.axyl": "MI-natív full-stack platform játékfejlesztéshez és üzemeltetéshez",
   "limits.loginRequired": "A közzétételhez Google-bejelentkezés szükséges",
   "limits.domainOnly": "Csak az azonos domain fiókjai tekinthetik meg",

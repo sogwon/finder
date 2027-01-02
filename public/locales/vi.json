@@ -66,6 +66,7 @@
   "steps.2.body": "Khi tải lên xong, trang web của bạn sẽ có địa chỉ riêng.",
   "steps.3.title": "Cập nhật",
   "steps.3.body": "Thả thư mục mới vào cùng địa chỉ để cập nhật bất cứ lúc nào.",
+  "footer.adNotice": "finder miễn phí nhờ có quảng cáo. Nội dung dưới đây là quảng cáo.",
   "footer.axyl": "Nền tảng full-stack thuần AI cho phát triển và vận hành game",
   "limits.loginRequired": "Cần đăng nhập Google để triển khai",
   "limits.domainOnly": "Chỉ tài khoản cùng miền mới xem được",

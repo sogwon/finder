@@ -177,6 +177,14 @@ describe('업로드 화면', () => {
     assert.match(logo.headers['content-type'], /image\/svg\+xml/);
   });
 
+  test('배너가 광고라는 안내문이 배너보다 먼저, 모든 언어로 나온다', async () => {
+    for (const { code } of LANGUAGES) {
+      const { text } = await get('/', { 'accept-language': code });
+      const notice = text.indexOf(catalog(code)['footer.adNotice']);
+      assert.ok(notice !== -1 && notice < text.indexOf('class="axyl"'), code);
+    }
+  });
+
   test('모든 언어가 선택 목록에 그 언어의 이름으로 나온다', async () => {
     const res = await get('/', { 'accept-language': 'en' });
     for (const { code, name } of LANGUAGES) {

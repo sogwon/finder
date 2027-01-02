@@ -34,7 +34,7 @@ There is no server to prepare and no deployment config to write: drop the folder
 | Per-site visibility | Each site is **Public**, **Domain only** (accounts in the uploader's organization) or **Private** (only the uploader). Change it at any time in "My sites" |
 | Short links | Turn a long URL into `domain/x7k2pm`, which shows the destination and takes the visitor there. Needs Google sign-in (see [Short links](#short-links)) |
 | 31 languages | The UI, guide pages and error messages appear in the visitor's language |
-| Hive Axyl banner | The bottom of the upload screen shows a banner that links to the Hive Axyl page, in the visitor's language where one exists and otherwise in English |
+| Hive Axyl banner | The bottom of the upload screen shows an advertising banner, labeled as an ad, that links to the Hive Axyl page, in the visitor's language where one exists and otherwise in English |
 | Automatic expiry | Sites are deleted after 3 years by default. Updating a site restarts the clock |
 | Command-line deploys | Upload a ZIP with a single `curl` command |
 

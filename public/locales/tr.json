@@ -66,6 +66,7 @@
   "steps.2.body": "Yükleme bittiğinde siteniz kendi adresine kavuşur.",
   "steps.3.title": "Güncelleyin",
   "steps.3.body": "Dilediğiniz zaman güncellemek için aynı adrese yeni bir klasör bırakın.",
+  "footer.adNotice": "finder, reklamlar sayesinde ücretsizdir. Aşağıdaki içerik reklamdır.",
   "footer.axyl": "Oyun geliştirme ve canlı operasyonlar için yapay zekâ tabanlı full-stack platform",
   "limits.loginRequired": "Yayınlamak için Google ile oturum açmak gerekir",
   "limits.domainOnly": "Yalnızca aynı alan adındaki hesaplar görüntüleyebilir",

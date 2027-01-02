@@ -66,6 +66,7 @@
   "steps.2.body": "Kun lähetys on valmis, sivustosi saa oman osoitteen.",
   "steps.3.title": "Päivitä",
   "steps.3.body": "Päivitä milloin tahansa pudottamalla uusi kansio samaan osoitteeseen.",
+  "footer.adNotice": "finder on maksuton mainosten ansiosta. Alla on mainos.",
   "footer.axyl": "Tekoälylähtöinen full-stack-alusta pelien kehitykseen ja ylläpitoon",
   "limits.loginRequired": "Julkaiseminen vaatii Google-kirjautumisen",
   "limits.domainOnly": "Näkyy vain saman verkkotunnuksen tileille",

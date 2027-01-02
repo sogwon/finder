@@ -66,6 +66,7 @@
   "steps.2.body": "Kapag tapos na ang upload, magkakaroon ng sariling address ang site mo.",
   "steps.3.title": "I-update",
   "steps.3.body": "Mag-drop ng bagong folder sa parehong address para i-update ito anumang oras.",
+  "footer.adNotice": "Libre ang finder dahil sa mga ad. Ang nasa ibaba ay isang ad.",
   "footer.axyl": "AI-native na full-stack platform para sa pagbuo at pagpapatakbo ng mga laro",
   "limits.loginRequired": "Kailangang mag-sign in sa Google para makapag-deploy",
   "limits.domainOnly": "Mga account lang sa parehong domain ang makakakita",

@@ -359,6 +359,7 @@ body.dragging .dz-icon { color: var(--accent); }
 /* ---- 하단: Hive Axyl 배너 ---- */
 
 .foot { padding-bottom: 40px; }
+.ad-notice { margin: 0 0 10px; color: var(--muted); font-size: 13px; }
 /* 로고가 흰색이라 밝은 화면에서도 배너 배경은 어둡게 둔다. */
 .axyl {
   display: flex;
