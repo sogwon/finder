@@ -9,6 +9,8 @@ const net = require('node:net');
 const os = require('node:os');
 const path = require('node:path');
 const { after, before, describe, test } = require('node:test');
+const v8 = require('node:v8');
+const vm = require('node:vm');
 
 const { createApp, FINDER_COOKIES } = require('../server');
 const { AppRuntime, detectApp, nodeDockerfile } = require('../lib/apps');
@@ -16,6 +18,10 @@ const { checkDockerfile } = require('../lib/dockerfile');
 const { Docker, demux, BUILD_LOG_KEEP, BUILD_OUTPUT_LIMIT } = require('../lib/docker');
 const { stripCookies, rewriteLocation, responseHeaders, forwardHeaders, privateCacheControl } = require('../lib/proxy');
 const { packDirectory } = require('../lib/tar');
+
+// node --expose-gc 없이도 gc()를 부를 수 있게 한다(메모리를 재는 테스트용).
+v8.setFlagsFromString('--expose-gc');
+const gc = vm.runInNewContext('gc');
 
 // ------------------------------------------------------------- Docker 없이
 
@@ -266,8 +272,8 @@ describe('앱 런타임 제한', () => {
 });
 
 describe('빌드 로그', () => {
-  /** /build에 output 바이트만큼 로그를 흘려보내는 가짜 Docker 소켓. */
-  async function fakeDocker(output) {
+  /** /build에 output 바이트만큼 로그를 흘려보내는 가짜 Docker 소켓. 10MB를 보낼 때마다 onProgress를 부른다. */
+  async function fakeDocker(output, onProgress = () => {}) {
     const socketPath = path.join(os.tmpdir(), `finder-fake-docker-${crypto.randomBytes(4).toString('hex')}.sock`);
     const server = http.createServer((req, res) => {
       req.resume();
@@ -275,9 +281,14 @@ describe('빌드 로그', () => {
         res.writeHead(200, { 'content-type': 'application/json' });
         const line = `${JSON.stringify({ stream: `${'x'.repeat(1000)}\n` })}\n`;
         let sent = 0;
+        let nextReport = 10 * 1024 * 1024;
         const pump = () => {
           while (sent < output) {
             sent += line.length;
+            if (sent >= nextReport) {
+              nextReport += 10 * 1024 * 1024;
+              onProgress();
+            }
             if (!res.write(line)) return res.once('drain', pump);
           }
           res.end(`${JSON.stringify({ stream: 'LAST LINE\n' })}\n`);
@@ -302,14 +313,27 @@ describe('빌드 로그', () => {
     }
   });
 
-  test('출력이 한도를 넘으면 빌드를 멈춘다', async () => {
-    const { docker, close } = await fakeDocker(BUILD_OUTPUT_LIMIT + 10 * 1024 * 1024);
+  /**
+   * 지금 실제로 붙잡고 있는 메모리. 쓰레기를 모두 치우고 잰다.
+   * rss는 이미 버린 메모리까지 포함해 실행할 때마다 크게 달라지므로 쓰지 않는다.
+   */
+  function liveMemory() {
+    gc();
+    const { heapUsed, external } = process.memoryUsage();
+    return heapUsed + external;
+  }
+
+  test('출력이 한도를 넘으면 빌드를 멈추고, 받는 동안 출력을 쌓아 두지 않는다', async () => {
+    const samples = [];
+    const { docker, close } = await fakeDocker(BUILD_OUTPUT_LIMIT + 10 * 1024 * 1024, () => samples.push(liveMemory()));
     try {
-      const before = process.memoryUsage().rss;
+      const before = liveMemory();
       const result = await docker.build('t', Buffer.alloc(1024), { timeoutMs: 30 * 1000 });
       assert.equal(result.ok, false);
       assert.match(result.log, /빌드 출력이 너무 많아/);
-      assert.ok(process.memoryUsage().rss - before < BUILD_OUTPUT_LIMIT, 'output must not be buffered');
+      assert.ok(samples.length >= 4, `${samples.length}`);
+      const grown = Math.max(...samples) - before;
+      assert.ok(grown < BUILD_OUTPUT_LIMIT / 5, `output must not be buffered (${Math.round(grown / 1024 / 1024)}MB kept)`);
     } finally {
       await close();
     }
