@@ -58,7 +58,7 @@ body {
 }
 :lang(ko) body { word-break: keep-all; }
 
-.top, main {
+.top, main, .foot {
   width: min(100% - 32px, 760px);
   margin-inline: auto;
 }
@@ -334,6 +334,28 @@ body.dragging .dz-icon { color: var(--accent); }
 }
 .steps p { margin: 0; color: var(--muted); font-size: 14px; }
 .steps b { display: block; color: var(--ink); font-size: 15px; }
+
+/* ---- 하단: Hive Axyl 배너 ---- */
+
+.foot { padding-bottom: 40px; }
+/* 로고가 흰색이라 밝은 화면에서도 배너 배경은 어둡게 둔다. */
+.axyl {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 24px;
+  padding: 20px 24px;
+  background: linear-gradient(100deg, #0b1526, #0d3f8f);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  color: #dbe7fb;
+  font-size: 14.5px;
+  text-decoration: none;
+  transition: border-color .15s;
+}
+.axyl:hover { border-color: var(--accent); }
+.axyl img { flex: none; display: block; }
 
 @media (max-width: 520px) {
   .hero { padding-top: 20px; }

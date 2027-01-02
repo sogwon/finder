@@ -61,6 +61,7 @@
   "steps.2.body": "Quando o envio termina, seu site ganha um endereço próprio.",
   "steps.3.title": "Atualizar",
   "steps.3.body": "Solte uma nova pasta no mesmo endereço para atualizar o site quando quiser.",
+  "footer.axyl": "Plataforma full-stack nativa de IA para desenvolver e operar jogos",
   "limits.loginRequired": "Login com o Google obrigatório para implantar",
   "limits.domainOnly": "Visível apenas para contas do mesmo domínio",
   "limits.publicView": "Visível para qualquer pessoa",

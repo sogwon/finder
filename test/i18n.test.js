@@ -139,6 +139,25 @@ describe('업로드 화면', () => {
     });
   }
 
+  test('하단 Hive Axyl 배너가 그 언어의 소개 페이지로 연결된다', async () => {
+    const expected = {
+      ko: '/ko/hiveaxyl',
+      en: '/hiveaxyl',
+      'zh-TW': '/zh-Hant/hiveaxyl',
+      nb: '/no/hiveaxyl',
+      ar: '/hiveaxyl', // 소개 페이지가 없어 영어로 연결한다
+    };
+    for (const [code, page] of Object.entries(expected)) {
+      const { text } = await get('/', { 'accept-language': code });
+      const footer = /<footer[\s\S]*<\/footer>/.exec(text)[0];
+      assert.ok(footer.includes(`href="https://hiveplatform.ai${page}"`), code);
+      assert.ok(footer.includes(catalog(code)['footer.axyl']), code);
+    }
+    const logo = await get('/hive-axyl.svg');
+    assert.equal(logo.status, 200);
+    assert.match(logo.headers['content-type'], /image\/svg\+xml/);
+  });
+
   test('모든 언어가 선택 목록에 그 언어의 이름으로 나온다', async () => {
     const res = await get('/', { 'accept-language': 'en' });
     for (const { code, name } of LANGUAGES) {

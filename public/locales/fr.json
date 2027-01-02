@@ -61,6 +61,7 @@
   "steps.2.body": "Une fois l’envoi terminé, votre site reçoit sa propre adresse.",
   "steps.3.title": "Mettre à jour",
   "steps.3.body": "Déposez un nouveau dossier sur la même adresse pour le mettre à jour à tout moment.",
+  "footer.axyl": "Plateforme full-stack native IA pour développer et exploiter des jeux",
   "limits.loginRequired": "Connexion Google requise pour déployer",
   "limits.domainOnly": "Visible uniquement par les comptes du même domaine",
   "limits.publicView": "Visible par tout le monde",

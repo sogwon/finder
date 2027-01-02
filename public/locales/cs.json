@@ -61,6 +61,7 @@
   "steps.2.body": "Po dokončení nahrávání dostane web vlastní adresu.",
   "steps.3.title": "Aktualizujte",
   "steps.3.body": "Web kdykoli aktualizujete přetažením nové složky na stejnou adresu.",
+  "footer.axyl": "Full-stack platforma s nativní AI pro vývoj a provoz her",
   "limits.loginRequired": "K publikování je nutné přihlášení přes Google",
   "limits.domainOnly": "Zobrazení jen pro účty ze stejné domény",
   "limits.publicView": "Zobrazení pro kohokoli",

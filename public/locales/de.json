@@ -61,6 +61,7 @@
   "steps.2.body": "Sobald der Upload abgeschlossen ist, erhält Ihre Website eine eigene Adresse.",
   "steps.3.title": "Aktualisieren",
   "steps.3.body": "Legen Sie jederzeit einen neuen Ordner auf derselben Adresse ab, um die Website zu aktualisieren.",
+  "footer.axyl": "KI-native Full-Stack-Plattform für Spieleentwicklung und Live-Betrieb",
   "limits.loginRequired": "Bereitstellen nur mit Google-Anmeldung",
   "limits.domainOnly": "Nur für Konten derselben Domain sichtbar",
   "limits.publicView": "Für alle sichtbar",

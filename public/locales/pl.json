@@ -61,6 +61,7 @@
   "steps.2.body": "Po zakończeniu przesyłania witryna otrzyma własny adres.",
   "steps.3.title": "Aktualizuj",
   "steps.3.body": "Upuść nowy folder na ten sam adres, aby zaktualizować witrynę w dowolnej chwili.",
+  "footer.axyl": "Platforma full-stack oparta na AI do tworzenia i prowadzenia gier",
   "limits.loginRequired": "Publikowanie wymaga logowania przez Google",
   "limits.domainOnly": "Dostęp tylko dla kont z tej samej domeny",
   "limits.publicView": "Widoczne dla wszystkich",

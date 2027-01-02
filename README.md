@@ -33,6 +33,7 @@ There is no server to prepare and no deployment config to write: drop the folder
 | Google sign-in | Register sites to your account and manage them from any browser |
 | Per-site visibility | Each site is **Public**, **Domain only** (accounts in the uploader's organization) or **Private** (only the uploader). Change it at any time in "My sites" |
 | 30 languages | The UI, guide pages and error messages appear in the visitor's language |
+| Hive Axyl banner | The bottom of the upload screen shows a banner that links to the Hive Axyl page, in the visitor's language where one exists and otherwise in English |
 | Automatic expiry | Sites are deleted after 3 years by default. Updating a site restarts the clock |
 | Command-line deploys | Upload a ZIP with a single `curl` command |
 
@@ -291,6 +292,7 @@ server.js                  Routing (upload screen / API / sites), page rendering
 lib/store.js               Site and deploy storage, publishing (atomic swap), expiry cleanup
 lib/auth.js                Google sign-in (OAuth + PKCE), session cookie, page token
 lib/i18n.js                Language selection, string lookup
+lib/footer.js              Hive Axyl banner link per language
 lib/languages.js           List of supported languages
 lib/zip.js                 ZIP extraction (streaming, path and size validation)
 lib/static.js              Static file responses

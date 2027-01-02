@@ -61,6 +61,7 @@
   "steps.2.body": "上傳完成後，網站就會有專屬的網址。",
   "steps.3.title": "更新",
   "steps.3.body": "隨時將新資料夾拖放到同一個網址即可更新。",
+  "footer.axyl": "專為遊戲開發與營運打造的 AI 原生全端平台",
   "limits.loginRequired": "須登入 Google 才能部署",
   "limits.domainOnly": "僅限相同網域的帳號檢視",
   "limits.publicView": "任何人皆可檢視",
