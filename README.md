@@ -32,7 +32,7 @@ There is no server to prepare and no deployment config to write: drop the folder
 | Automatic start page | Even without an `index.html`, the start page is the only HTML file, or else `index.md` / `README.md`, or else the only Markdown file |
 | Google sign-in | Register sites to your account and manage them from any browser |
 | Per-site visibility | Each site is **Public**, **Domain only** (accounts in the uploader's organization) or **Private** (only the uploader). Change it at any time in "My sites" |
-| Short links | Turn a long URL into `domain/x7k2pm`, which shows the destination and takes the visitor there. Needs Google sign-in (see [Short links](#short-links)) |
+| Short links | Turn a long URL into `domain/sunny-otter-42`, which shows the destination and takes the visitor there. Needs Google sign-in (see [Short links](#short-links)) |
 | 31 languages | The UI, guide pages and error messages appear in the visitor's language |
 | Hive Axyl banner | The bottom of the upload screen shows an advertising banner, labeled as an ad, that links to the Hive Axyl page, in the visitor's language where one exists and otherwise in English |
 | Automatic expiry | Sites are deleted after 3 years by default. Updating a site restarts the clock |
@@ -103,10 +103,10 @@ Opening a deployed site goes through Google sign-in, and only accounts in the sa
 
 ## Short links
 
-With Google sign-in turned on, the upload screen has two tabs: **Publish a site** and **Shorten a URL** (also at `domain/#links`). On the second one, signed-in users can enter a URL and get an address like `domain/x7k2pm`. Opening it shows a page with the full destination address, and the visitor goes there by pressing **Continue**. There is no automatic redirect, so a short link cannot hide where it leads.
+With Google sign-in turned on, the upload screen has two tabs: **Publish a site** and **Shorten a URL** (also at `domain/#links`). On the second one, signed-in users can enter a URL and get an address like `domain/sunny-otter-42`. Opening it shows a page with the full destination address, and the visitor goes there by pressing **Continue**. There is no automatic redirect, so a short link cannot hide where it leads.
 
 - Only `http://` and `https://` URLs are accepted, without a user name or password in them.
-- The code is picked at random. The destination cannot be changed afterwards; delete the link and create a new one.
+- The name is picked at random in the same form as site names, and a site and a link never share one. Six-character links made by earlier versions keep working. The destination cannot be changed afterwards; delete the link and create a new one.
 - Anyone who knows the short address can use it. With `SITE_ACCESS=domain`, only accounts in the same domain as the account that created the link can, after signing in.
 - Links are deleted after `SITE_TTL_HOURS`, counted from when they were created, and creating one counts toward `DEPLOYS_PER_HOUR`. An account can have up to 500 links.
 - finder does not check whether a destination is safe. To remove someone else's link, delete `DATA_DIR/links/<code>.json` and restart the server; the file also records the account that created it.

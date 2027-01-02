@@ -9,6 +9,7 @@ const { after, before, describe, test } = require('node:test');
 
 const { createApp } = require('../server');
 const { Links, normalizeTarget, MAX_PER_ACCOUNT } = require('../lib/links');
+const { Store } = require('../lib/store');
 
 const ALICE = { sub: '1', email: 'alice@example.com', name: 'Alice', domain: 'example.com' };
 const BOB = { sub: '2', email: 'bob@example.com', name: 'Bob', domain: 'example.com' };
@@ -86,7 +87,7 @@ describe('짧은 URL', () => {
   test('등록하면 짧은 주소가 나오고, 접속하면 목적지를 보여 주고 버튼으로만 이동시킨다', async () => {
     const made = await create(server);
     assert.equal(made.status, 201, made.text);
-    assert.match(made.json.code, /^[2-9b-z]{6}$/);
+    assert.match(made.json.code, /^[a-z]+-[a-z]+-\d{2}$/);
     assert.equal(made.json.url, `http://localhost/${made.json.code}`);
     assert.equal(made.json.target, TARGET);
     assert.equal(made.json.owner, undefined);
@@ -154,13 +155,34 @@ describe('짧은 URL', () => {
     assert.equal(normalizeTarget(' HTTPS://Example.com/가 나 '), 'https://example.com/%EA%B0%80%20%EB%82%98');
   });
 
-  test('같은 이름의 사이트가 있으면 사이트가 우선하고, 새 코드는 사이트 이름을 피한다', async () => {
-    let asked = 0;
-    const links = new Links(server.config, { isTaken: () => ++asked <= 25 });
-    await links.init();
-    const link = await links.create(TARGET, ALICE);
-    assert.equal(asked, 26);
-    assert.equal(link.code.length, 7); // 계속 겹치면 한 글자 늘린다
+  test('짧은 URL과 사이트는 새 이름을 정할 때 서로 피한다', async () => {
+    const { store, links } = server.app;
+    const { code } = (await create(server)).json;
+    assert.ok(store.isTaken(code));
+    store.sites.set('calm-river-10', { name: 'calm-river-10' });
+    store.reserved.add('calm-river-11'); // 아직 빌드 중인 사이트
+    assert.ok(links.isTaken('calm-river-10') && links.isTaken('calm-river-11'));
+    store.sites.delete('calm-river-10');
+    store.reserved.delete('calm-river-11');
+
+    // 계속 겹치면 숫자를 한 자리 늘려서라도 비어 있는 이름을 고른다.
+    for (const pick of [
+      (isTaken) => new Store(server.config, { isTaken }).newName(),
+      async (isTaken) => (await new Links(server.config, { isTaken }).create(TARGET, ALICE)).code,
+    ]) {
+      let asked = 0;
+      assert.match(await pick(() => ++asked <= 25), /^[a-z]+-[a-z]+-\d{3}$/);
+      assert.equal(asked, 26);
+    }
+  });
+
+  test('예전에 만든 여섯 글자 주소도 그대로 동작한다', async () => {
+    const old = { ...server.app.links.get((await create(server)).json.code), code: 'x7k2pm' };
+    await fsp.writeFile(path.join(server.config.dataDir, 'links', 'x7k2pm.json'), JSON.stringify(old));
+    await server.app.links.init();
+    assertShows(await server.request('GET', '/x7k2pm'), TARGET);
+    assert.equal((await server.request('DELETE', '/api/links/x7k2pm', { user: ALICE })).status, 204);
+    assert.equal((await server.request('GET', '/x7k2pm')).status, 404);
   });
 
   test('한 계정이 만들 수 있는 개수에 한도가 있고, 지우면 다시 만들 수 있다', async () => {

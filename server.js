@@ -172,8 +172,9 @@ function createApp(config, { docker = null } = {}) {
   const apps = config.apps
     ? new AppRuntime(config, docker ?? new Docker(config.apps.socketPath), { sourceDir: (site) => store.siteRoot(site) })
     : null;
-  store = new Store(config, { apps });
-  const links = new Links(config, { isTaken: (code) => store.sites.has(code) });
+  // 사이트와 짧은 URL은 같은 주소 공간(도메인/이름)을 쓰므로, 새 이름을 정할 때 서로 피한다.
+  const links = new Links(config, { isTaken: (name) => store.hasName(name) });
+  store = new Store(config, { apps, isTaken: (name) => links.links.has(name) });
   const auth = new Auth(config);
   const recentDeploys = new Map(); // IP → 최근 배포 시각들
 
@@ -765,7 +766,7 @@ function createApp(config, { docker = null } = {}) {
     const name = match && !RESERVED.has(match[1]) ? match[1] : null;
     const site = name ? store.getSite(name) : null;
     if (site) return serveSite(req, res, site, match[2], search, query, lang, t);
-    // 짧은 URL: /x7k2pm (뒤에 다른 경로가 붙으면 짧은 URL로 보지 않는다)
+    // 짧은 URL: /sunny-otter-42 (뒤에 다른 경로가 붙으면 짧은 URL로 보지 않는다)
     const link = name && /^\/?$/.test(match[2] ?? '') ? links.get(name) : null;
     if (link) return followLink(req, res, link, lang, t);
     return serveApp(req, res, pathname, lang, t, Boolean(name));
