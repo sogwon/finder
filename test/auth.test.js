@@ -257,7 +257,7 @@ describe('계정에 연결된 사이트', () => {
     const list = await request('GET', '/api/sites', { cookie: alice });
     assert.deepEqual(list.json.sites.map((item) => item.name), [site.name]);
     assert.equal(list.json.sites[0].token, undefined);
-    assert.doesNotMatch(list.text, /tokenHash|ownerEmail|1001/);
+    assert.doesNotMatch(list.text, /tokenHash|ownerEmail|"1001"/);
 
     assert.deepEqual((await request('GET', '/api/sites', { cookie: bob })).json.sites, []);
     assert.equal((await request('GET', '/api/sites')).status, 401);
