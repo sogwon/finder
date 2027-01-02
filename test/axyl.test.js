@@ -136,18 +136,41 @@ describe('Hive Axyl을 거치는 Google 로그인', () => {
     assert.equal(exchange.redirectUri, `http://localhost:${port}/auth/google/callback`);
     assert.equal(sha256(exchange.codeVerifier), authUrl.searchParams.get('code_challenge'));
     assert.equal(signIn.clientId, AXYL.clientId);
-    assert.equal(signIn.deviceKey, cookies.finder_device);
+    assert.match(signIn.deviceKey, /^[0-9a-f-]{36}$/);
     assert.equal(issue.authorizationCode, 'axyl-code');
     assert.equal(sha256(issue.codeVerifier), signIn.codeChallenge);
     assert.doesNotMatch(JSON.stringify(calls), /google-secret/);
   });
 
-  test('같은 브라우저는 같은 deviceKey를 쓰고, 이상한 값은 새로 만든다', async () => {
-    const key = crypto.randomUUID();
-    assert.equal((await login(`; finder_device=${key}`)).cookies.finder_device, key);
-    const replaced = (await login('; finder_device=not-a-uuid')).cookies.finder_device;
-    assert.match(replaced, /^[0-9a-f-]{36}$/);
-    assert.equal(calls.at(-2).body.deviceKey, replaced);
+  test('같은 브라우저는 같은 deviceKey를 쓰고, finder가 만들지 않은 값은 버린다', async () => {
+    const deviceKey = () => calls.at(-2).body.deviceKey;
+    const { cookies } = await login();
+    const first = deviceKey();
+    assert.match(first, /^[0-9a-f-]{36}$/);
+    await login(`; finder_device=${cookies.finder_device}`);
+    assert.equal(deviceKey(), first);
+
+    // 사이트의 스크립트가 미리 심어 둔 쿠키, 다른 용도의 쿠키
+    const planted = crypto.randomUUID();
+    for (const value of [planted, cookies.finder_session]) {
+      await login(`; finder_device=${value}`);
+      assert.match(deviceKey(), /^[0-9a-f-]{36}$/);
+      assert.ok(![planted, first].includes(deviceKey()));
+    }
+  });
+
+  test('isBlock이 문자열 N이어도 로그인된다', async () => {
+    fake.isBlock = 'N';
+    assert.equal((await login()).location, '/');
+  });
+
+  test('Axyl 오류의 자세한 내용은 기록에 남기지 않는다', async (t) => {
+    const log = t.mock.method(console, 'error', () => {});
+    fake.failAt = '/auth/v1/provider/login';
+    await login();
+    const text = log.mock.calls.map((call) => call.arguments.join(' ')).join('\n');
+    assert.match(text, /HTTP 400 provider_request_failed/);
+    assert.doesNotMatch(text, /secret-detail|alice|1001/);
   });
 
   test('이용이 제한된 계정은 로그인되지 않고 이유를 알려 준다', async () => {
