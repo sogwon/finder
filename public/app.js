@@ -660,6 +660,36 @@
     $('site-list').replaceChildren(...sites.map(siteRow));
   }
 
+  // ---------------------------------------------------------------- 탭
+  // 고른 탭은 주소에 남긴다(/#links). 새로고침해도 유지되고, 링크로 공유할 수 있다.
+
+  const LINKS_HASH = '#links';
+
+  function showTab(name) {
+    const onLinks = name === 'links' && !$('tabs').hidden;
+    for (const [tab, panel, selected] of [['tab-sites', 'panel-sites', !onLinks], ['tab-links', 'panel-links', onLinks]]) {
+      $(tab).setAttribute('aria-selected', String(selected));
+      $(tab).tabIndex = selected ? 0 : -1;
+      $(panel).hidden = !selected;
+    }
+    const hash = onLinks ? LINKS_HASH : '';
+    if (location.hash !== hash) history.replaceState(null, '', location.pathname + location.search + hash);
+    // 로그인하고 돌아와도 보던 탭이 열리게 한다.
+    $('account-login').href = onLinks ? '/auth/google?return=%2F%23links' : '/auth/google';
+  }
+
+  const showTabFromAddress = () => showTab(location.hash === LINKS_HASH ? 'links' : 'sites');
+  window.addEventListener('hashchange', showTabFromAddress);
+  $('tab-sites').addEventListener('click', () => showTab('sites'));
+  $('tab-links').addEventListener('click', () => showTab('links'));
+  $('tabs').addEventListener('keydown', (event) => {
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    event.preventDefault();
+    const next = event.target === $('tab-sites') ? 'links' : 'sites'; // 탭이 둘뿐이라 어느 방향이든 다른 탭이다
+    showTab(next);
+    $(`tab-${next}`).focus();
+  });
+
   // ----------------------------------------------------------- 짧은 URL
 
   function linkRow(link) {
@@ -710,12 +740,10 @@
     $('link-error').hidden = !message;
   }
 
-  /** 짧은 URL은 로그인한 계정으로만 만들 수 있으므로, 로그인이 없는 서버에서는 보이지 않는다. */
   function renderLinks() {
-    $('links').hidden = !login.available;
     $('link-login').hidden = Boolean(user);
     $('link-form').hidden = !user;
-    $('link-list').hidden = !user || links.length === 0;
+    $('links').hidden = !user || links.length === 0;
     $('link-list').replaceChildren(...(user ? links.map(linkRow) : []));
   }
 
@@ -840,6 +868,7 @@
     dragDepth = 0;
     document.body.classList.remove('dragging');
     if (job) return;
+    showTab('sites'); // 어느 탭에서 놓아도 사이트로 올린다
     const pending = filesFromDrop(event.dataTransfer);
     deploy(() => pending);
   });
@@ -870,7 +899,7 @@
       return;
     }
     // 페이지 토큰은 세션에 묶여 있으므로 새로 받아 온다.
-    location.replace(location.pathname);
+    reloadHome(location.hash);
   });
   $('done-again').addEventListener('click', showIdle);
   $('error-back').addEventListener('click', showIdle);
@@ -881,16 +910,24 @@
 
   // 같은 출처에서 업로드 화면을 다시 열면 서버가 페이지 토큰을 싣지 않는다(사이트 스크립트가
   // 연 창과 구별할 수 없으므로). 로그인되어 있으면 먼저 handoff 쿠키를 받아 두고 다시 연다.
-  async function reopenHome() {
+  // tab을 주면('#links') 그 탭으로 연다.
+  async function reopenHome(tab = '') {
     let handoff = '';
     if (BOOT.pageToken) handoff = (await api('POST', '/api/page-handoff').catch(() => ({}))).handoff || '';
-    location.replace(handoff ? `/?h=${encodeURIComponent(handoff)}` : '/');
+    if (handoff) location.replace(`/?h=${encodeURIComponent(handoff)}${tab}`);
+    else reloadHome(tab);
+  }
+
+  /** 주소의 # 뒤만 다르면 location.replace로는 다시 불러오지 않으므로, 주소를 바꿔 두고 새로고침한다. */
+  function reloadHome(tab) {
+    history.replaceState(null, '', `/${tab}`);
+    location.reload();
   }
 
   // 언어를 바꾸면 선택을 쿠키에 남기고, 서버가 그 언어로 다시 그려 주도록 새로 연다.
   $('lang-select').addEventListener('change', (event) => {
     document.cookie = `finder_lang=${event.target.value}; Path=/; Max-Age=31536000; SameSite=Lax`;
-    reopenHome();
+    reopenHome(location.hash);
   });
   document.querySelector('.brand').addEventListener('click', (event) => {
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -901,7 +938,8 @@
   // ---------------------------------------------------------------- 시작
 
   // 다시 열 때 쓴 일회용 값은 주소에서 지운다.
-  if (new URLSearchParams(location.search).has('h')) history.replaceState(null, '', location.pathname);
+  if (new URLSearchParams(location.search).has('h')) history.replaceState(null, '', location.pathname + location.hash);
+  showTabFromAddress();
 
   const loginError = new URLSearchParams(location.search).get('login_error');
   if (loginError) {

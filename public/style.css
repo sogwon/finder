@@ -152,6 +152,24 @@ body {
 .account-email { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .limits { margin: 0; color: var(--muted); font-size: 13px; text-align: center; }
 
+/* ---- 탭: 사이트 올리기 · URL 줄이기 ---- */
+
+.tabs { display: flex; gap: 4px; width: fit-content; max-width: 100%; margin-top: 12px; padding: 4px; background: var(--line); border-radius: 14px; }
+.tab {
+  min-height: 38px;
+  padding: 4px 18px;
+  background: transparent;
+  color: color-mix(in srgb, var(--ink) 78%, var(--line)); /* 회색 바탕에서도 잘 읽히게 */
+  border: 0;
+  border-radius: 10px;
+  font: 600 15px var(--sans);
+  cursor: pointer;
+}
+.tab:hover { color: var(--ink); }
+.tab[aria-selected="true"] { background: var(--surface); color: var(--ink); }
+/* URL 탭을 보고 있을 때 파일을 끌어오면, 놓은 파일이 어디로 가는지 탭으로 알려 준다. */
+body.dragging #tab-sites { background: var(--accent); color: var(--accent-ink); }
+
 .hero { padding: 40px 0 32px; }
 .hero h1 {
   overflow-wrap: break-word; /* 긴 단어가 많은 언어에서 화면 밖으로 넘치지 않게 */
@@ -288,6 +306,7 @@ body.dragging .dz-icon { color: var(--accent); }
 
 .sites { margin-top: 56px; }
 .sites-head h2 { margin: 0; font-size: 20px; letter-spacing: -0.02em; }
+.sites-head h2:last-child { margin-bottom: 14px; }
 .sites-head p { margin: 4px 0 16px; color: var(--muted); font-size: 14px; }
 
 .site-list { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
@@ -314,21 +333,26 @@ body.dragging .dz-icon { color: var(--accent); }
 
 /* ---- 짧은 URL ---- */
 
-.links { margin-top: 56px; }
+.link-box {
+  padding: 28px 24px;
+  background: var(--surface);
+  border: 2px solid var(--line);
+  border-radius: 24px;
+  text-align: center;
+}
 .link-form { display: flex; flex-wrap: wrap; gap: 10px; }
 .link-input {
   flex: 1 1 260px;
   min-width: 0;
   min-height: 42px;
   padding: 0 14px;
-  background: var(--surface);
+  background: var(--bg);
   color: var(--ink);
   border: 1.5px solid var(--line);
   border-radius: 12px;
   font: 15px var(--mono);
 }
 .link-input:focus { outline: none; border-color: var(--accent); }
-.links .site-list { margin-top: 20px; }
 /* 긴 원래 주소는 한 줄만 보여 주고, 전체는 마우스를 올리면(title) 나온다. */
 .link-target { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 [dir="rtl"] .link-target { text-align: right; }

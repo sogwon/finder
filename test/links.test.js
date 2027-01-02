@@ -198,6 +198,18 @@ describe('짧은 URL', () => {
   });
 });
 
+test('탭은 로그인이 있는 서버에서만 보이고, 로그인한 뒤 보던 탭으로 돌아온다', async (t) => {
+  const [withLogin, without] = await Promise.all([start(), start({ google: null })]);
+  t.after(withLogin.stop);
+  t.after(without.stop);
+  assert.match((await withLogin.request('GET', '/')).text, /id="tabs" role="tablist">/);
+  assert.match((await without.request('GET', '/')).text, /id="tabs" role="tablist" hidden>/);
+
+  const login = await withLogin.request('GET', '/auth/google?return=%2F%23links');
+  const sealed = login.headers['set-cookie'][0].split(';')[0].split('=')[1];
+  assert.equal(withLogin.app.auth.unseal('login', sealed).returnTo, '/#links');
+});
+
 test('SITE_ACCESS=domain이면 만든 계정과 같은 도메인의 계정만 목적지를 볼 수 있다', async (t) => {
   const server = await start({ siteAccess: 'domain' });
   t.after(server.stop);
