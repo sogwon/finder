@@ -17,14 +17,22 @@ case "$*" in
   "compose ps -q finder") echo c1 ;;
   "inspect -f {{.Config.Image}} c1") echo finder-finder ;;
   "inspect -f {{.Image}} c1") echo sha256:old ;;
-  "tag finder-finder:rollback finder-finder") [ ! -e "$T/no-rollback-image" ] ;;
-  "tag sha256:old finder-finder:rollback" | "compose up -d" | "compose up -d --no-build") ;;
+  "tag finder-deploy:rollback finder-finder") [ ! -e "$T/no-rollback-image" ] ;;
+  "tag sha256:old finder-deploy:rollback" | "compose up -d" | "compose up -d --no-build") ;;
   "compose build -q finder") [ ! -e "$T/build-fails" ] ;;
   "compose exec -T finder wget -q -T 5 -O /dev/null http://127.0.0.1:3000/") [ ! -e "$T/unhealthy" ] || [ "$(cat version)" = 1 ] ;;
   *) echo "unexpected: docker $*" >&2; exit 64 ;;
 esac
 `;
-const CURL = '#!/bin/sh\n[ ! -e "$T/curl-fails" ] || exit 22\ncat "$T/ci.json"\n';
+// main에 push된 그 커밋의 CI 결과를 물을 때만 답한다.
+const CURL = `#!/bin/sh
+[ ! -e "$T/curl-fails" ] || exit 22
+sha=$(git -C "$T/source" rev-parse main)
+case "$*" in
+  *"https://api.github.com/repos/sogwon/finder/actions/workflows/ci.yml/runs?branch=main&event=push&head_sha=$sha") cat "$T/ci.json" ;;
+  *) echo "unexpected: curl $*" >&2; exit 64 ;;
+esac
+`;
 
 const run = (file, args, options) => new Promise((resolve) => {
   execFile(file, args, { encoding: 'utf8', ...options }, (err, stdout, stderr) => resolve({ status: err ? err.code : 0, output: stdout + stderr }));
@@ -95,7 +103,7 @@ describe('자동 배포 스크립트', { skip: process.platform === 'win32', con
     const { status, output } = await s.deploy();
     assert.equal(status, 0, output);
     assert.equal(s.version(), '2');
-    assert.match(s.docker(), /^tag sha256:old finder-finder:rollback\ncompose build -q finder\ncompose up -d\n/m);
+    assert.match(s.docker(), /^tag sha256:old finder-deploy:rollback\ncompose build -q finder\ncompose up -d\n/m);
     assert.equal(s.state('in-progress'), '');
   });
 
@@ -118,7 +126,7 @@ describe('자동 배포 스크립트', { skip: process.platform === 'win32', con
       s.flag(flag);
       assert.equal((await s.deploy()).status, 1);
       assert.equal(s.version(), '1');
-      assert.match(s.docker(), /^tag finder-finder:rollback finder-finder\ncompose up -d --no-build\n/m);
+      assert.match(s.docker(), /^tag finder-deploy:rollback finder-finder\ncompose up -d --no-build\n/m);
 
       assert.equal((await s.deploy()).status, 0);
       assert.equal(s.docker(), '');

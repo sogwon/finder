@@ -42,7 +42,7 @@ print("yes" if runs and runs[0]["conclusion"] == "success" else "no")' "$target"
 container=$(docker compose ps -q finder)
 [ -n "$container" ] || { log "실행 중인 finder가 없어 배포하지 않습니다"; exit 1; }
 image=$(docker inspect -f '{{.Config.Image}}' "$container")
-rollback="${image%%:*}:rollback"
+rollback=finder-deploy:rollback
 # 끊긴 배포를 이어서 할 때는 되돌릴 이미지가 이미 표시되어 있으므로 덮어쓰지 않는다.
 if [ ! -e "$STATE/in-progress" ]; then
   docker tag "$(docker inspect -f '{{.Image}}' "$container")" "$rollback"
