@@ -97,6 +97,7 @@
   "login.domain": "此账号无法使用本服务。请使用获准组织的账号登录。",
   "login.unverified": "此 Google 账号的邮箱地址尚未验证。",
   "login.expired": "登录已超时，请重试。",
+  "login.blocked": "此账号已被限制使用本服务。",
   "login.failed": "请稍后重试。",
   "page.siteNotFound.title": "找不到网站",
   "page.siteNotFound.body": "地址有误，或该网站已在保留期限结束后被删除。",

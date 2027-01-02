@@ -97,6 +97,7 @@
   "login.domain": "Tài khoản này không được phép dùng dịch vụ này. Hãy đăng nhập bằng tài khoản của tổ chức được cho phép.",
   "login.unverified": "Địa chỉ email của tài khoản Google này chưa được xác minh.",
   "login.expired": "Đã hết thời gian đăng nhập. Vui lòng thử lại.",
+  "login.blocked": "Tài khoản này đã bị chặn sử dụng dịch vụ.",
   "login.failed": "Vui lòng thử lại sau giây lát.",
   "page.siteNotFound.title": "Không tìm thấy trang web",
   "page.siteNotFound.body": "Địa chỉ không đúng, hoặc trang web đã bị xóa sau khi hết thời gian lưu giữ.",

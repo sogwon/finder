@@ -97,6 +97,7 @@
   "login.domain": "이 서비스에서 허용하지 않는 계정입니다. 허용된 조직 계정으로 로그인해 주세요.",
   "login.unverified": "이메일 인증이 끝나지 않은 Google 계정입니다.",
   "login.expired": "로그인 시간이 지났습니다. 다시 시도해 주세요.",
+  "login.blocked": "이용이 제한된 계정입니다.",
   "login.failed": "잠시 후 다시 시도해 주세요.",
   "page.siteNotFound.title": "사이트를 찾을 수 없습니다",
   "page.siteNotFound.body": "주소가 잘못되었거나, 보관 기간이 지나 삭제된 사이트입니다.",

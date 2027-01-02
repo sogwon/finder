@@ -97,6 +97,7 @@
   "login.domain": "Esta conta não é permitida neste serviço. Faça login com uma conta de uma organização autorizada.",
   "login.unverified": "O endereço de e-mail desta conta do Google não foi verificado.",
   "login.expired": "A tentativa de login expirou. Tente novamente.",
+  "login.blocked": "Esta conta foi bloqueada neste serviço.",
   "login.failed": "Tente novamente em instantes.",
   "page.siteNotFound.title": "Site não encontrado",
   "page.siteNotFound.body": "O endereço está incorreto ou o site foi excluído ao fim do período de retenção.",

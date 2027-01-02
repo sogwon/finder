@@ -97,6 +97,7 @@
   "login.domain": "This account isn't allowed on this service. Sign in with an account from an allowed organization.",
   "login.unverified": "This Google account's email address hasn't been verified.",
   "login.expired": "The sign-in attempt timed out. Please try again.",
+  "login.blocked": "This account has been blocked from using this service.",
   "login.failed": "Please try again in a moment.",
   "page.siteNotFound.title": "Site not found",
   "page.siteNotFound.body": "The address is wrong, or the site was deleted after its retention period ended.",

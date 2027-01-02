@@ -78,6 +78,20 @@ Once you sign in, it works like this.
 - "My sites" shows only the sites registered to the signed-in account.
 - Sites created before signing in can be registered to the account when you sign in from the same browser: the upload screen lists them and asks first. When a site is registered this way, its site token stops working; manage it by signing in to that account. (Sites registered before this rule was added keep their token.)
 
+#### Signing in through Hive Axyl (optional)
+
+finder can hand Google sign-in over to [Hive Axyl](https://www.hiveaxyl.com), so that each account also becomes a player in your Axyl project and can be blocked from its Console. Visitors still see the same Google screen.
+
+1. In the Axyl Console, create a project, a Web app and a security key.
+2. Under the login settings, turn on **GOOGLE** and register the **same** Google client ID and secret that finder uses.
+3. Set `AXYL_APP_ID` (the app ID) and `AXYL_CLIENT_ID` (the security key's Client ID), and restart the server.
+
+- Accounts are still identified by the Google account, so sites and short links keep their owners when you turn this on or off.
+- The visitor's Google sign-in result is sent to Hive Axyl. Mention this in your privacy notice if you run a public service.
+- finder checks Google's signature on the sign-in result itself, so a wrong response from Hive Axyl cannot sign someone in as another account.
+- While Hive Axyl is unavailable, nobody can sign in anew; people already signed in are not affected. To go back, clear both settings and restart.
+- A block set in the Console applies from the next sign-in. It does not end a session that is already open (up to 30 days).
+
 ### Per-site visibility
 
 With Google sign-in turned on, every site registered to an account has its own visibility. Pick it under the drop area before deploying, and change it later with the selector in "My sites". Updating a site keeps its visibility.
@@ -195,6 +209,7 @@ To add a language, add it to the list in `lib/languages.js` and create `public/l
 | `TRUST_PROXY` | (none) | Set to `1` when running behind a reverse proxy |
 | `GOOGLE_CLIENT_ID` | (none) | Google OAuth client ID. Setting it together with the secret turns sign-in on |
 | `GOOGLE_CLIENT_SECRET` | (none) | Google OAuth client secret |
+| `AXYL_APP_ID`, `AXYL_CLIENT_ID` | (none) | Hive Axyl app ID and security key Client ID. Setting both (with the Google settings) handles Google sign-in through Hive Axyl |
 | `GOOGLE_ALLOWED_DOMAINS` | (none) | Workspace domains allowed to sign in (comma-separated). If empty, any Google account |
 | `REQUIRE_LOGIN` | (none) | If `1`, you must sign in to create a new site |
 | `SITE_ACCESS` | `public` | Default visibility for new sites. If `domain`, Public is not allowed and sites default to Domain only |
@@ -306,6 +321,7 @@ server.js                  Routing (upload screen / API / sites), page rendering
 lib/store.js               Site and deploy storage, publishing (atomic swap), expiry cleanup
 lib/links.js               Short links: URL validation, storage, expiry
 lib/auth.js                Google sign-in (OAuth + PKCE), session cookie, page token
+lib/axyl.js                Hive Axyl sign-in API (optional)
 lib/i18n.js                Language selection, string lookup
 lib/footer.js              Hive Axyl banner link per language
 lib/languages.js           List of supported languages

@@ -97,6 +97,7 @@
   "login.domain": "To konto nie ma dostępu do tej usługi. Zaloguj się kontem z dozwolonej organizacji.",
   "login.unverified": "Adres e-mail tego konta Google nie został zweryfikowany.",
   "login.expired": "Upłynął czas na zalogowanie. Spróbuj ponownie.",
+  "login.blocked": "To konto zostało zablokowane w tej usłudze.",
   "login.failed": "Spróbuj ponownie za chwilę.",
   "page.siteNotFound.title": "Nie znaleziono witryny",
   "page.siteNotFound.body": "Adres jest nieprawidłowy albo witryna została usunięta po upływie okresu przechowywania.",
