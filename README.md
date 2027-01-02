@@ -211,7 +211,7 @@ All you need is a single hostname and an ordinary HTTPS certificate. No wildcard
 - Deploy the `Dockerfile` as is to a container platform that gives each app an HTTPS address, or
 - deploy to a Linux server with Docker Compose (Caddy issues the HTTPS certificate automatically).
 
-The steps for both are in [DEPLOY.md](DEPLOY.md).
+The steps for both are in [DEPLOY.md](DEPLOY.md). On a Linux server you can also turn on automatic deploys: the server checks `main` every 5 minutes, deploys new commits that passed CI, and goes back to the previous version if the new one does not respond.
 
 ## Security
 
