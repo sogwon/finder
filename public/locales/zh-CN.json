@@ -76,7 +76,7 @@
   "steps.2.body": "上传完成后，网站会获得专属地址。",
   "steps.3.title": "更新",
   "steps.3.body": "随时将新文件夹拖放到同一地址即可更新。",
-  "footer.adNotice": "为了免费提供服务，finder 会展示广告。以下为广告。",
+  "footer.adNotice": "这是用于维持免费服务的赞助广告。",
   "footer.axyl": "面向游戏开发与运营的 AI 原生全栈平台",
   "limits.loginRequired": "需登录 Google 才能部署",
   "limits.domainOnly": "仅同一域名下的账号可查看",
