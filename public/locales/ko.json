@@ -61,6 +61,7 @@
   "steps.2.body": "업로드가 끝나면 사이트 전용 주소가 만들어집니다.",
   "steps.3.title": "고치기",
   "steps.3.body": "같은 주소에 새 폴더를 놓아 언제든 업데이트합니다.",
+  "footer.axyl": "게임 개발부터 운영까지, AI 네이티브 풀스택 플랫폼",
   "limits.loginRequired": "Google 로그인 후 배포",
   "limits.domainOnly": "같은 도메인 계정만 열람",
   "limits.publicView": "누구나 열람",

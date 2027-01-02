@@ -9,6 +9,7 @@ const path = require('node:path');
 const { after, before, describe, test } = require('node:test');
 
 const { createApp } = require('../server');
+const { axylUrl } = require('../lib/footer');
 const { LANGUAGES, FALLBACK, pickLanguage, matchLanguage, translate } = require('../lib/i18n');
 const { checkLocale } = require('../scripts/check-locales');
 
@@ -138,6 +139,42 @@ describe('업로드 화면', () => {
       assert.equal(boot.messages['page.notFound.title'], undefined);
     });
   }
+
+  test('배너 주소: 모든 언어가 실제로 있는 소개 페이지로 연결된다', () => {
+    // hiveplatform.ai에서 200으로 열리는 것을 확인한 경로. ar, fi, he는 페이지가 없어(404) 영어로 보낸다.
+    const paths = {
+      en: '', ar: '', fi: '', he: '', 'zh-CN': '/zh-Hans', 'zh-TW': '/zh-Hant', 'pt-BR': '/pt', nb: '/no',
+      cs: '/cs', da: '/da', de: '/de', el: '/el', es: '/es', fr: '/fr', hi: '/hi', hu: '/hu', id: '/id',
+      it: '/it', ja: '/ja', ko: '/ko', ms: '/ms', nl: '/nl', pl: '/pl', ro: '/ro', ru: '/ru', sv: '/sv',
+      th: '/th', tr: '/tr', uk: '/uk', vi: '/vi',
+    };
+    assert.deepEqual(Object.keys(paths).sort(), LANGUAGES.map(({ code }) => code).sort());
+    for (const [code, page] of Object.entries(paths)) {
+      assert.equal(axylUrl(code), `https://hiveplatform.ai${page}/hiveaxyl`, code);
+    }
+    for (const unknown of ['xx', undefined, '../evil']) {
+      assert.equal(axylUrl(unknown), 'https://hiveplatform.ai/hiveaxyl');
+    }
+  });
+
+  test('하단 Hive Axyl 배너가 그 언어의 소개 페이지로 연결된다', async () => {
+    const expected = {
+      ko: '/ko/hiveaxyl',
+      en: '/hiveaxyl',
+      'zh-TW': '/zh-Hant/hiveaxyl',
+      nb: '/no/hiveaxyl',
+      ar: '/hiveaxyl', // 소개 페이지가 없어 영어로 연결한다
+    };
+    for (const [code, page] of Object.entries(expected)) {
+      const { text } = await get('/', { 'accept-language': code });
+      const footer = /<footer[\s\S]*<\/footer>/.exec(text)[0];
+      assert.ok(footer.includes(`href="https://hiveplatform.ai${page}"`), code);
+      assert.ok(footer.includes(catalog(code)['footer.axyl']), code);
+    }
+    const logo = await get('/hive-axyl.svg');
+    assert.equal(logo.status, 200);
+    assert.match(logo.headers['content-type'], /image\/svg\+xml/);
+  });
 
   test('모든 언어가 선택 목록에 그 언어의 이름으로 나온다', async () => {
     const res = await get('/', { 'accept-language': 'en' });

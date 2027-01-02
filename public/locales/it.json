@@ -61,6 +61,7 @@
   "steps.2.body": "Al termine del caricamento, il tuo sito riceve un indirizzo tutto suo.",
   "steps.3.title": "Aggiorna",
   "steps.3.body": "Trascina una nuova cartella sullo stesso indirizzo per aggiornarlo quando vuoi.",
+  "footer.axyl": "Piattaforma full-stack nativa IA per sviluppare e gestire giochi",
   "limits.loginRequired": "Per pubblicare serve l’accesso con Google",
   "limits.domainOnly": "Visibile solo agli account dello stesso dominio",
   "limits.publicView": "Visibile a chiunque",

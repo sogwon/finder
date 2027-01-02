@@ -61,6 +61,7 @@
   "steps.2.body": "Cuando termina la subida, su sitio recibe su propia dirección.",
   "steps.3.title": "Actualizar",
   "steps.3.body": "Suelte una carpeta nueva sobre la misma dirección para actualizarlo cuando quiera.",
+  "footer.axyl": "Plataforma full-stack nativa de IA para desarrollar y operar juegos",
   "limits.loginRequired": "Para desplegar, inicie sesión con Google",
   "limits.domainOnly": "Visible solo para cuentas del mismo dominio",
   "limits.publicView": "Visible para cualquiera",

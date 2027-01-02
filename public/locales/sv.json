@@ -61,6 +61,7 @@
   "steps.2.body": "När uppladdningen är klar får webbplatsen en egen adress.",
   "steps.3.title": "Uppdatera",
   "steps.3.body": "Släpp en ny mapp på samma adress för att uppdatera när du vill.",
+  "footer.axyl": "AI-baserad fullstack-plattform för utveckling och drift av spel",
   "limits.loginRequired": "Google-inloggning krävs för att publicera",
   "limits.domainOnly": "Kan bara visas av konton i samma domän",
   "limits.publicView": "Synlig för alla",

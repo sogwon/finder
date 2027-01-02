@@ -9,6 +9,7 @@ const { Auth, LoginError } = require('./lib/auth');
 const { loadConfig } = require('./lib/config');
 const { Docker } = require('./lib/docker');
 const { HttpError } = require('./lib/errors');
+const { axylUrl } = require('./lib/footer');
 const { LANGUAGES, pickLanguage, translate, messagesFor, direction } = require('./lib/i18n');
 const { toSegments, isIgnored } = require('./lib/paths');
 const { sendMarkdown, wantsRendered } = require('./lib/mdpage');
@@ -638,6 +639,7 @@ function createApp(config, { docker = null } = {}) {
       if (key === '@lang') return lang;
       if (key === '@dir') return direction(lang);
       if (key === '@languages') return languageOptions;
+      if (key === '@axylUrl') return axylUrl(lang);
       if (key === '@boot') return JSON.stringify(boot).replace(/</g, '\\u003c');
       return key in messages ? escapeHtml(messages[key]) : placeholder;
     });
