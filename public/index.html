@@ -33,6 +33,13 @@
   </header>
 
   <main>
+    <!-- 짧은 URL은 로그인이 있어야 쓸 수 있으므로, 로그인이 없는 서버에서는 탭을 숨긴다. -->
+    <div class="tabs" id="tabs" role="tablist"{{@tabsHidden}}>
+      <button type="button" class="tab" id="tab-sites" role="tab" aria-controls="panel-sites" aria-selected="true">{{tabs.sites}}</button>
+      <button type="button" class="tab" id="tab-links" role="tab" aria-controls="panel-links" aria-selected="false" tabindex="-1">{{tabs.links}}</button>
+    </div>
+
+    <div id="panel-sites" role="tabpanel" aria-labelledby="tab-sites">
     <section class="hero">
       <h1>{{hero.line1}}<br>{{hero.line2}}</h1>
       <p class="lede">{{hero.lede}}</p>
@@ -121,12 +128,21 @@
       <ul class="site-list" id="site-list"></ul>
     </section>
 
-    <section class="links" id="links" hidden>
-      <div class="sites-head">
-        <h2>{{links.title}}</h2>
-        <p>{{links.lede}}</p>
-      </div>
-      <a class="btn" id="link-login" href="/auth/google" hidden>{{auth.signIn}}</a>
+    <section class="steps" aria-label="{{steps.label}}">
+      <div><span>1</span><p><b>{{steps.1.title}}</b>{{steps.1.body}}</p></div>
+      <div><span>2</span><p><b>{{steps.2.title}}</b>{{steps.2.body}}</p></div>
+      <div><span>3</span><p><b>{{steps.3.title}}</b>{{steps.3.body}}</p></div>
+    </section>
+    </div>
+
+    <div id="panel-links" role="tabpanel" aria-labelledby="tab-links" hidden>
+    <section class="hero">
+      <h1>{{links.hero1}}<br>{{links.hero2}}</h1>
+      <p class="lede">{{links.lede}}</p>
+    </section>
+
+    <section class="link-box">
+      <a class="btn btn-primary" id="link-login" href="/auth/google?return=%2F%23links" hidden>{{auth.signIn}}</a>
       <form class="link-form" id="link-form" hidden>
         <input class="link-input" id="link-input" type="text" inputmode="url" maxlength="4096" required dir="ltr"
           placeholder="https://example.com/a/long/address" aria-label="{{links.inputLabel}}" aria-describedby="link-error"
@@ -134,14 +150,19 @@
         <button type="submit" class="btn btn-primary" id="link-create">{{links.create}}</button>
       </form>
       <p class="modal-error" id="link-error" role="alert" hidden></p>
-      <ul class="site-list" id="link-list" hidden></ul>
+    </section>
+
+    <section class="sites" id="links" hidden>
+      <div class="sites-head"><h2>{{links.title}}</h2></div>
+      <ul class="site-list" id="link-list"></ul>
     </section>
 
     <section class="steps" aria-label="{{steps.label}}">
-      <div><span>1</span><p><b>{{steps.1.title}}</b>{{steps.1.body}}</p></div>
-      <div><span>2</span><p><b>{{steps.2.title}}</b>{{steps.2.body}}</p></div>
-      <div><span>3</span><p><b>{{steps.3.title}}</b>{{steps.3.body}}</p></div>
+      <div><span>1</span><p><b>{{links.step1.title}}</b>{{links.step1.body}}</p></div>
+      <div><span>2</span><p><b>{{links.step2.title}}</b>{{links.step2.body}}</p></div>
+      <div><span>3</span><p><b>{{links.step3.title}}</b>{{links.step3.body}}</p></div>
     </section>
+    </div>
   </main>
 
   <footer class="foot">

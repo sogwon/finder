@@ -714,6 +714,7 @@ function createApp(config, { docker = null } = {}) {
       if (key === '@dir') return direction(lang);
       if (key === '@languages') return languageOptions;
       if (key === '@axylUrl') return axylUrl(lang);
+      if (key === '@tabsHidden') return auth.enabled ? '' : ' hidden';
       if (key === '@boot') return JSON.stringify(boot).replace(/</g, '\\u003c');
       return key in messages ? escapeHtml(messages[key]) : placeholder;
     });

@@ -103,7 +103,7 @@ Opening a deployed site goes through Google sign-in, and only accounts in the sa
 
 ## Short links
 
-With Google sign-in turned on, signed-in users can enter a URL under "Short links" on the upload screen and get an address like `domain/x7k2pm`. Opening it shows a page with the full destination address, and the visitor goes there by pressing **Continue**. There is no automatic redirect, so a short link cannot hide where it leads.
+With Google sign-in turned on, the upload screen has two tabs: **Publish a site** and **Shorten a URL** (also at `domain/#links`). On the second one, signed-in users can enter a URL and get an address like `domain/x7k2pm`. Opening it shows a page with the full destination address, and the visitor goes there by pressing **Continue**. There is no automatic redirect, so a short link cannot hide where it leads.
 
 - Only `http://` and `https://` URLs are accepted, without a user name or password in them.
 - The code is picked at random. The destination cannot be changed afterwards; delete the link and create a new one.
