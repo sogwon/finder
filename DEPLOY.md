@@ -26,6 +26,7 @@ Fly.io, Render, Railway처럼 앱마다 `https://앱이름.플랫폼도메인` �
   | `BASE_URL` | 플랫폼이 준 주소. 예: `https://my-finder.fly.dev` |
   | `TRUST_PROXY` | `1` |
   | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Google OAuth 클라이언트 |
+  | `AXYL_APP_ID`, `AXYL_CLIENT_ID` | (선택) Google 로그인을 Hive Axyl을 거쳐 처리할 때의 App ID와 보안 키의 Client ID |
   | `GOOGLE_ALLOWED_DOMAINS` | 로그인(=배포)을 허용할 조직 도메인. 예: `example.com` |
   | `SITE_ACCESS` | `domain`(전체 공개를 막고 기본은 도메인 제한) 또는 `public`(사이트마다 전체 공개·도메인 제한·비공개 선택) |
 

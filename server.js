@@ -46,8 +46,8 @@ const BAD_PATH_CODES = new Set(['EEXIST', 'ENOTDIR', 'EISDIR', 'ENAMETOOLONG', '
 const ABORT_CODES = new Set(['ERR_STREAM_PREMATURE_CLOSE', 'ECONNRESET', 'EPIPE']);
 // 앱으로 넘기지 않는(앱이 덮어쓸 수도 없는) finder의 로그인 쿠키.
 const FINDER_COOKIES = new Set([
-  'finder_session', 'finder_login', 'finder_handoff',
-  '__Host-finder_session', '__Host-finder_login', '__Host-finder_handoff',
+  'finder_session', 'finder_login', 'finder_handoff', 'finder_device',
+  '__Host-finder_session', '__Host-finder_login', '__Host-finder_handoff', '__Host-finder_device',
 ]);
 
 const escapeHtml = (text) => String(text).replace(/[&<>"']/g, (ch) => `&#${ch.charCodeAt(0)};`);
@@ -666,7 +666,7 @@ function createApp(config, { docker = null } = {}) {
         return redirect(res, safeNext(returnTo), cookies);
       } catch (err) {
         if (!(err instanceof LoginError)) throw err;
-        if (err.code === 'exchange') console.error(`Google 로그인 실패: ${err.message}`);
+        if (err.code === 'exchange') console.error(`로그인 실패: ${err.message}`);
         return redirect(res, `/?login_error=${err.code}`, [auth.clearLoginCookie()]);
       }
     }
@@ -868,7 +868,7 @@ async function main() {
   if (auth.enabled) {
     const domains = config.google.allowedDomains;
     const mode = config.requireLogin || config.siteAccess === 'domain' ? '배포하려면 필수' : '선택';
-    console.log(`  로그인        Google (${mode})${domains.length ? ` · 허용 도메인: ${domains.join(', ')}` : ''}`);
+    console.log(`  로그인        Google${config.axyl ? ' · Hive Axyl' : ''} (${mode})${domains.length ? ` · 허용 도메인: ${domains.join(', ')}` : ''}`);
     console.log(`  리디렉션 URI  ${auth.redirectUri}  (Google Cloud 콘솔에 등록)`);
     console.log(`  사이트 열람   ${config.siteAccess === 'domain'
       ? '사이트별 도메인 제한·비공개 (전체 공개는 막힘)'

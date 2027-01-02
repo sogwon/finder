@@ -97,6 +97,7 @@
   "login.domain": "Tento účet nemá ke službě přístup. Přihlaste se účtem z povolené organizace.",
   "login.unverified": "E-mailová adresa tohoto účtu Google není ověřená.",
   "login.expired": "Čas na přihlášení vypršel. Zkuste to prosím znovu.",
+  "login.blocked": "Tento účet byl v této službě zablokován.",
   "login.failed": "Zkuste to prosím za chvíli znovu.",
   "page.siteNotFound.title": "Web nenalezen",
   "page.siteNotFound.body": "Adresa je chybná, nebo byl web po uplynutí doby uchování smazán.",

@@ -97,6 +97,7 @@
   "login.domain": "Akaun ini tidak dibenarkan menggunakan perkhidmatan ini. Log masuk dengan akaun daripada organisasi yang dibenarkan.",
   "login.unverified": "Alamat e-mel akaun Google ini belum disahkan.",
   "login.expired": "Percubaan log masuk telah tamat masa. Sila cuba lagi.",
+  "login.blocked": "Akaun ini telah disekat daripada perkhidmatan ini.",
   "login.failed": "Sila cuba sebentar lagi.",
   "page.siteNotFound.title": "Laman web tidak ditemui",
   "page.siteNotFound.body": "Alamat ini salah, atau laman web telah dipadamkan selepas tempoh simpanannya tamat.",

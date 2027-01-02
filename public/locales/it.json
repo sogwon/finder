@@ -97,6 +97,7 @@
   "login.domain": "Questo account non è ammesso su questo servizio. Accedi con un account di un’organizzazione autorizzata.",
   "login.unverified": "L’indirizzo email di questo account Google non è stato verificato.",
   "login.expired": "Il tentativo di accesso è scaduto. Riprova.",
+  "login.blocked": "Questo account è stato bloccato su questo servizio.",
   "login.failed": "Riprova tra qualche istante.",
   "page.siteNotFound.title": "Sito non trovato",
   "page.siteNotFound.body": "L’indirizzo è errato oppure il sito è stato eliminato al termine del periodo di conservazione.",

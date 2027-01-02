@@ -97,6 +97,7 @@
   "login.domain": "Akun ini tidak diizinkan di layanan ini. Masuk dengan akun dari organisasi yang diizinkan.",
   "login.unverified": "Alamat email akun Google ini belum diverifikasi.",
   "login.expired": "Waktu untuk masuk telah habis. Silakan coba lagi.",
+  "login.blocked": "Akun ini diblokir dari layanan ini.",
   "login.failed": "Silakan coba lagi dalam beberapa saat.",
   "page.siteNotFound.title": "Situs tidak ditemukan",
   "page.siteNotFound.body": "Alamatnya salah, atau situs telah dihapus setelah masa penyimpanannya berakhir.",

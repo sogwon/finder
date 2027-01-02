@@ -97,6 +97,7 @@
   "login.domain": "Esta cuenta no está permitida en este servicio. Inicie sesión con una cuenta de una organización autorizada.",
   "login.unverified": "La dirección de correo de esta cuenta de Google no está verificada.",
   "login.expired": "El intento de inicio de sesión caducó. Inténtelo de nuevo.",
+  "login.blocked": "Esta cuenta tiene bloqueado el acceso a este servicio.",
   "login.failed": "Inténtelo de nuevo en unos instantes.",
   "page.siteNotFound.title": "Sitio no encontrado",
   "page.siteNotFound.body": "La dirección es incorrecta o el sitio se eliminó al terminar su periodo de conservación.",

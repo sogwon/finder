@@ -97,6 +97,7 @@
   "login.domain": "Hindi pinapayagan ang account na ito sa serbisyong ito. Mag-sign in gamit ang account mula sa pinapayagang organisasyon.",
   "login.unverified": "Hindi pa na-verify ang email address ng Google account na ito.",
   "login.expired": "Nag-time out ang pag-sign in. Pakisubukan ulit.",
+  "login.blocked": "Na-block ang account na ito sa serbisyong ito.",
   "login.failed": "Pakisubukan ulit maya-maya.",
   "page.siteNotFound.title": "Hindi nakita ang site",
   "page.siteNotFound.body": "Mali ang address, o na-delete ang site matapos ang panahon ng pag-iimbak nito.",

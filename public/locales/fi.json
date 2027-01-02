@@ -97,6 +97,7 @@
   "login.domain": "Tätä tiliä ei sallita tässä palvelussa. Kirjaudu sallitun organisaation tilillä.",
   "login.unverified": "Tämän Google-tilin sähköpostiosoitetta ei ole vahvistettu.",
   "login.expired": "Kirjautumisyritys aikakatkaistiin. Yritä uudelleen.",
+  "login.blocked": "Tämän tilin käyttö palvelussa on estetty.",
   "login.failed": "Yritä hetken kuluttua uudelleen.",
   "page.siteNotFound.title": "Sivustoa ei löytynyt",
   "page.siteNotFound.body": "Osoite on väärä, tai sivusto on poistettu säilytysajan päätyttyä.",

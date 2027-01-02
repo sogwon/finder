@@ -97,6 +97,7 @@
   "login.domain": "Ez a fiók nem használhatja a szolgáltatást. Jelentkezzen be egy engedélyezett szervezet fiókjával.",
   "login.unverified": "Ennek a Google-fióknak az e-mail-címe nincs megerősítve.",
   "login.expired": "A bejelentkezésre szánt idő lejárt. Próbálja újra.",
+  "login.blocked": "Ezt a fiókot letiltották a szolgáltatásból.",
   "login.failed": "Próbálja újra egy kis idő múlva.",
   "page.siteNotFound.title": "A webhely nem található",
   "page.siteNotFound.body": "A cím hibás, vagy a webhely a megőrzési idő lejárta után törlődött.",

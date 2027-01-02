@@ -97,6 +97,7 @@
   "login.domain": "Denne kontoen er ikke tillatt i denne tjenesten. Logg inn med en konto fra en tillatt organisasjon.",
   "login.unverified": "E-postadressen til denne Google-kontoen er ikke bekreftet.",
   "login.expired": "Innloggingsforsøket tok for lang tid. Prøv igjen.",
+  "login.blocked": "Denne kontoen er blokkert fra tjenesten.",
   "login.failed": "Prøv igjen om litt.",
   "page.siteNotFound.title": "Fant ikke nettstedet",
   "page.siteNotFound.body": "Adressen er feil, eller nettstedet ble slettet etter at lagringstiden utløp.",

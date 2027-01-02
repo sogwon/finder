@@ -97,6 +97,7 @@
   "login.domain": "Dieses Konto ist für diesen Dienst nicht zugelassen. Melden Sie sich mit einem Konto einer zugelassenen Organisation an.",
   "login.unverified": "Die E-Mail-Adresse dieses Google-Kontos wurde nicht bestätigt.",
   "login.expired": "Zeitüberschreitung bei der Anmeldung. Bitte versuchen Sie es erneut.",
+  "login.blocked": "Dieses Konto wurde für diesen Dienst gesperrt.",
   "login.failed": "Bitte versuchen Sie es gleich noch einmal.",
   "page.siteNotFound.title": "Website nicht gefunden",
   "page.siteNotFound.body": "Die Adresse ist falsch oder die Website wurde nach Ablauf der Aufbewahrungsfrist gelöscht.",

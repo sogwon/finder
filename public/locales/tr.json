@@ -97,6 +97,7 @@
   "login.domain": "Bu hesabın bu hizmeti kullanmasına izin verilmiyor. İzin verilen bir kuruluşun hesabıyla oturum açın.",
   "login.unverified": "Bu Google hesabının e-posta adresi doğrulanmamış.",
   "login.expired": "Oturum açma işlemi zaman aşımına uğradı. Lütfen tekrar deneyin.",
+  "login.blocked": "Bu hesabın bu hizmeti kullanması engellendi.",
   "login.failed": "Lütfen biraz sonra tekrar deneyin.",
   "page.siteNotFound.title": "Site bulunamadı",
   "page.siteNotFound.body": "Adres yanlış ya da site, saklama süresi dolduğu için silinmiş.",

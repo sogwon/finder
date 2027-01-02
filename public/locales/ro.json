@@ -97,6 +97,7 @@
   "login.domain": "Acest cont nu este permis pe acest serviciu. Conectați-vă cu un cont dintr-o organizație permisă.",
   "login.unverified": "Adresa de e-mail a acestui cont Google nu a fost verificată.",
   "login.expired": "Încercarea de conectare a expirat. Încercați din nou.",
+  "login.blocked": "Acest cont a fost blocat în acest serviciu.",
   "login.failed": "Încercați din nou peste câteva momente.",
   "page.siteNotFound.title": "Site-ul nu a fost găsit",
   "page.siteNotFound.body": "Adresa este greșită sau site-ul a fost șters după încheierea perioadei de păstrare.",

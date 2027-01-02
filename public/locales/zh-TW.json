@@ -97,6 +97,7 @@
   "login.domain": "此帳號無法使用本服務。請使用獲准機構的帳號登入。",
   "login.unverified": "此 Google 帳號的電子郵件地址尚未驗證。",
   "login.expired": "登入逾時，請再試一次。",
+  "login.blocked": "此帳號已被限制使用本服務。",
   "login.failed": "請稍後再試。",
   "page.siteNotFound.title": "找不到網站",
   "page.siteNotFound.body": "網址有誤，或該網站已在保留期限結束後遭到刪除。",

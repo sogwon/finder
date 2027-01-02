@@ -97,6 +97,7 @@
   "login.domain": "Dit account is niet toegestaan voor deze dienst. Log in met een account van een toegestane organisatie.",
   "login.unverified": "Het e-mailadres van dit Google-account is niet geverifieerd.",
   "login.expired": "De inlogpoging is verlopen. Probeer het opnieuw.",
+  "login.blocked": "Dit account is geblokkeerd voor deze dienst.",
   "login.failed": "Probeer het zo meteen opnieuw.",
   "page.siteNotFound.title": "Site niet gevonden",
   "page.siteNotFound.body": "Het adres klopt niet, of de site is verwijderd nadat de bewaartermijn was verstreken.",
