@@ -10,7 +10,7 @@ const { loadConfig } = require('./lib/config');
 const { Docker } = require('./lib/docker');
 const { HttpError } = require('./lib/errors');
 const { axylUrl } = require('./lib/footer');
-const { LANGUAGES, pickLanguage, translate, messagesFor, direction } = require('./lib/i18n');
+const { LANGUAGES, languageMenu, browserLanguage, pickLanguage, translate, messagesFor, direction } = require('./lib/i18n');
 const { toSegments, isIgnored } = require('./lib/paths');
 const { sendMarkdown, wantsRendered } = require('./lib/mdpage');
 const { proxyRequest, proxyUpgrade } = require('./lib/proxy');
@@ -630,7 +630,7 @@ function createApp(config, { docker = null } = {}) {
       messages: Object.fromEntries(Object.entries(messages).filter(([key]) => !key.startsWith('page.'))),
       pageToken: withToken ? auth.pageToken(req) : '',
     };
-    const languageOptions = LANGUAGES
+    const languageOptions = languageMenu(browserLanguage(req))
       .map(({ code, name }) => `<option value="${code}"${code === lang ? ' selected' : ''}>${escapeHtml(name)}</option>`)
       .join('');
 

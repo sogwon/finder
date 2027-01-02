@@ -32,7 +32,7 @@ There is no server to prepare and no deployment config to write: drop the folder
 | Automatic start page | Even without an `index.html`, the start page is the only HTML file, or else `index.md` / `README.md`, or else the only Markdown file |
 | Google sign-in | Register sites to your account and manage them from any browser |
 | Per-site visibility | Each site is **Public**, **Domain only** (accounts in the uploader's organization) or **Private** (only the uploader). Change it at any time in "My sites" |
-| 30 languages | The UI, guide pages and error messages appear in the visitor's language |
+| 31 languages | The UI, guide pages and error messages appear in the visitor's language |
 | Hive Axyl banner | The bottom of the upload screen shows a banner that links to the Hive Axyl page, in the visitor's language where one exists and otherwise in English |
 | Automatic expiry | Sites are deleted after 3 years by default. Updating a site restarts the clock |
 | Command-line deploys | Upload a ZIP with a single `curl` command |
@@ -154,9 +154,10 @@ Secrets: there is no settings screen for environment variables yet. Include a co
 
 ## Languages
 
-한국어, English, 日本語, 简体中文, 繁體中文, Español, Français, Deutsch, Português (Brasil), Русский, Italiano, Nederlands, Polski, Türkçe, Tiếng Việt, ไทย, Bahasa Indonesia, Bahasa Melayu, हिन्दी, العربية, עברית, Українська, Čeština, Svenska, Dansk, Suomi, Norsk bokmål, Ελληνικά, Magyar, Română
+한국어, English, 日本語, 简体中文, 繁體中文, Español, Français, Deutsch, Português (Brasil), Русский, Italiano, Nederlands, Polski, Türkçe, Tiếng Việt, ไทย, Bahasa Indonesia, Bahasa Melayu, हिन्दी, العربية, עברית, Українська, Čeština, Svenska, Dansk, Suomi, Norsk bokmål, Ελληνικά, Magyar, Română, Filipino
 
 - finder follows the visitor's browser language, and the visitor can also pick one at the top right of the screen. If there is no matching language, English is used.
+- The language menu lists the browser's language first, then English, then the rest alphabetically by their own names (Latin script first, other scripts after).
 - Arabic and Hebrew are laid out right to left.
 - Translations other than Korean and English have not been reviewed by native speakers. You can fix the strings in `public/locales/<language code>.json`.
 

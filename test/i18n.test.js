@@ -59,9 +59,9 @@ after(async () => {
 });
 
 describe('번역 파일', () => {
-  test('30개 언어를 지원한다', () => {
-    assert.equal(LANGUAGES.length, 30);
-    assert.equal(new Set(LANGUAGES.map((language) => language.code)).size, 30);
+  test('31개 언어를 지원한다', () => {
+    assert.equal(LANGUAGES.length, 31);
+    assert.equal(new Set(LANGUAGES.map((language) => language.code)).size, 31);
     assert.ok(LANGUAGES.some((language) => language.code === FALLBACK));
   });
 
@@ -99,6 +99,7 @@ describe('언어 고르기', () => {
     assert.equal(matchLanguage('pt-PT'), 'pt-BR');
     assert.equal(matchLanguage('no'), 'nb');
     assert.equal(matchLanguage('iw'), 'he');
+    assert.equal(matchLanguage('tl-PH'), 'fil');
     assert.equal(matchLanguage('en-GB'), 'en');
     assert.equal(matchLanguage('sw'), null);
   });
@@ -146,7 +147,7 @@ describe('업로드 화면', () => {
       en: '', ar: '', fi: '', he: '', 'zh-CN': '/zh-Hans', 'zh-TW': '/zh-Hant', 'pt-BR': '/pt', nb: '/no',
       cs: '/cs', da: '/da', de: '/de', el: '/el', es: '/es', fr: '/fr', hi: '/hi', hu: '/hu', id: '/id',
       it: '/it', ja: '/ja', ko: '/ko', ms: '/ms', nl: '/nl', pl: '/pl', ro: '/ro', ru: '/ru', sv: '/sv',
-      th: '/th', tr: '/tr', uk: '/uk', vi: '/vi',
+      th: '/th', tr: '/tr', uk: '/uk', vi: '/vi', fil: '/tl',
     };
     assert.deepEqual(Object.keys(paths).sort(), LANGUAGES.map(({ code }) => code).sort());
     for (const [code, page] of Object.entries(paths)) {
@@ -182,6 +183,23 @@ describe('업로드 화면', () => {
       assert.ok(res.text.includes(`<option value="${code}"`), code);
       assert.ok(res.text.includes(`>${name}</option>`), name);
     }
+  });
+
+  test('언어 목록은 브라우저 설정 언어, 영어, 나머지 알파벳순으로 나온다', async () => {
+    const rest = ['id', 'ms', 'cs', 'da', 'de', 'es', 'fil', 'fr', 'it', 'hu', 'nl', 'nb', 'pl', 'pt-BR', 'ro', 'fi', 'sv', 'vi', 'tr',
+      'el', 'ru', 'uk', 'he', 'ar', 'hi', 'th', 'ko', 'ja', 'zh-CN', 'zh-TW'];
+    const order = async (headers) => {
+      const { text } = await get('/', headers);
+      const menu = /<select[^>]*id="lang-select"[^>]*>(.*?)<\/select>/s.exec(text)[1];
+      return [...menu.matchAll(/<option value="([^"]+)"/g)].map((match) => match[1]);
+    };
+    const first = (code) => [code, 'en', ...rest.filter((other) => other !== code)];
+    assert.deepEqual(await order({ 'accept-language': 'ko-KR,ko;q=0.9,en;q=0.8' }), first('ko'));
+    // 화면 언어를 직접 바꿔도 맨 위는 브라우저 설정 언어다.
+    assert.deepEqual(await order({ 'accept-language': 'ja', cookie: 'finder_lang=de' }), first('ja'));
+    assert.deepEqual(await order({ 'accept-language': 'en-US' }), ['en', ...rest]);
+    assert.deepEqual(await order({ 'accept-language': 'sw' }), ['en', ...rest]); // 지원하지 않는 언어
+    assert.deepEqual(await order({}), ['en', ...rest]);
   });
 
   test('문구의 특수 문자가 HTML과 내장 데이터를 깨뜨리지 않는다', async () => {
