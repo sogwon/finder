@@ -218,6 +218,7 @@ test('로그인이 없는 서버에서는 만들 수 없고, 만드는 횟수는
   assert.equal((await open.request('POST', '/api/links', { json: { url: TARGET } })).status, 401);
   const limited = await start({ deploysPerHour: 1 });
   t.after(limited.stop);
+  assert.equal((await create(limited, ALICE, 'not a url')).status, 400); // 실패한 요청은 세지 않는다
   assert.equal((await create(limited)).status, 201);
   assert.equal((await create(limited)).status, 429);
 });

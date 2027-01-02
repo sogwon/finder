@@ -738,7 +738,7 @@
     showLinkError('');
     try {
       // "example.com/page"처럼 앞부분 없이 적은 주소는 https로 본다.
-      const url = typed.includes('://') ? typed : `https://${typed}`;
+      const url = /^[a-z][a-z0-9+.-]*:\/\//i.test(typed) ? typed : `https://${typed}`;
       const link = await api('POST', '/api/links', { json: { url } });
       links = [link, ...links];
       input.value = '';

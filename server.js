@@ -453,6 +453,7 @@ function createApp(config, { docker = null } = {}) {
       }
       if (!code && method === 'POST') {
         const body = await readJson(req);
+        links.check(body.url, user); // 만들 수 없는 요청은 배포 횟수를 쓰지 않는다
         checkRateLimit(req);
         return sendJson(res, 201, publicLink(await links.create(body.url, user)));
       }
