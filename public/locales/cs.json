@@ -127,6 +127,7 @@
   "err.siteGone": "Web nenalezen. Byl smazán, nebo jeho platnost vypršela.",
   "err.linkGone": "Krátký odkaz nebyl nalezen. Byl smazán nebo jeho platnost vypršela.",
   "err.badUrl": "Zadejte platnou webovou adresu začínající na http:// nebo https://.",
+  "err.tooManyLinks": "Maximální počet krátkých odkazů: {max}. Některé smažte a zkuste to znovu.",
   "err.deployGone": "Publikování nenalezeno. Možná bylo po vypršení časového limitu zrušeno.",
   "err.deployDone": "Toto publikování už bylo zpracováno.",
   "err.stillUploading": "Některé soubory se ještě nahrávají.",

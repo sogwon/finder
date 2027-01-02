@@ -127,6 +127,7 @@
   "err.siteGone": "A webhely nem található. Törölték, vagy lejárt.",
   "err.linkGone": "A rövid link nem található. Törölték, vagy lejárt.",
   "err.badUrl": "Adjon meg egy érvényes, http:// vagy https:// kezdetű webcímet.",
+  "err.tooManyLinks": "Legfeljebb {max} rövid linkje lehet. Töröljön néhányat, majd próbálja újra.",
   "err.deployGone": "A közzététel nem található. Lehet, hogy időtúllépés miatt megszakadt.",
   "err.deployDone": "Ennek a közzétételnek a feldolgozása már megtörtént.",
   "err.stillUploading": "Néhány fájl feltöltése még folyamatban van.",

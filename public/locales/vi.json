@@ -127,6 +127,7 @@
   "err.siteGone": "Không tìm thấy trang web. Trang đã bị xóa hoặc đã hết hạn.",
   "err.linkGone": "Không tìm thấy liên kết rút gọn. Liên kết đã bị xóa hoặc đã hết hạn.",
   "err.badUrl": "Hãy nhập địa chỉ web hợp lệ bắt đầu bằng http:// hoặc https://.",
+  "err.tooManyLinks": "Bạn có thể có tối đa {max} liên kết rút gọn. Hãy xóa bớt rồi thử lại.",
   "err.deployGone": "Không tìm thấy lượt triển khai. Có thể lượt này đã bị hủy do hết thời gian chờ.",
   "err.deployDone": "Lượt triển khai này đã được xử lý.",
   "err.stillUploading": "Một số tệp vẫn đang tải lên.",

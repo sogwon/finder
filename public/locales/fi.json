@@ -127,6 +127,7 @@
   "err.siteGone": "Sivustoa ei löytynyt. Se on poistettu tai vanhentunut.",
   "err.linkGone": "Lyhytlinkkiä ei löytynyt. Se on poistettu tai vanhentunut.",
   "err.badUrl": "Anna kelvollinen verkko-osoite, jonka alussa on http:// tai https://.",
+  "err.tooManyLinks": "Lyhytlinkkejä voi olla enintään {max}. Poista joitakin ja yritä uudelleen.",
   "err.deployGone": "Julkaisua ei löytynyt. Se on ehkä peruttu aikakatkaisun vuoksi.",
   "err.deployDone": "Tämä julkaisu on jo käsitelty.",
   "err.stillUploading": "Joidenkin tiedostojen lähetys on vielä kesken.",

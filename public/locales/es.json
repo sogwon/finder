@@ -127,6 +127,7 @@
   "err.siteGone": "Sitio no encontrado. Se eliminó o expiró.",
   "err.linkGone": "No se encontró el enlace corto. Se eliminó o ha caducado.",
   "err.badUrl": "Introduce una dirección web válida que empiece por http:// o https://.",
+  "err.tooManyLinks": "Puedes tener hasta {max} enlaces cortos. Elimina algunos e inténtalo de nuevo.",
   "err.deployGone": "Despliegue no encontrado. Es posible que se haya cancelado por agotarse el tiempo de espera.",
   "err.deployDone": "Este despliegue ya se procesó.",
   "err.stillUploading": "Algunos archivos aún se están subiendo.",

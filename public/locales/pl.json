@@ -127,6 +127,7 @@
   "err.siteGone": "Nie znaleziono witryny. Została usunięta lub wygasła.",
   "err.linkGone": "Nie znaleziono krótkiego linku. Został usunięty lub wygasł.",
   "err.badUrl": "Wpisz prawidłowy adres internetowy zaczynający się od http:// lub https://.",
+  "err.tooManyLinks": "Maksymalna liczba krótkich linków: {max}. Usuń niepotrzebne i spróbuj ponownie.",
   "err.deployGone": "Nie znaleziono publikacji. Mogła zostać anulowana po przekroczeniu limitu czasu.",
   "err.deployDone": "Ta publikacja została już przetworzona.",
   "err.stillUploading": "Niektóre pliki są jeszcze przesyłane.",

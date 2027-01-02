@@ -127,6 +127,7 @@
   "err.siteGone": "找不到网站。它已被删除或已过期。",
   "err.linkGone": "找不到该短链接。它已被删除或已过期。",
   "err.badUrl": "请输入以 http:// 或 https:// 开头的有效网址。",
+  "err.tooManyLinks": "最多可创建 {max} 个短链接。请删除一些后重试。",
   "err.deployGone": "找不到此次部署。可能已因超时而被取消。",
   "err.deployDone": "此次部署已处理完毕。",
   "err.stillUploading": "仍有文件正在上传。",

@@ -127,6 +127,7 @@
   "err.siteGone": "Webbplatsen hittades inte. Den har tagits bort eller gått ut.",
   "err.linkGone": "Den korta länken hittades inte. Den har tagits bort eller gått ut.",
   "err.badUrl": "Ange en giltig webbadress som börjar med http:// eller https://.",
+  "err.tooManyLinks": "Du kan ha högst {max} korta länkar. Ta bort några och försök igen.",
   "err.deployGone": "Publiceringen hittades inte. Den kan ha avbrutits efter att tidsgränsen gått ut.",
   "err.deployDone": "Den här publiceringen har redan behandlats.",
   "err.stillUploading": "Vissa filer laddas fortfarande upp.",

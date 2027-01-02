@@ -127,6 +127,7 @@
   "err.siteGone": "Site bulunamadı. Silinmiş veya süresi dolmuş.",
   "err.linkGone": "Kısa bağlantı bulunamadı. Silinmiş veya süresi dolmuş.",
   "err.badUrl": "http:// veya https:// ile başlayan geçerli bir web adresi girin.",
+  "err.tooManyLinks": "En fazla {max} kısa bağlantınız olabilir. Bazılarını silip tekrar deneyin.",
   "err.deployGone": "Yayınlama işlemi bulunamadı. Zaman aşımına uğradığı için iptal edilmiş olabilir.",
   "err.deployDone": "Bu yayınlama zaten işlendi.",
   "err.stillUploading": "Bazı dosyalar hâlâ yükleniyor.",

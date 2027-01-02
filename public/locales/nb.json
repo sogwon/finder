@@ -127,6 +127,7 @@
   "err.siteGone": "Fant ikke nettstedet. Det er slettet eller utløpt.",
   "err.linkGone": "Fant ikke den korte lenken. Den er slettet eller utløpt.",
   "err.badUrl": "Skriv inn en gyldig nettadresse som starter med http:// eller https://.",
+  "err.tooManyLinks": "Du kan ha opptil {max} korte lenker. Slett noen og prøv igjen.",
   "err.deployGone": "Fant ikke publiseringen. Den kan ha blitt avbrutt etter tidsavbrudd.",
   "err.deployDone": "Denne publiseringen er allerede behandlet.",
   "err.stillUploading": "Noen filer lastes fortsatt opp.",

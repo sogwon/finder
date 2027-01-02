@@ -127,6 +127,7 @@
   "err.siteGone": "Website nicht gefunden. Sie wurde gelöscht oder ist abgelaufen.",
   "err.linkGone": "Kurzlink nicht gefunden. Er wurde gelöscht oder ist abgelaufen.",
   "err.badUrl": "Geben Sie eine gültige Webadresse ein, die mit http:// oder https:// beginnt.",
+  "err.tooManyLinks": "Sie können bis zu {max} Kurzlinks haben. Löschen Sie einige und versuchen Sie es erneut.",
   "err.deployGone": "Bereitstellung nicht gefunden. Möglicherweise wurde sie nach einer Zeitüberschreitung abgebrochen.",
   "err.deployDone": "Diese Bereitstellung wurde bereits verarbeitet.",
   "err.stillUploading": "Einige Dateien werden noch hochgeladen.",

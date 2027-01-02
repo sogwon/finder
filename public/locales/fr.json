@@ -127,6 +127,7 @@
   "err.siteGone": "Site introuvable. Il a été supprimé ou a expiré.",
   "err.linkGone": "Lien court introuvable. Il a été supprimé ou a expiré.",
   "err.badUrl": "Saisissez une adresse web valide commençant par http:// ou https://.",
+  "err.tooManyLinks": "Vous pouvez avoir jusqu’à {max} liens courts. Supprimez-en, puis réessayez.",
   "err.deployGone": "Déploiement introuvable. Il a peut-être été annulé après expiration du délai.",
   "err.deployDone": "Ce déploiement a déjà été traité.",
   "err.stillUploading": "Certains fichiers sont encore en cours d’envoi.",

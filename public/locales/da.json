@@ -127,6 +127,7 @@
   "err.siteGone": "Websitet blev ikke fundet. Det er slettet eller udløbet.",
   "err.linkGone": "Det korte link blev ikke fundet. Det er slettet eller udløbet.",
   "err.badUrl": "Angiv en gyldig webadresse, der starter med http:// eller https://.",
+  "err.tooManyLinks": "Du kan have op til {max} korte links. Slet nogle, og prøv igen.",
   "err.deployGone": "Udgivelsen blev ikke fundet. Den kan være blevet annulleret efter timeout.",
   "err.deployDone": "Denne udgivelse er allerede behandlet.",
   "err.stillUploading": "Nogle filer er stadig ved at blive uploadet.",

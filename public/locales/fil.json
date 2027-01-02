@@ -127,6 +127,7 @@
   "err.siteGone": "Hindi nakita ang site. Na-delete na ito o nag-expire.",
   "err.linkGone": "Hindi nakita ang maikling link. Na-delete na ito o nag-expire.",
   "err.badUrl": "Maglagay ng wastong web address na nagsisimula sa http:// o https://.",
+  "err.tooManyLinks": "Hanggang {max} maiikling link lang ang puwede. Mag-delete ng ilan at subukan ulit.",
   "err.deployGone": "Hindi nakita ang deployment. Maaaring nakansela ito matapos mag-time out.",
   "err.deployDone": "Naproseso na ang deployment na ito.",
   "err.stillUploading": "May mga file na ina-upload pa.",

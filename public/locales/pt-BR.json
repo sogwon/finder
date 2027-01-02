@@ -127,6 +127,7 @@
   "err.siteGone": "Site não encontrado. Ele foi excluído ou expirou.",
   "err.linkGone": "Link curto não encontrado. Ele foi excluído ou expirou.",
   "err.badUrl": "Digite um endereço da web válido que comece com http:// ou https://.",
+  "err.tooManyLinks": "Você pode ter até {max} links curtos. Exclua alguns e tente novamente.",
   "err.deployGone": "Implantação não encontrada. Ela pode ter sido cancelada por tempo esgotado.",
   "err.deployDone": "Esta implantação já foi processada.",
   "err.stillUploading": "Alguns arquivos ainda estão sendo enviados.",

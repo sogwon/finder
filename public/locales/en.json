@@ -127,6 +127,7 @@
   "err.siteGone": "Site not found. It was deleted or has expired.",
   "err.linkGone": "Short link not found. It was deleted or has expired.",
   "err.badUrl": "Enter a valid web address that starts with http:// or https://.",
+  "err.tooManyLinks": "You can have up to {max} short links. Delete some and try again.",
   "err.deployGone": "Deployment not found. It may have been cancelled after timing out.",
   "err.deployDone": "This deployment has already been processed.",
   "err.stillUploading": "Some files are still uploading.",

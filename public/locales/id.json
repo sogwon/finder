@@ -127,6 +127,7 @@
   "err.siteGone": "Situs tidak ditemukan. Situs telah dihapus atau sudah kedaluwarsa.",
   "err.linkGone": "Tautan pendek tidak ditemukan. Tautan telah dihapus atau kedaluwarsa.",
   "err.badUrl": "Masukkan alamat web yang valid, diawali dengan http:// atau https://.",
+  "err.tooManyLinks": "Anda dapat memiliki hingga {max} tautan pendek. Hapus beberapa, lalu coba lagi.",
   "err.deployGone": "Deployment tidak ditemukan. Mungkin telah dibatalkan karena waktunya habis.",
   "err.deployDone": "Deployment ini sudah diproses.",
   "err.stillUploading": "Beberapa file masih diunggah.",

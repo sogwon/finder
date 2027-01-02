@@ -127,6 +127,7 @@
   "err.siteGone": "Laman web tidak ditemui. Ia telah dipadamkan atau telah tamat tempoh.",
   "err.linkGone": "Pautan pendek tidak ditemui. Pautan telah dipadam atau tamat tempoh.",
   "err.badUrl": "Masukkan alamat web yang sah, bermula dengan http:// atau https://.",
+  "err.tooManyLinks": "Anda boleh mempunyai sehingga {max} pautan pendek. Padam sebahagian dan cuba lagi.",
   "err.deployGone": "Penerbitan tidak ditemui. Ia mungkin telah dibatalkan selepas tamat masa.",
   "err.deployDone": "Penerbitan ini telah pun diproses.",
   "err.stillUploading": "Sesetengah fail masih dimuat naik.",

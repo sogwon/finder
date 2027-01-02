@@ -108,7 +108,7 @@ With Google sign-in turned on, signed-in users can enter a URL under "Short link
 - Only `http://` and `https://` URLs are accepted, without a user name or password in them.
 - The code is picked at random. The destination cannot be changed afterwards; delete the link and create a new one.
 - Anyone who knows the short address can use it. With `SITE_ACCESS=domain`, only accounts in the same domain as the account that created the link can, after signing in.
-- Links are deleted after `SITE_TTL_HOURS`, counted from when they were created, and creating one counts toward `DEPLOYS_PER_HOUR`.
+- Links are deleted after `SITE_TTL_HOURS`, counted from when they were created, and creating one counts toward `DEPLOYS_PER_HOUR`. An account can have up to 500 links.
 - finder does not check whether a destination is safe. To remove someone else's link, delete `DATA_DIR/links/<code>.json` and restart the server; the file also records the account that created it.
 
 ## Things to know when building a site

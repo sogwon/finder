@@ -8,7 +8,7 @@ const path = require('node:path');
 const { after, before, describe, test } = require('node:test');
 
 const { createApp } = require('../server');
-const { Links, normalizeTarget } = require('../lib/links');
+const { Links, normalizeTarget, MAX_PER_ACCOUNT } = require('../lib/links');
 
 const ALICE = { sub: '1', email: 'alice@example.com', name: 'Alice', domain: 'example.com' };
 const BOB = { sub: '2', email: 'bob@example.com', name: 'Bob', domain: 'example.com' };
@@ -129,7 +129,7 @@ describe('짧은 URL', () => {
     const { code } = (await create(server)).json;
     const codes = async (user) => (await server.request('GET', '/api/links', { user })).json.links.map((link) => link.code);
     assert.ok((await codes(ALICE)).includes(code));
-    assert.deepEqual(await codes(BOB), []);
+    assert.ok(!(await codes(BOB)).includes(code));
     const denied = await server.request('DELETE', `/api/links/${code}`, { user: BOB });
     assert.equal(denied.status, 404);
     assert.equal(denied.json.code, 'err.linkGone');
@@ -161,6 +161,20 @@ describe('짧은 URL', () => {
     const link = await links.create(TARGET, ALICE);
     assert.equal(asked, 26);
     assert.equal(link.code.length, 7); // 계속 겹치면 한 글자 늘린다
+  });
+
+  test('한 계정이 만들 수 있는 개수에 한도가 있고, 지우면 다시 만들 수 있다', async () => {
+    const carol = { sub: '4', email: 'carol@example.com', name: 'Carol', domain: 'example.com' };
+    const { links } = server.app;
+    const { code } = (await create(server, carol)).json;
+    for (let i = 1; i < MAX_PER_ACCOUNT; i++) links.links.set(`fake-${i}`, { ...links.get(code), code: `fake-${i}` });
+    const over = await create(server, carol);
+    assert.equal(over.status, 409);
+    assert.equal(over.json.code, 'err.tooManyLinks');
+    assert.ok(over.json.error.includes(String(MAX_PER_ACCOUNT)));
+    assert.equal((await create(server, BOB)).status, 201);
+    assert.equal((await server.request('DELETE', `/api/links/${code}`, { user: carol })).status, 204);
+    assert.equal((await create(server, carol)).status, 201);
   });
 
   test('다시 시작해도 남아 있고, 손상된 파일은 건너뛴다', async () => {

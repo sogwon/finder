@@ -127,6 +127,7 @@
   "err.siteGone": "Site niet gevonden. De site is verwijderd of verlopen.",
   "err.linkGone": "Korte link niet gevonden. De link is verwijderd of verlopen.",
   "err.badUrl": "Voer een geldig webadres in dat begint met http:// of https://.",
+  "err.tooManyLinks": "Je kunt maximaal {max} korte links hebben. Verwijder er een paar en probeer het opnieuw.",
   "err.deployGone": "Publicatie niet gevonden. Mogelijk is deze na een time-out geannuleerd.",
   "err.deployDone": "Deze publicatie is al verwerkt.",
   "err.stillUploading": "Sommige bestanden worden nog geüpload.",

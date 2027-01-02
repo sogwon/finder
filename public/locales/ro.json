@@ -127,6 +127,7 @@
   "err.siteGone": "Site-ul nu a fost găsit. A fost șters sau a expirat.",
   "err.linkGone": "Linkul scurt nu a fost găsit. A fost șters sau a expirat.",
   "err.badUrl": "Introdu o adresă web validă care începe cu http:// sau https://.",
+  "err.tooManyLinks": "Poți avea cel mult {max} linkuri scurte. Șterge câteva și încearcă din nou.",
   "err.deployGone": "Publicarea nu a fost găsită. Este posibil să fi fost anulată după expirarea timpului.",
   "err.deployDone": "Această publicare a fost deja procesată.",
   "err.stillUploading": "Unele fișiere sunt încă în curs de încărcare.",

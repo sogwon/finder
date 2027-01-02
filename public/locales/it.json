@@ -127,6 +127,7 @@
   "err.siteGone": "Sito non trovato. È stato eliminato o è scaduto.",
   "err.linkGone": "Link breve non trovato. È stato eliminato o è scaduto.",
   "err.badUrl": "Inserisci un indirizzo web valido che inizi con http:// o https://.",
+  "err.tooManyLinks": "Puoi avere fino a {max} link brevi. Eliminane alcuni e riprova.",
   "err.deployGone": "Pubblicazione non trovata. Potrebbe essere stata annullata per timeout.",
   "err.deployDone": "Questa pubblicazione è già stata elaborata.",
   "err.stillUploading": "Alcuni file sono ancora in fase di caricamento.",
